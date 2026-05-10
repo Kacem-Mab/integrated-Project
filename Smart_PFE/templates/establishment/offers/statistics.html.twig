@@ -1,0 +1,290 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Offers & Candidatures Statistics - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="heading-page header-text" id="top">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h6>Analytics</h6>
+                <h2>Offers & Candidatures Statistics</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="filters">
+                            <ul>
+                                <li><a href="{{ path('establishment_offers') }}">📋 All Offers</a></li>
+                                <li class="active"><a href="{{ path('establishment_offers_statistics') }}">📊 Statistics</a></li>
+                                <li><a href="{{ path('establishment_offers_calendar') }}">📅 Calendar</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Cards -->
+<section style="padding: 60px 0; background: #f7f7f7;">
+    <div class="container">
+        <div class="row" style="margin-bottom: 40px;">
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 30px; border-radius: 23px; text-align: center; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3); transition: transform 0.3s;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                    <h3 style="font-size: 42px; font-weight: 800; margin-bottom: 10px;">{{ stats.totalOffers }}</h3>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.95; font-weight: 500;">Total Offers</p>
+                    <p style="margin-top: 10px; font-size: 14px; opacity: 0.85;">{{ stats.activeOffers }} active</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 40px 30px; border-radius: 23px; text-align: center; box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3); transition: transform 0.3s;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📝</div>
+                    <h3 style="font-size: 42px; font-weight: 800; margin-bottom: 10px;">{{ stats.totalCandidatures }}</h3>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.95; font-weight: 500;">Applications</p>
+                    <p style="margin-top: 10px; font-size: 14px; opacity: 0.85;">{{ stats.pendingCandidatures }} pending</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 40px 30px; border-radius: 23px; text-align: center; box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3); transition: transform 0.3s;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">✅</div>
+                    <h3 style="font-size: 42px; font-weight: 800; margin-bottom: 10px;">{{ stats.acceptedCandidatures }}</h3>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.95; font-weight: 500;">Accepted</p>
+                    <p style="margin-top: 10px; font-size: 14px; opacity: 0.85;">{{ stats.totalCandidatures > 0 ? ((stats.acceptedCandidatures / stats.totalCandidatures * 100)|round) : 0 }}% rate</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 40px 30px; border-radius: 23px; text-align: center; box-shadow: 0 10px 30px rgba(250, 112, 154, 0.3); transition: transform 0.3s;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">⏳</div>
+                    <h3 style="font-size: 42px; font-weight: 800; margin-bottom: 10px;">{{ stats.pendingCandidatures }}</h3>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.95; font-weight: 500;">Pending</p>
+                    <p style="margin-top: 10px; font-size: 14px; opacity: 0.85;">Need review</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="row">
+            <div class="col-lg-6" style="margin-bottom: 30px;">
+                <div style="background: white; padding: 35px; border-radius: 23px; box-shadow: 0 5px 25px rgba(0,0,0,0.08);">
+                    <h4 style="color: #2a2a2a; font-size: 20px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 24px;">📊</span> Offers Evolution
+                    </h4>
+                    <canvas id="offersChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+            
+            <div class="col-lg-6" style="margin-bottom: 30px;">
+                <div style="background: white; padding: 35px; border-radius: 23px; box-shadow: 0 5px 25px rgba(0,0,0,0.08);">
+                    <h4 style="color: #2a2a2a; font-size: 20px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 24px;">📈</span> Applications Evolution
+                    </h4>
+                    <canvas id="candidaturesChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-6" style="margin-bottom: 30px;">
+                <div style="background: white; padding: 35px; border-radius: 23px; box-shadow: 0 5px 25px rgba(0,0,0,0.08);">
+                    <h4 style="color: #2a2a2a; font-size: 20px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 24px;">🎯</span> Application Status
+                    </h4>
+                    <canvas id="candidatureStatusChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+            
+            <div class="col-lg-6" style="margin-bottom: 30px;">
+                <div style="background: white; padding: 35px; border-radius: 23px; box-shadow: 0 5px 25px rgba(0,0,0,0.08);">
+                    <h4 style="color: #2a2a2a; font-size: 20px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 24px;">📋</span> Offer Status
+                    </h4>
+                    <canvas id="offerStatusChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Prepare data
+const offersByMonth = {{ stats.offersByMonth|json_encode|raw }};
+const candidaturesByMonth = {{ stats.candidaturesByMonth|json_encode|raw }};
+
+const monthLabels = Object.keys(offersByMonth);
+const offersData = Object.values(offersByMonth);
+const candidaturesData = Object.values(candidaturesByMonth);
+
+// Modern gradient colors
+const gradientColors = {
+    purple: { start: '#667eea', end: '#764ba2' },
+    pink: { start: '#f093fb', end: '#f5576c' },
+    green: { start: '#43e97b', end: '#38f9d7' },
+    orange: { start: '#fa709a', end: '#fee140' }
+};
+
+// Create gradient
+function createGradient(ctx, color) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, color.start);
+    gradient.addColorStop(1, color.end);
+    return gradient;
+}
+
+// Offers Evolution Chart
+const offersCtx = document.getElementById('offersChart').getContext('2d');
+new Chart(offersCtx, {
+    type: 'bar',
+    data: {
+        labels: monthLabels,
+        datasets: [{
+            label: 'Offers',
+            data: offersData,
+            backgroundColor: createGradient(offersCtx, gradientColors.purple),
+            borderRadius: 10,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { 
+                beginAtZero: true,
+                grid: { color: '#f0f0f0' }
+            },
+            x: {
+                grid: { display: false }
+            }
+        }
+    }
+});
+
+// Candidatures Evolution Chart
+const candidaturesCtx = document.getElementById('candidaturesChart').getContext('2d');
+new Chart(candidaturesCtx, {
+    type: 'line',
+    data: {
+        labels: monthLabels,
+        datasets: [{
+            label: 'Applications',
+            data: candidaturesData,
+            borderColor: gradientColors.pink.start,
+            backgroundColor: gradientColors.pink.start + '20',
+            tension: 0.4,
+            fill: true,
+            borderWidth: 3,
+            pointRadius: 5,
+            pointBackgroundColor: gradientColors.pink.start,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { 
+                beginAtZero: true,
+                grid: { color: '#f0f0f0' }
+            },
+            x: {
+                grid: { display: false }
+            }
+        }
+    }
+});
+
+// Candidature Status Chart
+new Chart(document.getElementById('candidatureStatusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Pending', 'Accepted', 'Rejected'],
+        datasets: [{
+            data: [{{ stats.pendingCandidatures }}, {{ stats.acceptedCandidatures }}, {{ stats.rejectedCandidatures }}],
+            backgroundColor: [
+                gradientColors.orange.start,
+                gradientColors.green.start,
+                '#dc3545'
+            ],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: { size: 14, weight: '600' }
+                }
+            }
+        }
+    }
+});
+
+// Offer Status Chart
+new Chart(document.getElementById('offerStatusChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Active', 'Closed'],
+        datasets: [{
+            data: [{{ stats.activeOffers }}, {{ stats.closedOffers }}],
+            backgroundColor: [
+                gradientColors.green.start,
+                '#6c757d'
+            ],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: { size: 14, weight: '600' }
+                }
+            }
+        }
+    }
+});
+
+// Add hover effect to cards
+document.querySelectorAll('[style*="transition: transform"]').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-10px)';
+    });
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}

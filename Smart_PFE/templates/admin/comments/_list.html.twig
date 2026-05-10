@@ -1,0 +1,66 @@
+<div class="comments-table">
+    {% if comments is empty %}
+        <div class="empty-state">
+            <div class="empty-state-icon">💬</div>
+            <h3>No Comments Yet</h3>
+            <p>Comments will appear here once users start commenting.</p>
+        </div>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Author</th>
+                    <th>Content</th>
+                    <th>Type</th>
+                    <th>Element ID</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comment in comments %}
+                    <tr>
+                        <td>#{{ comment.id }}</td>
+                        <td>{{ comment.author.name }}</td>
+                        <td>
+                            <div class="comment-content" title="{{ comment.content }}">
+                                {{ comment.content }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ comment.commentableType.value }}">
+                                {{ comment.commentableType.value }}
+                            </span>
+                        </td>
+                        <td>#{{ comment.commentableId }}</td>
+                        <td>{{ comment.createdAt|date('M d, Y') }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ path('admin_comment_show', {'id': comment.id}) }}" class="btn btn-sm btn-view">
+                                    👁️ View
+                                </a>
+                                <a href="{{ path('admin_comment_edit', {'id': comment.id}) }}" class="btn btn-sm btn-edit">
+                                    ✏️ Edit
+                                </a>
+                                <form method="post" action="{{ path('admin_comment_delete', {'id': comment.id}) }}" style="display: inline;" onsubmit="return confirm('Delete this comment?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-delete">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 1rem; padding: 1rem; border-top: 1px solid #e5e7eb; font-size: 0.875rem; color: #6b7280; display: flex; justify-content: space-between; align-items: center;">
+            <span>Showing <strong style="color: #1a202c;">{{ comments|length }}</strong> comment(s)</span>
+            <a href="{{ path('admin_comments_export_pdf', app.request.query.all) }}" class="btn btn-primary">
+                📄 Export PDF
+            </a>
+        </div>
+    {% endif %}
+</div>

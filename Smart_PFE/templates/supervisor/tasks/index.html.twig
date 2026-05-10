@@ -1,0 +1,1010 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}My Tasks - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9998;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 9999;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s ease;
+}
+
+.modal-container.large {
+    max-width: 1000px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h3 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f272b;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.modern-form-control {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.modern-form-control:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.modern-form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+textarea.modern-form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+}
+
+.alert-success {
+    background: #06D6A0;
+    color: white;
+}
+
+.alert-error {
+    background: #FF6B6B;
+    color: white;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.task-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15) !important;
+}
+
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+.field-error {
+    color: #FF6B6B;
+    font-size: 0.875rem;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 107, 107, 0.1);
+    border-radius: 8px;
+    border-left: 3px solid #FF6B6B;
+}
+
+.modern-form-control.error {
+    border-color: #FF6B6B;
+    background: rgba(255, 107, 107, 0.05);
+}
+
+.modern-form-control.error:focus {
+    border-color: #FF6B6B;
+    box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block body %}
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1" style="padding: 100px 0 60px 0;">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Task Management</h6>
+              <h2>All Tasks</h2>
+              <p>Supervise and manage all tasks from your projects. Track progress and help your students stay organized.</p>
+              <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                  <div class="main-button-red">
+                      <div class="scroll-to-section"><a href="#tasks">View tasks</a></div>
+                  </div>
+                  {% if projects|length > 0 %}
+                  <div class="main-button-yellow">
+                      <a href="javascript:void(0)" onclick="openProjectSelectionModal()" style="padding: 15px 40px; white-space: nowrap;">➕ Create Task</a>
+                  </div>
+                  {% endif %}
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <section class="meetings-page" id="tasks">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <!-- Alert Container -->
+          <div id="alert-container"></div>
+          
+          {% for message in app.flashes('supervisor_task_success') %}
+            <div class="alert alert-success">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          {% for message in app.flashes('supervisor_task_error') %}
+            <div class="alert alert-error">
+                ✗ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <!-- Filter Section -->
+          <div style="background: white; padding: 30px; border-radius: 23px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="color: #1a1a1a; margin-bottom: 20px;">Filter Tasks</h3>
+            <form method="get" action="{{ path('supervisor_task_index') }}">
+              <div class="row">
+                <div class="col-lg-3 col-md-6" style="margin-bottom: 15px;">
+                  <select name="project" class="form-control" style="width: 100%; padding: 15px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 16px;">
+                    <option value="">All projects</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}" {{ currentProject == project.id ? 'selected' : '' }}>
+                      {{ project.title }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                
+                <div class="col-lg-3 col-md-6" style="margin-bottom: 15px;">
+                  <select name="status" class="form-control" style="width: 100%; padding: 15px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 16px;">
+                    <option value="">All statuses</option>
+                    <option value="todo" {{ currentStatus == 'todo' ? 'selected' : '' }}>To Do</option>
+                    <option value="in_progress" {{ currentStatus == 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                    <option value="done" {{ currentStatus == 'done' ? 'selected' : '' }}>Done</option>
+                    <option value="blocked" {{ currentStatus == 'blocked' ? 'selected' : '' }}>Blocked</option>
+                  </select>
+                </div>
+                
+                <div class="col-lg-3 col-md-6" style="margin-bottom: 15px;">
+                  <select name="priority" class="form-control" style="width: 100%; padding: 15px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 16px;">
+                    <option value="">All priorities</option>
+                    <option value="low" {{ currentPriority == 'low' ? 'selected' : '' }}>Low</option>
+                    <option value="medium" {{ currentPriority == 'medium' ? 'selected' : '' }}>Medium</option>
+                    <option value="high" {{ currentPriority == 'high' ? 'selected' : '' }}>High</option>
+                  </select>
+                </div>
+                
+                <div class="col-lg-3 col-md-12" style="margin-bottom: 15px;">
+                  <button type="submit" style="width: 100%; padding: 15px; background: linear-gradient(90deg, #a12c2f, #F5A425); color: white; border: none; border-radius: 23px; font-weight: 600; font-size: 16px; cursor: pointer;">
+                    🔍 Filter
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tasks Grid -->
+          <div class="row" id="tasks-container">
+            {% if tasks|length > 0 %}
+                {% for task in tasks %}
+                <div class="col-lg-4 col-md-6" style="margin-bottom: 30px;" data-task-id="{{ task.id }}">
+                  <div class="task-card" style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); cursor: pointer;" onclick="openViewTaskModal({{ task.id }})">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                      <h4 style="font-size: 1.25rem; font-weight: 700; color: #1f272b; margin: 0; flex: 1;">
+                        {{ task.title }}
+                      </h4>
+                      <span style="background: {% if task.status.value == 'done' %}#06D6A0{% elseif task.status.value == 'in_progress' %}#F5A425{% elseif task.status.value == 'blocked' %}#FF6B6B{% else %}#999{% endif %}; color: white; padding: 6px 15px; border-radius: 20px; font-weight: 600; font-size: 0.75rem; white-space: nowrap; margin-left: 10px;">
+                        {{ task.status.value|upper|replace({'_': ' '}) }}
+                      </span>
+                    </div>
+                    
+                    {% if task.description %}
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.9rem; line-height: 1.6;">
+                      {{ task.description|length > 100 ? task.description|slice(0, 100) ~ '...' : task.description }}
+                    </p>
+                    {% endif %}
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; color: #999; margin-bottom: 15px;">
+                      <span>📁 {{ task.project.title }}</span>
+                      {% if task.sprint %}
+                        <span>📦 {{ task.sprint.name }}</span>
+                      {% else %}
+                        <span>📋 Backlog</span>
+                      {% endif %}
+                      {% if task.priority %}
+                        <span style="color: {% if task.priority.value == 'high' or task.priority.value == 'critical' %}#FF6B6B{% elseif task.priority.value == 'medium' %}#F5A425{% else %}#999{% endif %};">
+                          🔥 {{ task.priority.value|upper }}
+                        </span>
+                      {% endif %}
+                      {% if task.storyPoints %}
+                        <span>⭐ {{ task.storyPoints }} pts</span>
+                      {% endif %}
+                    </div>
+                    
+                    {% if task.assignedTo %}
+                    <div style="padding-top: 15px; border-top: 1px solid #f0f0f0;">
+                      <small style="color: #999;">👤 Assigned to: <strong style="color: #667eea;">{{ task.assignedTo.name }}</strong></small>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-lg-12">
+                    <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                        <h3 style="color: #999; margin-bottom: 20px;">
+                            {% if currentStatus or currentPriority or currentProject %}
+                                No tasks found with these filters
+                            {% else %}
+                                No Tasks
+                            {% endif %}
+                        </h3>
+                        <p style="color: #999; margin-bottom: 30px;">
+                            {% if currentStatus or currentPriority or currentProject %}
+                                Try modifying your filters.
+                            {% else %}
+                                Create your first task to get started!
+                            {% endif %}
+                        </p>
+                        <button onclick="openProjectSelectionModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                            ➕ Create Task
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+
+<!-- Project Selection Modal -->
+<div class="modal-container" id="project-selection-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+        <h3>Select Project</h3>
+        <button class="modal-close" onclick="event.stopPropagation(); closeModal();" type="button">&times;</button>
+    </div>
+    <div style="margin-bottom: 20px;">
+        <p style="color: #666;">Select the project for which you want to create a task:</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% for project in projects %}
+        <div onclick="selectProject({{ project.id }}, '{{ project.title|e('js') }}')" 
+             style="padding: 20px; background: #f8f9fa; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.borderColor='#a12c2f'; this.style.background='#fff';"
+             onmouseout="this.style.borderColor='transparent'; this.style.background='#f8f9fa';">
+            <h5 style="margin: 0 0 5px 0; color: #1a1a1a; font-weight: 600;">{{ project.title }}</h5>
+            <small style="color: #999;">Student: {{ project.owner.name }} | Type: {{ project.projectType ? project.projectType.value : 'N/A' }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Create/Edit Task Modal -->
+<div class="modal-container" id="task-modal">
+    <div class="modal-header">
+        <h3 id="modal-title">Create Task</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="task-form">
+        <input type="hidden" id="task-id" name="task_id">
+        <input type="hidden" id="project-id" name="project_id">
+        
+        <div id="selected-project-info" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; display: none;">
+            <strong style="color: #667eea;">Project:</strong> <span id="selected-project-name"></span>
+        </div>
+        
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-title">Task Title</label>
+            <input type="text" id="task-title" name="task[title]" class="modern-form-control" 
+                   placeholder="Ex: Implement login functionality" required maxlength="150">
+            <div class="field-error" id="error-title" style="display: none;"></div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-description">Description</label>
+            <textarea id="task-description" name="task[description]" class="modern-form-control" 
+                      placeholder="Describe the task in detail..." maxlength="1000"></textarea>
+            <div class="field-error" id="error-description" style="display: none;"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-story-points">Story Points</label>
+                    <input type="number" id="task-story-points" name="task[storyPoints]" class="modern-form-control" 
+                           placeholder="0-5" min="0" max="5">
+                    <div class="field-error" id="error-storyPoints" style="display: none;"></div>
+                    <small style="color: #999; font-size: 0.85rem; display: block; margin-top: 5px;">Between 0 and 5</small>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-priority">Priority</label>
+                    <select id="task-priority" name="task[priority]" class="modern-form-control" required>
+                        <option value="">Select priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <div class="field-error" id="error-priority" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-sprint">Sprint</label>
+            <select id="task-sprint" name="task[sprint]" class="modern-form-control">
+                <option value="">Product Backlog</option>
+                <!-- Sprints will be loaded dynamically based on selected project -->
+            </select>
+            <div class="field-error" id="error-sprint" style="display: none;"></div>
+            <small style="color: #999; font-size: 0.85rem; display: block; margin-top: 5px;">Optional: Assign to a sprint</small>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" id="submit-btn" class="main-button-red" style="flex: 1; border: none; cursor: pointer;">
+                ✓ <span id="submit-text">Create Task</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- View Task Details Modal -->
+<div class="modal-container large" id="view-modal">
+    <div class="modal-header">
+        <h3 id="view-modal-title">Task Details</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="view-modal-content">
+        <!-- Content will be loaded dynamically -->
+    </div>
+</div>
+
+<script>
+// Generate CSRF tokens for each task delete action
+const taskDeleteTokens = {};
+{% for task in tasks %}
+taskDeleteTokens[{{ task.id }}] = '{{ csrf_token('delete' ~ task.id) }}';
+{% endfor %}
+
+function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alertContainer.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.style.animation = 'slideDown 0.3s ease reverse';
+        setTimeout(() => alert.remove(), 300);
+    }, 5000);
+}
+
+let selectedProjectId = null;
+let selectedProjectName = '';
+
+function openProjectSelectionModal() {
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('project-selection-modal').style.display = 'block';
+}
+
+function selectProject(projectId, projectName) {
+    selectedProjectId = projectId;
+    selectedProjectName = projectName;
+    
+    // Close project selection modal
+    document.getElementById('project-selection-modal').style.display = 'none';
+    
+    // Load sprints for this project
+    loadSprintsForProject(projectId);
+    
+    // Open create task modal
+    openCreateTaskModal();
+}
+
+function loadSprintsForProject(projectId) {
+    // Fetch sprints for the selected project
+    return fetch(`/supervisor/sprints/project/${projectId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const sprintSelect = document.getElementById('task-sprint');
+        
+        // Clear existing options except the first one (Product Backlog)
+        sprintSelect.innerHTML = '<option value="">Product Backlog</option>';
+        
+        // Add sprints that are not closed
+        if (data.sprints && data.sprints.length > 0) {
+            data.sprints.forEach(sprint => {
+                if (sprint.status !== 'closed') {
+                    const option = document.createElement('option');
+                    option.value = sprint.id;
+                    option.textContent = sprint.name;
+                    sprintSelect.appendChild(option);
+                }
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error loading sprints:', error);
+        // Keep just the Product Backlog option
+        const sprintSelect = document.getElementById('task-sprint');
+        sprintSelect.innerHTML = '<option value="">Product Backlog</option>';
+    });
+}
+
+function openCreateTaskModal() {
+    document.getElementById('modal-title').textContent = 'Create Task';
+    document.getElementById('submit-text').textContent = 'Create Task';
+    document.getElementById('task-form').reset();
+    document.getElementById('task-id').value = '';
+    document.getElementById('project-id').value = selectedProjectId || '';
+    
+    // Show selected project info
+    if (selectedProjectName) {
+        document.getElementById('selected-project-name').textContent = selectedProjectName;
+        document.getElementById('selected-project-info').style.display = 'block';
+    } else {
+        document.getElementById('selected-project-info').style.display = 'none';
+    }
+    
+    clearFormErrors();
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('task-modal').style.display = 'block';
+}
+
+function clearFormErrors() {
+    // Clear all error messages
+    document.querySelectorAll('.field-error').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    // Remove error class from inputs
+    document.querySelectorAll('.modern-form-control').forEach(input => {
+        input.classList.remove('error');
+    });
+}
+
+function displayFieldErrors(errors) {
+    clearFormErrors();
+    
+    // Map of error keywords to field names
+    const errorFieldMap = {
+        'title': ['task title', 'title is required', 'title must be', 'title cannot'],
+        'description': ['description cannot'],
+        'storyPoints': ['story points', 'points must be'],
+        'priority': ['priority', 'select a priority'],
+        'sprint': ['sprint', 'closed sprint']
+    };
+    
+    // If errors is a string, convert to array
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    // Display each error in the appropriate field
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        // Find which field this error belongs to
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-${field}`);
+                const inputField = document.getElementById(`task-${field === 'storyPoints' ? 'story-points' : field}`);
+                
+                if (errorDiv) {
+                    if (errorDiv.textContent) {
+                        errorDiv.textContent += ' ' + error;
+                    } else {
+                        errorDiv.textContent = error;
+                    }
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('error');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        // If no specific field found, show as general alert
+        if (!fieldFound) {
+            showAlert(error, 'error');
+        }
+    });
+}
+
+function openEditTaskModal(taskId) {
+    document.getElementById('modal-title').textContent = 'Edit Task';
+    document.getElementById('submit-text').textContent = 'Update Task';
+    clearFormErrors();
+    
+    // Fetch task data
+    fetch(`/supervisor/tasks/${taskId}/edit`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('task-id').value = data.task.id;
+            document.getElementById('task-title').value = data.task.title;
+            document.getElementById('task-description').value = data.task.description || '';
+            document.getElementById('task-story-points').value = data.task.storyPoints || '';
+            document.getElementById('task-priority').value = data.task.priority || '';
+            document.getElementById('project-id').value = data.task.project.id;
+            
+            // Show project info
+            document.getElementById('selected-project-name').textContent = data.task.project.title;
+            document.getElementById('selected-project-info').style.display = 'block';
+            
+            // Load sprints for this project, then set the sprint value
+            loadSprintsForProject(data.task.project.id).then(() => {
+                document.getElementById('task-sprint').value = data.task.sprintId || '';
+            });
+            
+            document.getElementById('modal-overlay').style.display = 'block';
+            document.getElementById('task-modal').style.display = 'block';
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Failed to load task data', 'error');
+    });
+}
+
+function openViewTaskModal(taskId) {
+    document.getElementById('view-modal-content').innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading-spinner" style="width: 40px; height: 40px; border-width: 4px; border-color: #a12c2f; border-top-color: transparent; margin: 0 auto;"></div></div>';
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('view-modal').style.display = 'block';
+    
+    // Fetch task details
+    fetch(`/supervisor/tasks/${taskId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            renderTaskDetails(data);
+        } else {
+            document.getElementById('view-modal-content').innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('view-modal-content').innerHTML = '<div class="alert alert-error">Failed to load task details</div>';
+    });
+}
+
+function renderTaskDetails(data) {
+    const task = data.task;
+    
+    let html = `
+        <div id="modal-alert-container"></div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div style="margin-bottom: 25px;">
+                    <span style="background: ${getTaskStatusColor(task.status)}; color: white; padding: 10px 25px; border-radius: 50px; font-weight: 600; font-size: 0.85rem;">
+                        ${task.status.replace('_', ' ').toUpperCase()}
+                    </span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">📝 Description:</strong>
+                    <p style="margin-top: 10px; color: #666; line-height: 1.8;">${task.description || 'No description provided'}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">🎯 Sprint:</strong>
+                    <p style="margin-top: 10px; color: #666;">${task.sprint ? task.sprint.name : 'Product Backlog'}</p>
+                </div>
+                ${task.assignedTo ? `
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">👤 Assigned To:</strong>
+                    <p style="margin-top: 10px; color: #666;">${task.assignedTo}</p>
+                </div>
+                ` : ''}
+            </div>
+            <div class="col-lg-4">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: ${getPriorityColor(task.priority)};">${task.priority ? task.priority.toUpperCase() : 'N/A'}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">PRIORITY</div>
+                </div>
+                ${task.storyPoints ? `
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #667eea;">${task.storyPoints}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">STORY POINTS</div>
+                </div>
+                ` : ''}
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                ${task.sprint && task.sprint.status === 'planned' || !task.sprint ? `
+                <button onclick="closeModal(); openEditTaskModal(${task.id});" class="main-button-yellow" style="border: none; cursor: pointer; flex: 1;">
+                    ✏ Edit Task
+                </button>
+                <button onclick="deleteTask(${task.id})" class="main-button-red" style="border: none; cursor: pointer; flex: 1; background: linear-gradient(135deg, #FF6B6B, #dc2626);">
+                    🗑 Delete Task
+                </button>
+                ` : `
+                <div style="padding: 15px; background: rgba(255, 107, 107, 0.1); border-radius: 12px; border-left: 3px solid #FF6B6B; color: #dc2626; flex: 1;">
+                    <strong>⚠ Cannot edit or delete:</strong> This task is in a ${task.sprint.status} sprint. Only tasks in planned sprints or the backlog can be modified.
+                </div>
+                `}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('view-modal-content').innerHTML = html;
+}
+
+function showModalAlert(message, type = 'error') {
+    const modalAlertContainer = document.getElementById('modal-alert-container');
+    if (!modalAlertContainer) return;
+    
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alert.style.marginBottom = '20px';
+    modalAlertContainer.innerHTML = '';
+    modalAlertContainer.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.style.animation = 'slideDown 0.3s ease reverse';
+        setTimeout(() => alert.remove(), 300);
+    }, 5000);
+}
+
+function getTaskStatusColor(status) {
+    switch(status) {
+        case 'done': return '#06D6A0';
+        case 'in_progress': return '#a12c2f';
+        case 'blocked': return '#F5A425';
+        default: return '#999';
+    }
+}
+
+function getPriorityColor(priority) {
+    switch(priority) {
+        case 'high': return '#dc2626';
+        case 'medium': return '#F5A425';
+        case 'low': return '#a12c2f';
+        default: return '#999';
+    }
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+    document.getElementById('task-modal').style.display = 'none';
+    document.getElementById('view-modal').style.display = 'none';
+    document.getElementById('project-selection-modal').style.display = 'none';
+}
+
+function deleteTask(taskId) {
+    if (!confirm('Are you sure you want to delete this task?')) return;
+    
+    // Get the CSRF token for this specific task
+    const csrfToken = taskDeleteTokens[taskId];
+    
+    if (!csrfToken) {
+        showModalAlert('Security token not found. Please refresh the page and try again.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+    
+    fetch(`/supervisor/tasks/${taskId}/delete`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            
+            // Remove task card from DOM
+            const taskCard = document.querySelector(`[data-task-id="${taskId}"]`);
+            if (taskCard) {
+                taskCard.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => {
+                    taskCard.remove();
+                    
+                    // Check if no tasks left
+                    const tasksContainer = document.getElementById('tasks-container');
+                    if (tasksContainer.children.length === 0) {
+                        tasksContainer.innerHTML = `
+                            <div class="col-lg-12">
+                                <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                                    <h3 style="color: #999; margin-bottom: 20px;">No Tasks</h3>
+                                    <p style="color: #999; margin-bottom: 30px;">Create your first task to get started!</p>
+                                    <button onclick="openProjectSelectionModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                                        ➕ Create Task
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }, 300);
+            }
+        } else {
+            // Show error inside the modal instead of closing it
+            showModalAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showModalAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+// Handle form submission
+document.getElementById('task-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const originalText = submitText.textContent;
+    
+    // Clear previous errors
+    clearFormErrors();
+    
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Processing...';
+    
+    const formData = new FormData(this);
+    const taskId = document.getElementById('task-id').value;
+    const projectId = document.getElementById('project-id').value;
+    const url = taskId ? `/supervisor/tasks/${taskId}/edit` : `/supervisor/tasks/project/${projectId}/create`;
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            
+            // Reload the page to show updated task list
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            // Display errors in form fields
+            if (data.errors && Array.isArray(data.errors)) {
+                displayFieldErrors(data.errors);
+            } else if (data.message) {
+                displayFieldErrors([data.message]);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.disabled = false;
+        submitText.textContent = originalText;
+    });
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// Real-time validation feedback
+document.getElementById('task-title').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-title');
+    const value = this.value.trim();
+    
+    if (value.length > 0 && value.length < 3) {
+        errorDiv.textContent = 'Task title must be at least 3 characters long.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else if (value.length > 150) {
+        errorDiv.textContent = 'Task title cannot be longer than 150 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('task-description').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-description');
+    const value = this.value.trim();
+    
+    if (value.length > 1000) {
+        errorDiv.textContent = 'Description cannot be longer than 1000 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('task-story-points').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-storyPoints');
+    const value = parseInt(this.value);
+    
+    if (this.value && (isNaN(value) || value < 0 || value > 5)) {
+        errorDiv.textContent = 'Story points must be between 0 and 5.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,358 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage Documents - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+        line-height: 1.6;
+    }
+
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+    .breadcrumb a {
+        color: #3b82f6;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .stat-card.primary { border-left: 4px solid #3b82f6; }
+    .stat-card.success { border-left: 4px solid #10b981; }
+    .stat-card.warning { border-left: 4px solid #f59e0b; }
+    .stat-card.info { border-left: 4px solid #8b5cf6; }
+
+    .content-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .btn {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #f8fafc;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    td {
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-category { background: #ede9fe; color: #6b21a8; }
+    .badge-type { background: #e0f2fe; color: #075985; }
+
+    @media (max-width: 768px) {
+        .admin-container { padding: 1rem; }
+        .stats-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+{% if ajax is defined and ajax %}
+    {% include 'admin/documents/_list.html.twig' %}
+{% else %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+        <div class="admin-container">
+            <div class="page-header">
+                <h1>📄 Manage Documents</h1>
+                <div class="breadcrumb">
+                    <a href="{{ path('admin_dashboard') }}">Dashboard</a>
+                    <span>/</span>
+                    <span>Documents</span>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-label">Total Documents</div>
+                    <div class="stat-value">{{ stats.total }}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Reports</div>
+                    <div class="stat-value">{{ stats.byCategory.report ?? 0 }}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Proposals</div>
+                    <div class="stat-value">{{ stats.byCategory.proposal ?? 0 }}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-label">Presentations</div>
+                    <div class="stat-value">{{ stats.byCategory.presentation ?? 0 }}</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="content-card" style="margin-bottom: 2rem; padding: 1.5rem;">
+                <h2 class="card-title" style="margin-bottom: 1.5rem; text-align: center;">📊 Document Distribution</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; height: 300px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; height: 300px;">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="content-card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h2 class="card-title">🔍 Search & Filter</h2>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <form method="get" action="{{ path('admin_documents') }}" id="search-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Search</label>
+                            <input type="text" name="search" value="{{ currentFilters.search|default('') }}" placeholder="Filename, Project..." class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Category</label>
+                            <select name="category" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                                <option value="">All Categories</option>
+                                <option value="proposal" {{ currentFilters.category == 'proposal' ? 'selected' : '' }}>Proposal</option>
+                                <option value="report" {{ currentFilters.category == 'report' ? 'selected' : '' }}>Report</option>
+                                <option value="presentation" {{ currentFilters.category == 'presentation' ? 'selected' : '' }}>Presentation</option>
+                                <option value="code" {{ currentFilters.category == 'code' ? 'selected' : '' }}>Code</option>
+                                <option value="other" {{ currentFilters.category == 'other' ? 'selected' : '' }}>Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Sort By</label>
+                            <select name="sort" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                                <option value="uploadedAt" {{ currentFilters.sort == 'uploadedAt' ? 'selected' : '' }}>Date</option>
+                                <option value="filename" {{ currentFilters.sort == 'filename' ? 'selected' : '' }}>Filename</option>
+                            </select>
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Apply</button>
+                            <a href="{{ path('admin_documents') }}" class="btn btn-secondary" style="flex: 1; text-align: center;">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Documents Table Container -->
+            <div id="results-listing">
+                {% include 'admin/documents/_list.html.twig' %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('js/dynamic_search.js') }}"></script>
+<script>
+window.initializeCharts = function() {
+    const catData = {{ stats.byCategory|json_encode|raw }};
+    const typeData = {{ stats.byType|json_encode|raw }};
+    
+    if (window.myCatChart) window.myCatChart.destroy();
+    if (window.myTypeChart) window.myTypeChart.destroy();
+
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+    window.myCatChart = new Chart(catCtx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(catData).map(k =\u003e k.toUpperCase()),
+            datasets: [{
+                data: Object.values(catData),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' },
+                title: { display: true, text: 'Documents by Category' }
+            }
+        }
+    });
+
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    window.myTypeChart = new Chart(typeCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(typeData),
+            datasets: [{
+                label: 'Files',
+                data: Object.values(typeData),
+                backgroundColor: '#3b82f6',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Documents by File Type' }
+            },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+};
+
+document.addEventListener('DOMContentLoaded', window.initializeCharts);
+</script>
+{% endif %}
+{% endblock %}

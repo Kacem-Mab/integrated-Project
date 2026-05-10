@@ -1,0 +1,44 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block content %}
+    <h2>📬 New Application Received!</h2>
+    
+    <p>Dear {{ establishment.name }},</p>
+    
+    <p>You have received a new application for one of your project offers.</p>
+    
+    <div class="info-box">
+        <strong>📋 Offer Title:</strong> {{ offer.title }}<br>
+        <strong>👤 Student:</strong> {{ student.name }}<br>
+        <strong>📧 Email:</strong> {{ student.email }}<br>
+        <strong>📅 Applied on:</strong> {{ candidature.createdAt|date('d/m/Y H:i') }}<br>
+        <strong>📊 Status:</strong> <span class="status-badge status-pending">Pending Review</span>
+    </div>
+    
+    {% if candidature.motivationLetter %}
+        <p><strong>Motivation Letter Preview:</strong></p>
+        <div class="info-box">
+            {{ candidature.motivationLetter|length > 200 ? candidature.motivationLetter|slice(0, 200) ~ '...' : candidature.motivationLetter }}
+        </div>
+    {% endif %}
+    
+    <p><strong>Action Required:</strong></p>
+    <ul>
+        <li>Review the student's application and CV</li>
+        <li>Evaluate their motivation letter</li>
+        <li>Accept or reject the application</li>
+    </ul>
+    
+    <a href="{{ url('establishment_offer_show', {id: offer.id}) }}" class="button">Review Application</a>
+    
+    <p><strong>Application Statistics:</strong></p>
+    <div class="info-box">
+        Total applications for this offer: <strong>{{ offer.candidatures|length }}</strong><br>
+        Pending applications: <strong>{{ offer.candidatures|filter(c => c.status.value == 'pending')|length }}</strong>
+    </div>
+    
+    <p>Please review the application at your earliest convenience.</p>
+    
+    <p>Best regards,<br>
+    <strong>Smart PFE Team</strong></p>
+{% endblock %}

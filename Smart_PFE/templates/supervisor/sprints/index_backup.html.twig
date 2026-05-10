@@ -1,0 +1,1090 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}My Sprints - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9998;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 9999;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s ease;
+}
+
+.modal-container.large {
+    max-width: 1200px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h3 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f272b;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.modern-form-control {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.modern-form-control:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.modern-form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+textarea.modern-form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+}
+
+.alert-success {
+    background: #06D6A0;
+    color: white;
+}
+
+.alert-error {
+    background: #FF6B6B;
+    color: white;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.sprint-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sprint-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15) !important;
+}
+
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+.field-error {
+    color: #FF6B6B;
+    font-size: 0.875rem;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 107, 107, 0.1);
+    border-radius: 8px;
+    border-left: 3px solid #FF6B6B;
+}
+
+.modern-form-control.error {
+    border-color: #FF6B6B;
+    background: rgba(255, 107, 107, 0.05);
+}
+
+.modern-form-control.error:focus {
+    border-color: #FF6B6B;
+    box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Agile Management</h6>
+              <h2>My Sprints</h2>
+              <p>Manage your sprints in an agile way. Plan, start and track the progress of your sprints for better project organization.</p>
+              <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                  <div class="main-button-red">
+                      <div class="scroll-to-section"><a href="#sprints">View my sprints</a></div>
+                  </div>
+                  <div class="main-button-yellow">
+                      <a href="{{ path('student_sprint_statistics') }}" style="padding: 15px 40px; white-space: nowrap;">📊 View Statistics</a>
+                  </div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="sprints">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <!-- Alert Container -->
+          <div id="alert-container"></div>
+          
+          {% for message in app.flashes('sprint_success') %}
+            <div class="alert alert-success">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          {% for message in app.flashes('sprint_error') %}
+            <div class="alert alert-error">
+                ✗ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            <button onclick="openCreateModal()" class="main-button-red" style="display: inline-block; border: none; cursor: pointer;">
+                ➕ Create Sprint
+            </button>
+          </div>
+          
+          <div class="row">
+            <div class="col-lg-12">
+              <!-- Search and Filter -->
+              <div style="background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px;">
+                <form method="get" action="{{ path('student_sprints') }}" id="search-form">
+                    <div class="row">
+                        <div class="col-lg-6 col-md-6">
+                            <fieldset>
+                                <input type="text" name="search" class="form-control" 
+                                       placeholder="Search by name or goal..." 
+                                       value="{{ currentSearch ?? '' }}">
+                            </fieldset>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <fieldset>
+                                <select name="status" class="form-control">
+                                    <option value="">All statuses</option>
+                                    <option value="planned" {{ currentStatus == 'planned' ? 'selected' : '' }}>Planned</option>
+                                    <option value="active" {{ currentStatus == 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="closed" {{ currentStatus == 'closed' ? 'selected' : '' }}>Completed</option>
+                                </select>
+                            </fieldset>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-12">
+                            <fieldset>
+                                <button type="submit" class="main-button-red" style="width: 100%;">
+                                    🔍 Search
+                                </button>
+                            </fieldset>
+                        </div>
+                    </div>
+                </form>
+              </div>
+              
+              <!-- Sprints Grid -->
+              <div class="row" id="sprints-container">
+                {% if sprints|length > 0 %}
+                    {% for sprint in sprints %}
+                    {% include 'student/sprints/_sprint_card.html.twig' with {'sprint': sprint} %}
+                    {% endfor %}
+                {% else %}
+                    <div class="col-lg-12">
+                        <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                            <h3 style="color: #999; margin-bottom: 20px;">No sprints created</h3>
+                            <p style="color: #999; margin-bottom: 30px;">Create your first sprint to start agile management!</p>
+                            <button onclick="openCreateModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                                ➕ Create Sprint
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+
+<!-- Create/Edit Sprint Modal -->
+<div class="modal-container" id="sprint-modal">
+    <div class="modal-header">
+        <h3 id="modal-title">Create Sprint</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="sprint-form">
+        <input type="hidden" id="sprint-id" name="sprint_id">
+        
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="sprint-name">Sprint Name</label>
+            <input type="text" id="sprint-name" name="sprint[name]" class="modern-form-control" 
+                   placeholder="Ex: Sprint 1 - Core Features Development" required>
+            <div class="field-error" id="error-name" style="display: none;"></div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="sprint-goal">Sprint Goal</label>
+            <textarea id="sprint-goal" name="sprint[goal]" class="modern-form-control" 
+                      placeholder="Describe the main goal of this sprint..."></textarea>
+            <div class="field-error" id="error-goal" style="display: none;"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="sprint-start-date">Start Date</label>
+                    <input type="date" id="sprint-start-date" name="sprint[startDate]" class="modern-form-control" required>
+                    <div class="field-error" id="error-startDate" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="sprint-end-date">End Date</label>
+                    <input type="date" id="sprint-end-date" name="sprint[endDate]" class="modern-form-control" required>
+                    <div class="field-error" id="error-endDate" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" id="submit-btn" class="main-button-red" style="flex: 1; border: none; cursor: pointer;">
+                ✓ <span id="submit-text">Create Sprint</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- View Sprint Details Modal -->
+<div class="modal-container large" id="view-modal">
+    <div class="modal-header">
+        <h3 id="view-modal-title">Sprint Details</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="view-modal-content">
+        <!-- Content will be loaded dynamically -->
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-container" id="task-modal">
+    <div class="modal-header">
+        <h3>Add Task to Sprint</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="task-form">
+        <input type="hidden" id="task-sprint-id" name="task_sprint_id">
+        
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-title">Task Title</label>
+            <input type="text" id="task-title" name="task[title]" class="modern-form-control" 
+                   placeholder="Ex: Implement login functionality" required maxlength="150">
+            <div class="field-error" id="error-task-title" style="display: none;"></div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-description">Description</label>
+            <textarea id="task-description" name="task[description]" class="modern-form-control" 
+                      placeholder="Describe the task in detail..." maxlength="1000"></textarea>
+            <div class="field-error" id="error-task-description" style="display: none;"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-story-points">Story Points</label>
+                    <input type="number" id="task-story-points" name="task[storyPoints]" class="modern-form-control" 
+                           placeholder="0-5" min="0" max="5">
+                    <div class="field-error" id="error-task-storyPoints" style="display: none;"></div>
+                    <small style="color: #999; font-size: 0.85rem; display: block; margin-top: 5px;">Between 0 and 5</small>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-priority">Priority</label>
+                    <select id="task-priority" name="task[priority]" class="modern-form-control" required>
+                        <option value="">Select priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <div class="field-error" id="error-task-priority" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" id="task-submit-btn" class="main-button-red" style="flex: 1; border: none; cursor: pointer;">
+                ✓ <span id="task-submit-text">Add Task</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+// Generate CSRF tokens for each sprint delete action
+const sprintDeleteTokens = {};
+{% for sprint in sprints %}
+sprintDeleteTokens[{{ sprint.id }}] = '{{ csrf_token('delete' ~ sprint.id) }}';
+{% endfor %}
+
+function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alertContainer.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.style.animation = 'slideDown 0.3s ease reverse';
+        setTimeout(() => alert.remove(), 300);
+    }, 5000);
+}
+
+function openCreateModal() {
+    document.getElementById('modal-title').textContent = 'Create Sprint';
+    document.getElementById('submit-text').textContent = 'Create Sprint';
+    document.getElementById('sprint-form').reset();
+    document.getElementById('sprint-id').value = '';
+    clearFormErrors();
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('sprint-modal').style.display = 'block';
+}
+
+function clearFormErrors() {
+    // Clear all error messages
+    document.querySelectorAll('.field-error').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    // Remove error class from inputs
+    document.querySelectorAll('.modern-form-control').forEach(input => {
+        input.classList.remove('error');
+    });
+}
+
+function displayFieldErrors(errors) {
+    clearFormErrors();
+    
+    // Map of error keywords to field names
+    const errorFieldMap = {
+        'name': ['sprint name', 'name is required', 'name must be', 'name cannot', 'name contains'],
+        'goal': ['sprint goal', 'goal cannot'],
+        'startDate': ['start date', 'start date is required', 'start date cannot', 'start date must'],
+        'endDate': ['end date', 'end date is required', 'end date cannot', 'end date must', 'after start date', 'sprint must be', 'sprint cannot be longer']
+    };
+    
+    // If errors is a string, convert to array
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    // Display each error in the appropriate field
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        // Find which field this error belongs to
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-${field}`);
+                const inputField = document.getElementById(`sprint-${field === 'startDate' ? 'start-date' : field === 'endDate' ? 'end-date' : field}`);
+                
+                if (errorDiv) {
+                    if (errorDiv.textContent) {
+                        errorDiv.textContent += ' ' + error;
+                    } else {
+                        errorDiv.textContent = error;
+                    }
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('error');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        // If no specific field found, show as general alert
+        if (!fieldFound) {
+            showAlert(error, 'error');
+        }
+    });
+}
+
+function openEditModal(sprintId) {
+    document.getElementById('modal-title').textContent = 'Edit Sprint';
+    document.getElementById('submit-text').textContent = 'Update Sprint';
+    clearFormErrors();
+    
+    // Fetch sprint data
+    fetch(`/student/sprint/${sprintId}/edit`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('sprint-id').value = data.sprint.id;
+            document.getElementById('sprint-name').value = data.sprint.name;
+            document.getElementById('sprint-goal').value = data.sprint.goal || '';
+            document.getElementById('sprint-start-date').value = data.sprint.startDate;
+            document.getElementById('sprint-end-date').value = data.sprint.endDate;
+            
+            document.getElementById('modal-overlay').style.display = 'block';
+            document.getElementById('sprint-modal').style.display = 'block';
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Failed to load sprint data', 'error');
+    });
+}
+
+function openViewModal(sprintId) {
+    document.getElementById('view-modal-content').innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading-spinner" style="width: 40px; height: 40px; border-width: 4px; border-color: #a12c2f; border-top-color: transparent; margin: 0 auto;"></div></div>';
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('view-modal').style.display = 'block';
+    
+    // Fetch sprint details
+    fetch(`/student/sprint/${sprintId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            renderSprintDetails(data);
+        } else {
+            document.getElementById('view-modal-content').innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('view-modal-content').innerHTML = '<div class="alert alert-error">Failed to load sprint details</div>';
+    });
+}
+
+function renderSprintDetails(data) {
+    const sprint = data.sprint;
+    const stats = data.statistics;
+    const tasks = data.tasks;
+    
+    let html = `
+        <div class="row">
+            <div class="col-lg-8">
+                <div style="margin-bottom: 25px;">
+                    <span style="background: ${getStatusGradient(sprint.status)}; color: white; padding: 10px 25px; border-radius: 50px; font-weight: 600; font-size: 0.85rem;">
+                        ${sprint.status.toUpperCase()}
+                    </span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">🎯 Goal:</strong>
+                    <p style="margin-top: 10px; color: #666; line-height: 1.8;">${sprint.goal || 'No goal defined'}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">📅 Duration:</strong>
+                    <p style="margin-top: 10px; color: #666;">${sprint.startDate} - ${sprint.endDate}</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #667eea;">${stats.totalTasks}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">TOTAL TASKS</div>
+                </div>
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #06D6A0;">${stats.completedTasks}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">COMPLETED</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #a12c2f;">${stats.completionPercentage}%</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">PROGRESS</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+            <h4 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 20px;">Tasks (${tasks.length})</h4>
+            ${tasks.length > 0 ? renderTasks(tasks) : '<p style="color: #999; text-align: center; padding: 20px;">No tasks in this sprint</p>'}
+        </div>
+    `;
+    
+    document.getElementById('view-modal-content').innerHTML = html;
+}
+
+function renderTasks(tasks) {
+    return tasks.map(task => `
+        <div style="background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h5 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 10px;">${task.title}</h5>
+                    ${task.description ? `<p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">${task.description}</p>` : ''}
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; font-size: 0.85rem; color: #999;">
+                        ${task.priority ? `<span>🔥 ${task.priority.toUpperCase()}</span>` : ''}
+                        ${task.storyPoints ? `<span>⭐ ${task.storyPoints} points</span>` : ''}
+                        ${task.assignedTo ? `<span>👤 ${task.assignedTo}</span>` : ''}
+                    </div>
+                </div>
+                <span style="background: ${getTaskStatusColor(task.status)}; color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">
+                    ${task.status.replace('_', ' ').toUpperCase()}
+                </span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function getStatusGradient(status) {
+    switch(status) {
+        case 'active': return 'linear-gradient(135deg, #06D6A0, #4ECDC4)';
+        case 'closed': return 'linear-gradient(135deg, #999, #666)';
+        default: return 'linear-gradient(135deg, #667eea, #764ba2)';
+    }
+}
+
+function getTaskStatusColor(status) {
+    switch(status) {
+        case 'done': return '#06D6A0';
+        case 'in_progress': return '#F5A425';
+        case 'blocked': return '#FF6B6B';
+        default: return '#999';
+    }
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+    document.getElementById('sprint-modal').style.display = 'none';
+    document.getElementById('view-modal').style.display = 'none';
+    document.getElementById('task-modal').style.display = 'none';
+}
+
+function openAddTaskModal(sprintId) {
+    document.getElementById('task-form').reset();
+    document.getElementById('task-sprint-id').value = sprintId;
+    clearTaskFormErrors();
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('task-modal').style.display = 'block';
+}
+
+function clearTaskFormErrors() {
+    // Clear all task error messages
+    document.querySelectorAll('[id^="error-task-"]').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    // Remove error class from task inputs
+    document.querySelectorAll('#task-form .modern-form-control').forEach(input => {
+        input.classList.remove('error');
+    });
+}
+
+function displayTaskFieldErrors(errors) {
+    clearTaskFormErrors();
+    
+    // Map of error keywords to field names
+    const errorFieldMap = {
+        'title': ['task title', 'title is required', 'title must be', 'title cannot'],
+        'description': ['description cannot'],
+        'storyPoints': ['story points', 'points must be'],
+        'priority': ['priority', 'select a priority']
+    };
+    
+    // If errors is a string, convert to array
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    // Display each error in the appropriate field
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        // Find which field this error belongs to
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-task-${field}`);
+                const inputField = document.getElementById(`task-${field === 'storyPoints' ? 'story-points' : field}`);
+                
+                if (errorDiv) {
+                    if (errorDiv.textContent) {
+                        errorDiv.textContent += ' ' + error;
+                    } else {
+                        errorDiv.textContent = error;
+                    }
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('error');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        // If no specific field found, show as general alert
+        if (!fieldFound) {
+            showAlert(error, 'error');
+        }
+    });
+}
+
+// Handle task form submission
+document.getElementById('task-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('task-submit-btn');
+    const submitText = document.getElementById('task-submit-text');
+    const originalText = submitText.textContent;
+    
+    // Clear previous errors
+    clearTaskFormErrors();
+    
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Processing...';
+    
+    const formData = new FormData(this);
+    const sprintId = document.getElementById('task-sprint-id').value;
+    
+    // Add sprint_id to the form data (both ways to ensure it's received)
+    formData.append('sprint_id', sprintId);
+    formData.append('task[sprint]', sprintId);
+    
+    fetch('/student/task/create', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            
+            // Reload the page to show updated task count
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            // Display errors in form fields
+            if (data.errors && Array.isArray(data.errors)) {
+                displayTaskFieldErrors(data.errors);
+            } else if (data.message) {
+                displayTaskFieldErrors([data.message]);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.disabled = false;
+        submitText.textContent = originalText;
+    });
+});
+
+// Handle form submission
+document.getElementById('sprint-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const originalText = submitText.textContent;
+    
+    // Clear previous errors
+    clearFormErrors();
+    
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Processing...';
+    
+    const formData = new FormData(this);
+    const sprintId = document.getElementById('sprint-id').value;
+    const url = sprintId ? `/student/sprint/${sprintId}/edit` : '/student/sprint/create';
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            
+            // Reload the page to show updated sprint list
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            // Display errors in form fields
+            if (data.errors && Array.isArray(data.errors)) {
+                displayFieldErrors(data.errors);
+            } else if (data.message) {
+                displayFieldErrors([data.message]);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.disabled = false;
+        submitText.textContent = originalText;
+    });
+});
+
+function startSprint(sprintId) {
+    if (!confirm('Are you sure you want to start this sprint?')) return;
+    
+    performSprintAction(sprintId, 'start', 'Sprint started successfully!');
+}
+
+function closeSprint(sprintId) {
+    if (!confirm('Are you sure you want to close this sprint?')) return;
+    
+    performSprintAction(sprintId, 'close', 'Sprint closed successfully!');
+}
+
+function deleteSprint(sprintId) {
+    if (!confirm('Are you sure you want to delete this sprint? All tasks will be moved to the backlog.')) return;
+    
+    // Get the CSRF token for this specific sprint
+    const csrfToken = sprintDeleteTokens[sprintId];
+    
+    if (!csrfToken) {
+        showAlert('Security token not found. Please refresh the page and try again.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+    
+    fetch(`/student/sprint/${sprintId}/delete`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            
+            // Remove sprint card from DOM
+            const sprintCard = document.querySelector(`[data-sprint-id="${sprintId}"]`);
+            if (sprintCard) {
+                sprintCard.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => {
+                    sprintCard.remove();
+                    
+                    // Check if no sprints left
+                    const sprintsContainer = document.getElementById('sprints-container');
+                    if (sprintsContainer.children.length === 0) {
+                        sprintsContainer.innerHTML = `
+                            <div class="col-lg-12">
+                                <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                                    <h3 style="color: #999; margin-bottom: 20px;">No sprints created</h3>
+                                    <p style="color: #999; margin-bottom: 30px;">Create your first sprint to start agile management!</p>
+                                    <button onclick="openCreateModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                                        ➕ Create Sprint
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }, 300);
+            }
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+function performSprintAction(sprintId, action, successMessage) {
+    fetch(`/student/sprint/${sprintId}/${action}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(successMessage, 'success');
+            
+            // Reload the page to show updated status
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// Real-time validation feedback
+document.getElementById('sprint-name').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-name');
+    const value = this.value.trim();
+    
+    if (value.length > 0 && value.length < 3) {
+        errorDiv.textContent = 'Sprint name must be at least 3 characters long.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else if (value.length > 100) {
+        errorDiv.textContent = 'Sprint name cannot be longer than 100 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('sprint-goal').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-goal');
+    const value = this.value.trim();
+    
+    if (value.length > 500) {
+        errorDiv.textContent = 'Sprint goal cannot be longer than 500 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('sprint-start-date').addEventListener('change', function() {
+    validateDateRange();
+});
+
+document.getElementById('sprint-end-date').addEventListener('change', function() {
+    validateDateRange();
+});
+
+function validateDateRange() {
+    const startDateInput = document.getElementById('sprint-start-date');
+    const endDateInput = document.getElementById('sprint-end-date');
+    const startErrorDiv = document.getElementById('error-startDate');
+    const endErrorDiv = document.getElementById('error-endDate');
+    
+    const startDate = new Date(startDateInput.value);
+    const endDate = new Date(endDateInput.value);
+    
+    // Clear previous errors
+    startErrorDiv.style.display = 'none';
+    endErrorDiv.style.display = 'none';
+    startDateInput.classList.remove('error');
+    endDateInput.classList.remove('error');
+    
+    if (startDateInput.value && endDateInput.value) {
+        // Check if end date is after start date
+        if (endDate <= startDate) {
+            endErrorDiv.textContent = 'End date must be after start date.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+        
+        // Check sprint duration
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 1) {
+            endErrorDiv.textContent = 'Sprint must be at least 1 day long.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+        
+        if (diffDays > 180) {
+            endErrorDiv.textContent = 'Sprint cannot be longer than 6 months (180 days).';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+    }
+    
+    return true;
+}
+</script>
+{% endblock %}

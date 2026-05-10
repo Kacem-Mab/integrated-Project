@@ -1,0 +1,287 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Create New Project - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="section-heading">
+                <h2>Create New Project</h2>
+                <p>Fill in the form below to create a new academic project</p>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              {% for message in app.flashes('error') %}
+                <div class="alert alert-error">
+                  <i class="fa fa-exclamation-circle"></i> {{ message }}
+                </div>
+              {% endfor %}
+              
+              {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                  <i class="fa fa-check-circle"></i> {{ message }}
+                </div>
+              {% endfor %}
+              
+              {# Debug: Show if form was submitted #}
+              {% if form.vars.submitted %}
+                <div class="alert alert-error">
+                  <strong>Form has validation errors. Please check the fields below:</strong>
+                </div>
+              {% endif %}
+              
+              {# Show general form errors #}
+              {% if form.vars.errors|length > 0 %}
+                <div class="alert alert-error">
+                  <strong>Form Errors:</strong>
+                  <ul style="margin: 10px 0 0 20px;">
+                    {% for error in form.vars.errors %}
+                      <li>{{ error.message }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+              
+              {{ form_start(form, {'attr': {'id': 'contact', 'novalidate': 'novalidate'}, 'form_theme': 'form/custom_form_theme.html.twig'}) }}
+                <div class="row">
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.title, 'Project Title *') }}
+                      {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Enter project title'}}) }}
+                      {{ form_errors(form.title) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.projectType, 'Project Type *') }}
+                      {{ form_widget(form.projectType, {'attr': {'class': 'form-control'}}) }}
+                      {{ form_errors(form.projectType) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.status, 'Status') }}
+                      {{ form_widget(form.status, {'attr': {'class': 'form-control'}}) }}
+                      {{ form_errors(form.status) }}
+                      <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        Leave empty to use default status (Created)
+                      </small>
+                    </fieldset>
+                  </div>
+                  
+                  {% if form.supervisor is defined %}
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.supervisor, 'Supervisor') }}
+                      {{ form_widget(form.supervisor, {'attr': {'class': 'form-control'}}) }}
+                      {{ form_errors(form.supervisor) }}
+                    </fieldset>
+                  </div>
+                  {% endif %}
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.description, 'Description') }}
+                      {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 6, 'placeholder': 'Enter project description...'}}) }}
+                      {{ form_errors(form.description) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      <button type="submit" class="button">
+                        <i class="fa fa-check"></i> Create Project
+                      </button>
+                      <a href="{{ path('project_index') }}" class="button" style="background-color: #6c757d; margin-left: 10px;">
+                        <i class="fa fa-times"></i> Cancel
+                      </a>
+                    </fieldset>
+                  </div>
+                </div>
+              {{ form_end(form) }}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>Project Information</h6>
+                <span>Fill in all required fields marked with *</span>
+              </li>
+              <li>
+                <h6>Project Type</h6>
+                <span>Choose between Individual or Team project</span>
+              </li>
+              <li>
+                <h6>Supervisor</h6>
+                <span>You can assign a supervisor now or later</span>
+              </li>
+              <li>
+                <h6>Need Help?</h6>
+                <span>Contact your administrator if you have any questions</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+.alert {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert i {
+    font-size: 20px;
+}
+
+.contact-us fieldset {
+    margin-bottom: 20px;
+}
+
+.contact-us fieldset label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #1e1e1e;
+}
+
+.contact-us fieldset .form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.contact-us fieldset .form-control:focus {
+    border-color: #f5a425;
+    outline: none;
+    box-shadow: 0 0 10px rgba(245, 164, 37, 0.2);
+}
+
+.contact-us fieldset textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.contact-us fieldset select.form-control {
+    cursor: pointer;
+}
+
+.contact-us .button {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: #f5a425;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.contact-us .button:hover {
+    background-color: #e09416;
+    transform: translateY(-2px);
+}
+
+.contact-us .button i {
+    margin-right: 8px;
+}
+
+.form-error {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 8px;
+    padding: 10px 15px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-error i {
+    font-size: 16px;
+}
+
+.invalid-feedback {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 8px;
+    padding: 10px 15px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    display: block;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 8px;
+    padding: 10px 15px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.error-message i {
+    font-size: 16px;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+ul.form-error-list {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+}
+
+ul.form-error-list li {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+</style>
+
+{% endblock %}

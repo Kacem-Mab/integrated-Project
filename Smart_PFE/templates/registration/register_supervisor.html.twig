@@ -1,0 +1,595 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supervisor Registration - Smart-PFE
+{% endblock %}
+
+{% block stylesheets %}
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>:root
+	{
+		--bg-primary: #0f172a;
+		--bg-secondary: #1e293b;
+		--bg-card: #1e293b;
+		--accent-primary: #a12c2f;
+		--accent-secondary: #8a2529;
+		--accent-success: #10b981;
+		--accent-danger: #ef4444;
+		--text-primary: #f8fafc;
+		--text-secondary: #cbd5e1;
+		--border-color: #334155;
+	}
+
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: 'Poppins', sans-serif;
+		background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+		color: var(--text-primary);
+	}
+
+	.register-container {
+		max-width: 600px;
+		width: 100%;
+		animation: fadeInUp 0.6s ease-out;
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text-secondary);
+		text-decoration: none;
+		margin-bottom: 2rem;
+		font-weight: 600;
+		transition: color 0.2s;
+	}
+
+	.back-link:hover {
+		color: var(--text-primary);
+	}
+
+	.register-card {
+		background: var(--bg-card);
+		border: 2px solid rgba(255, 255, 255, 0.1);
+		border-radius: 24px;
+		padding: 3rem;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+	}
+
+	.header {
+		text-align: center;
+		margin-bottom: 2.5rem;
+	}
+
+	.role-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 1.25rem;
+		background: rgba(161, 44, 47, 0.2);
+		border: 1px solid var(--accent-primary);
+		border-radius: 20px;
+		color: var(--accent-primary);
+		font-weight: 700;
+		font-size: 0.875rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.header h1 {
+		font-size: 2.25rem;
+		font-weight: 800;
+		margin-bottom: 0.5rem;
+	}
+
+	.header p {
+		color: var(--text-secondary);
+		font-size: 1rem;
+	}
+
+	.form-group {
+		margin-bottom: 1.75rem;
+	}
+
+	.form-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: 0.5rem;
+		font-size: 0.95rem;
+	}
+
+	.form-label .required {
+		color: var(--accent-danger);
+		margin-left: 0.25rem;
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		width: 100%;
+		padding: 0.875rem 1.25rem;
+		background: rgba(255, 255, 255, 0.05);
+		border: 2px solid var(--border-color);
+		border-radius: 12px;
+		color: var(--text-primary);
+		font-size: 1rem;
+		font-family: 'Poppins', sans-serif;
+		transition: all 0.3s;
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--accent-primary);
+		background: rgba(161, 44, 47, 0.05);
+		box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+	}
+
+	.form-input::placeholder,
+	.form-textarea::placeholder {
+		color: var(--text-secondary);
+	}
+
+	.form-select {
+		cursor: pointer;
+	}
+
+	.form-select option {
+		background: var(--bg-primary);
+		color: var(--text-primary);
+	}
+
+	.form-help {
+		font-size: 0.875rem;
+		color: var(--text-secondary);
+		margin-top: 0.5rem;
+	}
+
+	.password-requirements {
+		margin-top: 0.75rem;
+		padding: 1rem;
+		background: rgba(161, 44, 47, 0.1);
+		border: 1px solid rgba(161, 44, 47, 0.3);
+		border-radius: 10px;
+		font-size: 0.875rem;
+	}
+
+	.password-requirements ul {
+		list-style: none;
+		margin-top: 0.5rem;
+	}
+
+	.password-requirements li {
+		padding: 0.25rem 0;
+		color: var(--text-secondary);
+	}
+
+	.password-requirements li::before {
+		content: '•';
+		margin-right: 0.5rem;
+		color: var(--accent-primary);
+	}
+
+	.checkbox-group {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	.checkbox-input {
+		width: 20px;
+		height: 20px;
+		cursor: pointer;
+		accent-color: var(--accent-primary);
+		margin-top: 0.125rem;
+	}
+
+	.checkbox-label {
+		flex: 1;
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
+	.checkbox-label a {
+		color: var(--accent-primary);
+		text-decoration: none;
+	}
+
+	.checkbox-label a:hover {
+		text-decoration: underline;
+	}
+
+	.submit-button {
+		width: 100%;
+		padding: 1.125rem;
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+		color: white;
+		border: none;
+		border-radius: 12px;
+		font-weight: 700;
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition: all 0.3s;
+		margin-top: 1rem;
+	}
+
+	.submit-button:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 30px rgba(161, 44, 47, 0.4);
+	}
+
+	.submit-button:active {
+		transform: translateY(0);
+	}
+
+	.footer-text {
+		text-align: center;
+		margin-top: 2rem;
+		color: var(--text-secondary);
+	}
+
+	.footer-text a {
+		color: var(--accent-primary);
+		text-decoration: none;
+		font-weight: 600;
+	}
+
+	.footer-text a:hover {
+		text-decoration: underline;
+	}
+
+	.form-input.invalid,
+	.form-select.invalid {
+		border-color: var(--accent-danger);
+		background: rgba(239, 68, 68, 0.05);
+	}
+
+	.form-error {
+		color: var(--accent-danger);
+		font-size: 0.875rem;
+		margin-top: 0.5rem;
+	}
+
+	@media(max-width: 768px) {
+		.register-card {
+			padding: 2rem 1.5rem;
+		}
+
+		.header h1 {
+			font-size: 1.75rem;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div class="register-container">
+	<a href="{{ path('app_signup_role_selection') }}" class="back-link">
+		← Back to role selection
+	</a>
+
+	<div class="register-card">
+		<div class="header">
+			<div class="role-badge">
+				👨‍🏫 Supervisor Registration
+			</div>
+			<h1>Create Your Account</h1>
+			<p>Join Smart-PFE to supervise student projects</p>
+		</div>
+
+		<form action="{{ path('register_supervisor') }}" method="POST" novalidate>
+			{{ form_widget(form._token) }}
+
+			<div class="form-group">
+				<label class="form-label">
+					Full Name
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.name, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': 'Dr. Mohamed Gharbi'
+                    }
+                }) }}
+				{{ form_errors(form.name) }}
+			</div>
+
+			<div class="form-group">
+				<label class="form-label">
+					Email Address
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.email, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': 'm.gharbi@university.tn'
+                    }
+                }) }}
+				{{ form_errors(form.email) }}
+				<div class="form-help">Use your institutional email address</div>
+			</div>
+
+			{# Fields not supported by backend yet: Title, Department, Expertise
+															            <div class="form-group">
+															                <label class="form-label">
+															                    Title/Position <span class="required">*</span>
+															                </label>
+															                {{ form_widget(form.title, {
+															                    'attr': {
+															                        'class': 'form-select'
+															                    }
+															                }) }}
+															                {{ form_errors(form.title) }}
+															            </div>
+															
+															            <div class="form-group">
+															                <label class="form-label">
+															                    Department/Faculty <span class="required">*</span>
+															                </label>
+															                {{ form_widget(form.department, {
+															                    'attr': {
+															                        'class': 'form-input',
+															                        'placeholder': 'Computer Science Department'
+															                    }
+															                }) }}
+															                {{ form_errors(form.department) }}
+															            </div>
+															            #}
+
+			<div class="form-group">
+				<label class="form-label">
+					Establishment
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.establishment, {
+                    'attr': {
+                        'class': 'form-select'
+                    }
+                }) }}
+				{{ form_errors(form.establishment) }}
+				<div class="form-help">Select your university or institution</div>
+			</div>
+
+			{#
+															            <div class="form-group">
+															                <label class="form-label">
+															                    Areas of Expertise <span class="required">*</span>
+															                </label>
+															                {{ form_widget(form.expertise, {
+															                    'attr': {
+															                        'class': 'form-textarea',
+															                        'placeholder': 'e.g., Artificial Intelligence, Machine Learning, Web Development, Mobile Apps...'
+															                    }
+															                }) }}
+															                {{ form_errors(form.expertise) }}
+															                <div class="form-help">List your areas of specialization (comma-separated)</div>
+															            </div>
+															            #}
+
+			<div class="form-group">
+				<label class="form-label">
+					Phone Number
+				</label>
+				{{ form_widget(form.phone, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': '+216 XX XXX XXX'
+                    }
+                }) }}
+				{{ form_errors(form.phone) }}
+			</div>
+
+			<div class="form-group">
+				<label class="form-label">
+					Password
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.plainPassword.first, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': '••••••••'
+                    }
+                }) }}
+				{{ form_errors(form.plainPassword.first) }}
+				<div class="password-requirements">
+					<strong>Password must contain:</strong>
+					<ul>
+						<li>At least 8 characters</li>
+						<li>One uppercase letter</li>
+						<li>One lowercase letter</li>
+						<li>One number</li>
+						<li>One special character</li>
+					</ul>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="form-label">
+					Confirm Password
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.plainPassword.second, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': '••••••••'
+                    }
+                }) }}
+				{{ form_errors(form.plainPassword.second) }}
+			</div>
+
+			<div class="form-group">
+				<div class="checkbox-group">
+					{{ form_widget(form.agreeTerms, {
+                        'attr': {
+                            'class': 'checkbox-input'
+                        }
+                    }) }}
+					<label class="checkbox-label">
+						I agree to the
+						<a href="{{ path('terms') }}" target="_blank">Terms of Service</a>
+						and
+						<a href="{{ path('privacy') }}" target="_blank">Privacy Policy</a>
+					</label>
+				</div>
+				{{ form_errors(form.agreeTerms) }}
+			</div>
+
+			<button type="submit" class="submit-button">
+				Create Supervisor Account
+			</button>
+		</form>
+
+		<div class="footer-text">
+			Already have an account?
+			<a href="{{ path('app_login') }}">Sign in</a>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitButton = form.querySelector('.submit-button');
+    const originalButtonText = submitButton.textContent;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent page reload
+
+        // Disable button during validation
+        submitButton.disabled = true;
+        submitButton.textContent = 'Validating...';
+
+        // Clear previous errors
+        document.querySelectorAll('.form-error').forEach(el => el.remove());
+        document.querySelectorAll('.form-input, .form-select').forEach(el => {
+            el.classList.remove('invalid');
+        });
+
+        // Create FormData from the form
+        const formData = new FormData(form);
+
+        // Submit via AJAX
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            // Parse the response HTML
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Check if there are validation errors
+            const errors = doc.querySelectorAll('.invalid-feedback, ul li');
+            
+            if (errors.length > 0) {
+                // Display errors without reload
+                const displayedErrors = new Set(); // Track displayed errors to avoid duplicates
+                
+                errors.forEach(error => {
+                    const errorText = error.textContent.trim();
+                    
+                    // Skip if already displayed
+                    if (displayedErrors.has(errorText)) {
+                        return;
+                    }
+                    displayedErrors.add(errorText);
+                    
+                    // Find which field has the error
+                    let fieldName = '';
+                    if (errorText.toLowerCase().includes('email')) {
+                        fieldName = 'email';
+                    } else if (errorText.toLowerCase().includes('name') || errorText.toLowerCase().includes('letters')) {
+                        fieldName = 'name';
+                    } else if (errorText.toLowerCase().includes('phone') || errorText.includes('216')) {
+                        fieldName = 'phone';
+                    } else if (errorText.toLowerCase().includes('password')) {
+                        fieldName = 'plainPassword';
+                    } else if (errorText.toLowerCase().includes('establishment')) {
+                        fieldName = 'establishment';
+                    } else if (errorText.toLowerCase().includes('terms')) {
+                        fieldName = 'agreeTerms';
+                    }
+                    
+                    if (fieldName) {
+                        const input = form.querySelector(`[name*="${fieldName}"]`);
+                        if (input) {
+                            input.classList.add('invalid');
+                            
+                            // Check if error already exists for this field
+                            const existingError = input.parentElement.querySelector('.form-error');
+                            if (!existingError) {
+                                // Create error message
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'form-error';
+                                errorDiv.textContent = errorText;
+                                errorDiv.style.color = 'var(--accent-danger)';
+                                errorDiv.style.fontSize = '0.875rem';
+                                errorDiv.style.marginTop = '0.5rem';
+                                
+                                input.parentElement.appendChild(errorDiv);
+                            }
+                        }
+                    }
+                });
+                
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            } else {
+                // No errors - form is valid, submit normally to get the success page
+                // The form will redirect to check_email page on success
+                const tempForm = document.createElement('form');
+                tempForm.method = 'POST';
+                tempForm.action = form.action;
+                
+                // Copy all form data
+                const formData = new FormData(form);
+                for (let [key, value] of formData.entries()) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = value;
+                    tempForm.appendChild(input);
+                }
+                
+                document.body.appendChild(tempForm);
+                tempForm.submit();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+            alert('An error occurred. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}{{ offer.title }} - Smart-PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .offer-detail-header {
+        background-image: url('{{ asset('edu-meeting-assets/images/meetings-page-bg.jpg') }}');
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        padding: 140px 0px 80px 0px;
+        text-align: center;
+    }
+    
+    .offer-detail-header h1 {
+        color: #fff;
+        font-size: 42px;
+        font-weight: 900;
+        margin-bottom: 25px;
+        line-height: 1.2;
+    }
+    
+    .offer-detail-header .meta {
+        color: #fff;
+        font-size: 15px;
+        display: flex;
+        gap: 25px;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .badge-status {
+        background: #f5a425;
+        color: #fff;
+        padding: 8px 20px;
+        border-radius: 23px;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    
+    .offer-detail-content {
+        padding: 80px 0px;
+        background: #fff;
+    }
+    
+    .info-card {
+        background: #fff;
+        border-radius: 23px;
+        padding: 45px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        border-left: 5px solid #a12c2f;
+    }
+    
+    .info-card h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2a2a2a;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .info-card h3 i {
+        color: #a12c2f;
+        font-size: 26px;
+    }
+    
+    .info-card p {
+        color: #7a7a7a;
+        font-size: 15px;
+        line-height: 28px;
+        white-space: pre-wrap;
+    }
+    
+    .info-item {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        align-items: flex-start;
+        padding: 15px;
+        background: #f7f7f7;
+        border-radius: 15px;
+    }
+    
+    .info-item i {
+        color: #a12c2f;
+        font-size: 22px;
+        width: 35px;
+        margin-top: 3px;
+    }
+    
+    .info-item strong {
+        color: #2a2a2a;
+        display: block;
+        margin-bottom: 5px;
+        font-size: 15px;
+    }
+    
+    .info-item span {
+        color: #7a7a7a;
+        font-size: 14px;
+    }
+    
+    .action-section {
+        margin-top: 40px;
+        padding: 35px;
+        background: #f7f7f7;
+        border-radius: 23px;
+        text-align: center;
+    }
+    
+    .alert-info {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 18px 28px;
+        border-radius: 23px;
+        font-size: 15px;
+        display: inline-block;
+        font-weight: 600;
+    }
+    
+    .alert-warning {
+        background: #fff3cd;
+        color: #856404;
+        padding: 18px 28px;
+        border-radius: 23px;
+        font-size: 15px;
+        display: inline-block;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    <section class="offer-detail-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>{{ offer.title }}</h1>
+                    <div class="meta">
+                        <span class="badge-status">{{ offer.status.value|upper }}</span>
+                        {% if offer.deadline %}
+                        <span><i class="fa fa-calendar"></i> Deadline: {{ offer.deadline|date('d/m/Y') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="offer-detail-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="info-card">
+                        <h3><i class="fa fa-file-text"></i> Description</h3>
+                        <p>{{ offer.description|default('—') }}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fa fa-bullseye"></i> Objectives</h3>
+                        <p>{{ offer.objectives|default('—') }}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fa fa-star"></i> Required Skills</h3>
+                        <p>{{ offer.requiredSkills|default('—') }}</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="info-card">
+                        <h3><i class="fa fa-info-circle"></i> Information</h3>
+                        <div class="info-item">
+                            <i class="fa fa-users"></i>
+                            <div>
+                                <strong>Max Candidates</strong>
+                                <span>{{ offer.maxCandidates }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fa fa-building"></i>
+                            <div>
+                                <strong>Institution</strong>
+                                <span>{{ offer.establishment.name }}</span>
+                            </div>
+                        </div>
+                        {% if offer.deadline %}
+                        <div class="info-item">
+                            <i class="fa fa-calendar"></i>
+                            <div>
+                                <strong>Deadline</strong>
+                                <span>{{ offer.deadline|date('d/m/Y') }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="info-item">
+                            <i class="fa fa-clock-o"></i>
+                            <div>
+                                <strong>Published on</strong>
+                                <span>{{ offer.createdAt|date('d/m/Y') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-section">
+                        <div class="main-button-yellow" style="margin-bottom: 15px;">
+                            <a href="{{ path('student_offers') }}">
+                                <i class="fa fa-arrow-left"></i> Back to offers
+                            </a>
+                        </div>
+                        {% if alreadyApplied %}
+                        <div class="alert-info">
+                            <i class="fa fa-check-circle"></i> You have already applied to this offer
+                        </div>
+                        {% elseif acceptsCandidatures %}
+                        <div class="main-button-red">
+                            <a href="{{ path('student_offer_apply', { id: offer.id }) }}">
+                                <i class="fa fa-paper-plane"></i> Apply now
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="alert-warning">
+                            <i class="fa fa-exclamation-triangle"></i> This offer no longer accepts applications
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

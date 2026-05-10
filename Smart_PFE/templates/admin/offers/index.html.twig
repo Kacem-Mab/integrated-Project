@@ -1,0 +1,263 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Project Offers - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .admin-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .page-title { font-size: 1.75rem; font-weight: 800; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .users-table { width: 100%; background: white; border-radius: 12px; border-collapse: collapse; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .users-table th { background: #f1f5f9; padding: 1rem; text-align: left; font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
+    .users-table td { padding: 1rem; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    .status-badge { display: inline-flex; padding: 0.25rem 0.625rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .status-open { background: #dcfce7; color: #166534; }
+    .status-closed { background: #f1f5f9; color: #64748b; }
+    .status-assigned { background: #e0f2fe; color: #0284c7; }
+    .status-draft { background: #fef3c7; color: #d97706; }
+    .status-published { background: #dcfce7; color: #166534; }
+    .action-btn { padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-right: 0.5rem; }
+    .action-view { background: #e0f2fe; color: #0284c7; }
+    .action-edit { background: #fef3c7; color: #d97706; }
+    .action-delete { background: #fee2e2; color: #dc2626; }
+    .filter-bar { background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+    .filter-bar input, .filter-bar select { padding: 0.6rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; }
+    .filter-bar input[type="text"] { min-width: 200px; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-box { padding: 1rem 1.25rem; background: white; border: 1px solid #e2e8f0; border-radius: 8px; min-width: 100px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .stat-box .val { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+    .stat-box .lbl { font-size: 0.75rem; color: #64748b; text-transform: uppercase; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    <div class="admin-content">
+<div class="admin-container" style="max-width: 100%; margin: 0;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Project Offers</h1>
+            <p style="color: #64748b; margin-top: 0.25rem;">Global list of offers (supervision)</p>
+        </div>
+        <a href="{{ path('admin_dashboard') }}" class="action-btn action-view">&larr; Dashboard</a>
+    </div>
+
+    {% if stats is defined and stats %}
+    <div class="stats-row">
+        <div class="stat-box"><span class="val">{{ stats.total }}</span><br><span class="lbl">Total offers</span></div>
+        <div class="stat-box"><span class="val">{{ stats.total_candidatures }}</span><br><span class="lbl">Total applications</span></div>
+        {% for status, cnt in stats.by_status|default([]) %}
+        <div class="stat-box"><span class="val">{{ cnt }}</span><br><span class="lbl">{{ status|upper }}</span></div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="get" action="{{ path('admin_offers') }}" class="filter-bar">
+        <input type="text" name="q" placeholder="Search (title, institution…)" value="{{ filters.q|default('') }}">
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="draft" {{ (filters.status|default('')) == 'draft' ? 'selected' : '' }}>Draft</option>
+            <option value="open" {{ (filters.status|default('')) == 'open' ? 'selected' : '' }}>Open</option>
+            <option value="published" {{ (filters.status|default('')) == 'published' ? 'selected' : '' }}>Published</option>
+            <option value="closed" {{ (filters.status|default('')) == 'closed' ? 'selected' : '' }}>Closed</option>
+            <option value="assigned" {{ (filters.status|default('')) == 'assigned' ? 'selected' : '' }}>Assigned</option>
+        </select>
+        <select name="establishment_id">
+            <option value="">All institutions</option>
+            {% for est in establishments|default([]) %}
+            <option value="{{ est.id }}" {{ (filters.establishment_id|default('')) == est.id ? 'selected' : '' }}>{{ est.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort">
+            <option value="createdAt" {{ (filters.sort|default('createdAt')) == 'createdAt' ? 'selected' : '' }}>Date</option>
+            <option value="title" {{ (filters.sort|default('')) == 'title' ? 'selected' : '' }}>Title</option>
+            <option value="deadline" {{ (filters.sort|default('')) == 'deadline' ? 'selected' : '' }}>Deadline</option>
+            <option value="establishment" {{ (filters.sort|default('')) == 'establishment' ? 'selected' : '' }}>Institution</option>
+        </select>
+        <select name="order">
+            <option value="DESC" {{ (filters.order|default('DESC')) == 'DESC' ? 'selected' : '' }}>Desc</option>
+            <option value="ASC" {{ (filters.order|default('')) == 'ASC' ? 'selected' : '' }}>Asc</option>
+        </select>
+        <button type="submit" class="action-btn action-edit" style="border:none; cursor:pointer;">Filter</button>
+        <a href="{{ path('admin_offers') }}" style="color:#64748b; font-weight:600; font-size:0.9rem;">Reset</a>
+    </form>
+
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Institution</th>
+                <th>Status</th>
+                <th>Deadline</th>
+                <th>Applications</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for offer in offers %}
+            <tr>
+                <td><strong>{{ offer.title }}</strong></td>
+                <td>{{ offer.establishment.name }}</td>
+                <td><span class="status-badge status-{{ offer.status.value }}">{{ offer.status.value|upper }}</span></td>
+                <td>{{ offer.deadline ? offer.deadline|date('d/m/Y') : '—' }}</td>
+                <td>{{ offer.candidatures|length }}</td>
+                <td>
+                    <a href="{{ path('admin_offer_show', { id: offer.id }) }}" class="action-btn action-view">View</a>
+                    <a href="{{ path('admin_offer_status', { id: offer.id }) }}" class="action-btn action-edit">Status</a>
+                    <form method="post" action="{{ path('admin_offer_delete', { id: offer.id }) }}" style="display:inline;" onsubmit="return confirm('Delete this offer?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_delete_offer' ~ offer.id) }}">
+                        <button type="submit" class="action-btn action-delete">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 3rem; color: #64748b;">No offers.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 2rem;">
+        <a href="{{ path('admin_dashboard') }}" style="color: #64748b; text-decoration: none; font-weight: 600;">&larr; Back to dashboard</a>
+    </div>
+</div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.filter-bar');
+    const offersTable = document.querySelector('.users-table tbody');
+    const statsRow = document.querySelector('.stats-row');
+    let isLoading = false;
+
+    function showLoading() {
+        isLoading = true;
+        offersTable.style.opacity = '0.5';
+    }
+
+    function hideLoading() {
+        isLoading = false;
+        offersTable.style.opacity = '1';
+    }
+
+    function updateStats(stats) {
+        if (!statsRow || !stats) return;
+        const statBoxes = statsRow.querySelectorAll('.stat-box .val');
+        if (statBoxes.length >= 2) {
+            statBoxes[0].textContent = stats.total || 0;
+            statBoxes[1].textContent = stats.total_candidatures || 0;
+        }
+    }
+
+    function renderOffers(offers) {
+        if (offers.length === 0) {
+            offersTable.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 3rem; color: #64748b;">No offers.</td></tr>';
+            return;
+        }
+
+        let html = '';
+        offers.forEach(offer => {
+            html += `
+                <tr>
+                    <td><strong>${offer.title}</strong></td>
+                    <td>${offer.establishment}</td>
+                    <td><span class="status-badge status-${offer.status}">${offer.status.toUpperCase()}</span></td>
+                    <td>${offer.deadline || '—'}</td>
+                    <td>${offer.candidaturesCount}</td>
+                    <td>
+                        <a href="/admin/offers/${offer.id}" class="action-btn action-view">View</a>
+                        <a href="/admin/offers/${offer.id}/status" class="action-btn action-edit">Status</a>
+                        <button type="button" class="action-btn action-delete delete-btn" data-id="${offer.id}" data-token="${offer.csrfToken}">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+        offersTable.innerHTML = html;
+
+        // Attach delete handlers
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (confirm('Delete this offer?')) {
+                    deleteOffer(this.dataset.id, this.dataset.token);
+                }
+            });
+        });
+    }
+
+    // Function to delete offer
+    function deleteOffer(offerId, csrfToken) {
+        showLoading();
+        
+        fetch(`/admin/offers/${offerId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: `_token=${csrfToken}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reset loading state before reloading
+                hideLoading();
+                loadOffers();
+            } else {
+                hideLoading();
+                alert(data.message || 'Failed to delete offer.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            hideLoading();
+            alert('Error deleting offer. Please try again.');
+        });
+    }
+
+    function loadOffers() {
+        if (isLoading) return;
+        showLoading();
+
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+
+        fetch('/admin/offers/api?' + params.toString(), {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            renderOffers(data.offers || []);
+            updateStats(data.stats);
+            hideLoading();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            hideLoading();
+        });
+    }
+
+    if (filterForm) {
+        filterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            loadOffers();
+        });
+
+        const inputs = filterForm.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('change', () => loadOffers());
+        });
+
+        loadOffers();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Mon Profil - Smart-PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1" style="min-height: 400px;">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption" style="display:flex; align-items:center; gap:30px; flex-wrap:wrap;">
+                  {# Profile photo #}
+                  <div style="flex-shrink:0;">
+                    {% if user.profilePicture %}
+                      <img src="{{ asset(user.profilePicture) }}"
+                           alt="Profile photo"
+                           style="width:110px; height:110px; border-radius:50%; object-fit:cover;
+                                  border:4px solid rgba(255,255,255,0.8);
+                                  box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+                    {% else %}
+                      <div style="width:110px; height:110px; border-radius:50%;
+                                  background:linear-gradient(135deg,#a12c2f,#c94043);
+                                  display:flex; align-items:center; justify-content:center;
+                                  font-size:2.8rem; font-weight:800; color:white;
+                                  border:4px solid rgba(255,255,255,0.8);
+                                  box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+                        {{ user.name ? user.name|slice(0,1)|upper : '?' }}
+                      </div>
+                    {% endif %}
+                  </div>
+                  {# Name / email / actions #}
+                  <div>
+                    <h6>Mon Profil</h6>
+                    <h2>{{ user.name|default('Utilisateur') }}</h2>
+                    <p>📧 {{ user.email }}</p>
+                    <div class="main-button-red">
+                        <div class="scroll-to-section"><a href="{{ path('student_profile_edit') }}">✏️ Modifier le profil</a></div>
+                    </div>
+                  </div>
+              </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <section class="services" style="padding: 40px 0;">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="owl-service-item owl-carousel">
+          
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ user.roles|join(', ') }}</h4>
+                <p>Rôle</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ user.isActive ? '✓ Actif' : '✗ Inactif' }}</h4>
+                <p>Statut</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ user.phone|default('Non renseigné') }}</h4>
+                <p>Téléphone</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ user.establishment ? user.establishment.name : 'Non renseigné' }}</h4>
+                <p>Établissement</p>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="upcoming-meetings" id="profile-details">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="section-heading">
+            <h2>À propos de moi</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="meeting-item">
+            <div class="down-content">
+              {% if user.bio %}
+                <p>{{ user.bio|nl2br }}</p>
+              {% else %}
+                <p style="color: #999; font-style: italic;">Aucune biographie ajoutée. Parlez-nous de vous !</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 40px;">
+        <div class="col-lg-8">
+          <div class="section-heading">
+            <h2>💼 Expériences</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        {% if user.experiences and user.experiences|length > 0 %}
+          {% for exp in user.experiences %}
+            <div class="col-lg-12">
+              <div class="meeting-item">
+                <div class="thumb">
+                  <div class="price">
+                    <span>💼</span>
+                  </div>
+                </div>
+                <div class="down-content">
+                  {% if exp is iterable %}
+                    <h4>{{ exp.title|default('Expérience') }}</h4>
+                    <p><strong>{{ exp.company|default('') }}</strong></p>
+                    <p>{{ exp.description|default('') }}</p>
+                  {% else %}
+                    <p>{{ exp }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-lg-12">
+            <div class="meeting-item">
+              <div class="down-content">
+                <p style="color: #999; font-style: italic;">Aucune expérience listée.</p>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="row" style="margin-top: 40px;">
+        <div class="col-lg-8">
+          <div class="section-heading">
+            <h2>🎓 Formation</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        {% if user.formations and user.formations|length > 0 %}
+          {% for form in user.formations %}
+            <div class="col-lg-12">
+              <div class="meeting-item">
+                <div class="thumb">
+                  <div class="price">
+                    <span>🎓</span>
+                  </div>
+                </div>
+                <div class="down-content">
+                  {% if form is iterable %}
+                    <h4>{{ form.degree|default('Diplôme') }}</h4>
+                    <p><strong>{{ form.school|default('') }}</strong></p>
+                  {% else %}
+                    <p>{{ form }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-lg-12">
+            <div class="meeting-item">
+              <div class="down-content">
+                <p style="color: #999; font-style: italic;">Aucune formation listée.</p>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="row" style="margin-top: 40px;">
+        <div class="col-lg-8">
+          <div class="section-heading">
+            <h2>🛠️ Compétences</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="meeting-item">
+            <div class="down-content">
+              {% if user.skills and user.skills|length > 0 %}
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  {% for skill in user.skills %}
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem;">{{ skill }}</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p style="color: #999; font-style: italic;">Aucune compétence ajoutée.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 40px;">
+        <div class="col-lg-8">
+          <div class="section-heading">
+            <h2>💡 Compétences Transversales</h2>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="meeting-item">
+            <div class="down-content">
+              {% if user.competences and user.competences|length > 0 %}
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  {% for competence in user.competences %}
+                    <span style="background: linear-gradient(135deg, #06D6A0, #4ECDC4); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem;">{{ competence }}</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p style="color: #999; font-style: italic;">Aucune compétence transversale ajoutée.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block title %}Student Deleted Sprint - {{ sprint.name }}{% endblock %}
+
+{% block content %}
+    <h2 style="color: #dc3545; margin-bottom: 20px;">🗑️ Student Deleted Sprint</h2>
+    
+    <p>Hello <strong>{{ supervisor.name }}</strong>,</p>
+    
+    <p>Your student <strong>{{ student.name }}</strong> has deleted a sprint from their project:</p>
+    
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc3545;">
+        <h3 style="margin-top: 0; color: #dc3545;">{{ sprint.name }}</h3>
+        <p style="margin: 10px 0;"><strong>Project:</strong> {{ project.title }}</p>
+        <p style="margin: 10px 0;"><strong>Sprint Period:</strong> {{ sprint.startDate|date('M d, Y') }} - {{ sprint.endDate|date('M d, Y') }}</p>
+        {% if sprint.goal %}
+            <p style="margin: 10px 0;"><strong>Goal:</strong> {{ sprint.goal }}</p>
+        {% endif %}
+        <p style="margin: 10px 0;"><strong>Deleted by:</strong> {{ student.name }} ({{ student.email }})</p>
+    </div>
+    
+    <div style="background-color: #d1ecf1; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #17a2b8;">
+        <p style="margin: 0;"><strong>ℹ️ Info:</strong> All tasks from this sprint have been moved back to the product backlog.</p>
+    </div>
+    
+    <p>This is a notification to keep you informed of your student's project management activities.</p>
+    
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+        <a href="{{ url('supervisor_project_show', {id: project.id}) }}" style="display: inline-block; padding: 12px 30px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">View Project</a>
+    </div>
+{% endblock %}

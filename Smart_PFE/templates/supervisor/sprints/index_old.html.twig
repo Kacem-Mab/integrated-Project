@@ -1,0 +1,525 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}My Sprints - Smart PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Agile Management</h6>
+              <h2>All Sprints</h2>
+              <p>Supervise and manage all sprints from your projects. Track progress and help your students achieve their goals.</p>
+              <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                  <div class="main-button-red">
+                      <div class="scroll-to-section"><a href="#sprints">View sprints</a></div>
+                  </div>
+                  {% if projects|length > 0 %}
+                  <div class="main-button-yellow">
+                      <a href="#" data-bs-toggle="modal" data-bs-target="#projectSelectionModal" style="padding: 15px 40px; white-space: nowrap;">➕ Create Sprint</a>
+                  </div>
+                  <div class="main-button-yellow">
+                      <a href="{{ path('supervisor_sprint_export_pdf') }}" style="padding: 15px 40px; white-space: nowrap;">📄 Export to PDF</a>
+                  </div>
+                  {% endif %}
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="sprints">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+
+<!-- Project Selection Modal -->
+<div class="modal fade" id="projectSelectionModal" tabindex="-1" aria-labelledby="projectSelectionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 23px; border: none;">
+      <div class="modal-header" style="border-bottom: 1px solid #e5e5e5; padding: 25px;">
+        <h5 class="modal-title" id="projectSelectionModalLabel" style="font-weight: 700; color: #1a1a1a;">Select Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding: 25px;">
+        <p style="color: #666; margin-bottom: 20px;">Select the project for which you want to create a sprint:</p>
+        <div class="list-group">
+          {% for project in projects %}
+          <a href="javascript:void(0)" onclick="openCreateSprintModal({{ project.id }}, '{{ project.title|e('js') }}')" class="list-group-item list-group-item-action" style="border-radius: 12px; margin-bottom: 10px; border: 1px solid #e5e5e5; padding: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h6 style="margin: 0; font-weight: 600; color: #1a1a1a;">{{ project.title }}</h6>
+                <small style="color: #999;">{{ project.projectType ? project.projectType.value : 'N/A' }}</small>
+              </div>
+              <span style="color: #a12c2f;">→</span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Sprint Form Modal -->
+<div class="modal fade" id="createSprintModal" tabindex="-1" aria-labelledby="createSprintModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius: 23px; border: none;">
+      <div class="modal-header" style="border-bottom: 1px solid #e5e5e5; padding: 25px;">
+        <div>
+          <h5 class="modal-title" id="createSprintModalLabel" style="font-weight: 700; color: #1a1a1a;">Create Sprint</h5>
+          <small id="selectedProjectName" style="color: #999;"></small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding: 25px;">
+        <div id="sprint-alert-container"></div>
+        
+        <form id="createSprintForm">
+          <input type="hidden" id="projectId" name="projectId">
+          
+          <div class="mb-3">
+            <label for="sprintName" class="form-label" style="font-weight: 600; color: #1a1a1a;">Sprint Name</label>
+            <input type="text" class="form-control" id="sprintName" name="sprint[name]" 
+                   placeholder="Ex: Sprint 1 - Core Features Development" required
+                   style="padding: 12px; border-radius: 12px; border: 2px solid #e5e5e5;">
+            <div class="field-error" id="error-name" style="display: none; color: #FF6B6B; font-size: 0.875rem; margin-top: 8px;"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="sprintGoal" class="form-label" style="font-weight: 600; color: #1a1a1a;">Sprint Goal</label>
+            <textarea class="form-control" id="sprintGoal" name="sprint[goal]" rows="3"
+                      placeholder="Describe the main goal of this sprint..."
+                      style="padding: 12px; border-radius: 12px; border: 2px solid #e5e5e5;"></textarea>
+            <div class="field-error" id="error-goal" style="display: none; color: #FF6B6B; font-size: 0.875rem; margin-top: 8px;"></div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="sprintStartDate" class="form-label" style="font-weight: 600; color: #1a1a1a;">Start Date</label>
+                <input type="date" class="form-control" id="sprintStartDate" name="sprint[startDate]" required
+                       style="padding: 12px; border-radius: 12px; border: 2px solid #e5e5e5;">
+                <div class="field-error" id="error-startDate" style="display: none; color: #FF6B6B; font-size: 0.875rem; margin-top: 8px;"></div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="sprintEndDate" class="form-label" style="font-weight: 600; color: #1a1a1a;">End Date</label>
+                <input type="date" class="form-control" id="sprintEndDate" name="sprint[endDate]" required
+                       style="padding: 12px; border-radius: 12px; border: 2px solid #e5e5e5;">
+                <div class="field-error" id="error-endDate" style="display: none; color: #FF6B6B; font-size: 0.875rem; margin-top: 8px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" id="createSprintBtn" class="btn btn-primary" style="flex: 1; padding: 12px; border-radius: 12px; background: linear-gradient(90deg, #a12c2f, #F5A425); border: none; font-weight: 600;">
+              <span id="createSprintBtnText">✓ Create Sprint</span>
+            </button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="flex: 1; padding: 12px; border-radius: 12px; font-weight: 600;">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          {% for message in app.flashes('success') %}
+            <div style="background: #06D6A0; color: white; padding: 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-align: center;">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          {% for message in app.flashes('error') %}
+            <div style="background: #FF6B6B; color: white; padding: 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-align: center;">
+                ✗ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <!-- Statistics Cards -->
+          <div class="row" style="margin-bottom: 30px;">
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 20px;">
+              <div style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; font-weight: 800; color: #667eea;">{{ stats.total }}</div>
+                <div style="font-size: 0.9rem; color: #999; font-weight: 600; margin-top: 10px;">TOTAL SPRINTS</div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 20px;">
+              <div style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; font-weight: 800; color: #F5A425;">{{ stats.planned }}</div>
+                <div style="font-size: 0.9rem; color: #999; font-weight: 600; margin-top: 10px;">PLANNED</div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 20px;">
+              <div style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; font-weight: 800; color: #06D6A0;">{{ stats.active }}</div>
+                <div style="font-size: 0.9rem; color: #999; font-weight: 600; margin-top: 10px;">ACTIVE</div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6" style="margin-bottom: 20px;">
+              <div style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; font-weight: 800; color: #999;">{{ stats.closed }}</div>
+                <div style="font-size: 0.9rem; color: #999; font-weight: 600; margin-top: 10px;">COMPLETED</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Sprints by Project -->
+          {% if projects|length > 0 %}
+            {% for project in projects %}
+              {% set projectSprints = sprints|filter(s => s.project.id == project.id) %}
+              {% if projectSprints|length > 0 %}
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #eee;">
+                  <div>
+                    <h3 style="font-size: 1.5rem; font-weight: 700; color: #1f272b; margin-bottom: 5px;">{{ project.title }}</h3>
+                    <p style="color: #999; margin: 0;">Student: {{ project.owner.name }}</p>
+                  </div>
+                  <a href="{{ path('supervisor_project_detail', {id: project.id}) }}" class="main-button-yellow">
+                    View project
+                  </a>
+                </div>
+                
+                <div class="row">
+                  {% for sprint in projectSprints %}
+                  <div class="col-lg-12" style="margin-bottom: 25px;">
+                    <div style="background: #f8f9fa; border-radius: 15px; padding: 30px;">
+                      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div>
+                          <h4 style="font-size: 1.25rem; font-weight: 700; color: #1f272b; margin-bottom: 8px;">
+                            {{ sprint.name }}
+                          </h4>
+                          <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                            📅 {{ sprint.startDate|date('d/m/Y') }} - {{ sprint.endDate|date('d/m/Y') }}
+                          </p>
+                        </div>
+                        <span style="background: {% if sprint.status.value == 'active' %}linear-gradient(135deg, #06D6A0, #4ECDC4){% elseif sprint.status.value == 'closed' %}linear-gradient(135deg, #999, #666){% else %}linear-gradient(135deg, #667eea, #764ba2){% endif %}; color: white; padding: 8px 20px; border-radius: 50px; font-weight: 600; font-size: 0.8rem;">
+                          {{ sprint.status.value|upper }}
+                        </span>
+                      </div>
+
+                      {% if sprint.goal %}
+                      <p style="color: #666; margin-bottom: 20px; padding: 12px; background: white; border-radius: 10px; border-left: 4px solid #667eea; font-size: 0.9rem;">
+                        <strong>🎯 Goal:</strong> {{ sprint.goal }}
+                      </p>
+                      {% endif %}
+
+                      <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-lg-3 col-md-6" style="text-align: center; padding: 15px;">
+                          <div style="font-size: 2rem; font-weight: 800; color: #667eea;">
+                            {{ sprint.tasks|length }}
+                          </div>
+                          <div style="font-size: 0.75rem; color: #999; font-weight: 600;">TASKS</div>
+                        </div>
+                        <div class="col-lg-3 col-md-6" style="text-align: center; padding: 15px;">
+                          <div style="font-size: 2rem; font-weight: 800; color: #06D6A0;">
+                            {{ sprint.tasks|filter(t => t.status.value == 'done')|length }}
+                          </div>
+                          <div style="font-size: 0.75rem; color: #999; font-weight: 600;">COMPLETED</div>
+                        </div>
+                        <div class="col-lg-3 col-md-6" style="text-align: center; padding: 15px;">
+                          <div style="font-size: 2rem; font-weight: 800; color: #F5A425;">
+                            {{ sprint.tasks|filter(t => t.status.value == 'in_progress')|length }}
+                          </div>
+                          <div style="font-size: 0.75rem; color: #999; font-weight: 600;">IN PROGRESS</div>
+                        </div>
+                        <div class="col-lg-3 col-md-6" style="text-align: center; padding: 15px;">
+                          <div style="font-size: 2rem; font-weight: 800; color: #999;">
+                            {{ sprint.tasks|filter(t => t.status.value == 'todo')|length }}
+                          </div>
+                          <div style="font-size: 0.75rem; color: #999; font-weight: 600;">TO DO</div>
+                        </div>
+                      </div>
+
+                      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="{{ path('supervisor_sprint_show', {id: sprint.id}) }}" class="main-button-red" style="display: inline-block;">
+                          View details
+                        </a>
+                        <a href="{{ path('supervisor_sprint_list', {projectId: project.id}) }}" class="main-button-yellow" style="display: inline-block;">
+                          All project sprints
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <div class="col-lg-12">
+              <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                <h3 style="color: #999; margin-bottom: 20px;">No sprints found</h3>
+                <p style="color: #999; margin-bottom: 30px;">You don't have any sprints yet in your supervised projects.</p>
+                <a href="{{ path('supervisor_projects') }}" class="main-button-red">
+                  View my projects
+                </a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let selectedProjectId = null;
+let selectedProjectName = '';
+
+function openCreateSprintModal(projectId, projectName) {
+    selectedProjectId = projectId;
+    selectedProjectName = projectName;
+    
+    // Close project selection modal
+    const projectModal = bootstrap.Modal.getInstance(document.getElementById('projectSelectionModal'));
+    if (projectModal) {
+        projectModal.hide();
+    }
+    
+    // Set project info
+    document.getElementById('projectId').value = projectId;
+    document.getElementById('selectedProjectName').textContent = 'Project: ' + projectName;
+    
+    // Reset form
+    document.getElementById('createSprintForm').reset();
+    clearFormErrors();
+    
+    // Open create sprint modal
+    const createModal = new bootstrap.Modal(document.getElementById('createSprintModal'));
+    createModal.show();
+}
+
+function showSprintAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('sprint-alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type === 'success' ? 'success' : 'danger'}`;
+    alert.style.padding = '12px 20px';
+    alert.style.borderRadius = '12px';
+    alert.style.marginBottom = '20px';
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alertContainer.innerHTML = '';
+    alertContainer.appendChild(alert);
+    
+    if (type === 'success') {
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }
+}
+
+function clearFormErrors() {
+    document.querySelectorAll('.field-error').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.classList.remove('is-invalid');
+    });
+}
+
+function displayFieldErrors(errors) {
+    clearFormErrors();
+    
+    const errorFieldMap = {
+        'name': ['sprint name', 'name is required', 'name must be', 'name cannot', 'name contains'],
+        'goal': ['sprint goal', 'goal cannot'],
+        'startDate': ['start date', 'start date is required', 'start date cannot', 'start date must'],
+        'endDate': ['end date', 'end date is required', 'end date cannot', 'end date must', 'after start date', 'sprint must be', 'sprint cannot be longer']
+    };
+    
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-${field}`);
+                const inputField = document.getElementById(`sprint${field.charAt(0).toUpperCase() + field.slice(1)}`);
+                
+                if (errorDiv) {
+                    errorDiv.textContent = error;
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('is-invalid');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        if (!fieldFound) {
+            showSprintAlert(error, 'error');
+        }
+    });
+}
+
+// Handle form submission
+document.getElementById('createSprintForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('createSprintBtn');
+    const submitBtnText = document.getElementById('createSprintBtnText');
+    const originalText = submitBtnText.textContent;
+    
+    clearFormErrors();
+    
+    submitBtn.disabled = true;
+    submitBtnText.textContent = 'Creating...';
+    
+    const formData = new FormData(this);
+    const projectId = document.getElementById('projectId').value;
+    
+    fetch(`/supervisor/sprints/project/${projectId}/create`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSprintAlert(data.message, 'success');
+            
+            // Close modal after short delay
+            setTimeout(() => {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createSprintModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Reload page to show new sprint
+                window.location.reload();
+            }, 1500);
+        } else {
+            if (data.errors && Array.isArray(data.errors)) {
+                displayFieldErrors(data.errors);
+            } else if (data.message) {
+                displayFieldErrors([data.message]);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showSprintAlert('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = originalText;
+    });
+});
+
+// Real-time validation
+document.getElementById('sprintName').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-name');
+    const value = this.value.trim();
+    
+    if (value.length > 0 && value.length < 3) {
+        errorDiv.textContent = 'Sprint name must be at least 3 characters long.';
+        errorDiv.style.display = 'block';
+        this.classList.add('is-invalid');
+    } else if (value.length > 100) {
+        errorDiv.textContent = 'Sprint name cannot be longer than 100 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('is-invalid');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('is-invalid');
+    }
+});
+
+document.getElementById('sprintGoal').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-goal');
+    const value = this.value.trim();
+    
+    if (value.length > 500) {
+        errorDiv.textContent = 'Sprint goal cannot be longer than 500 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('is-invalid');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('is-invalid');
+    }
+});
+
+document.getElementById('sprintStartDate').addEventListener('change', validateDateRange);
+document.getElementById('sprintEndDate').addEventListener('change', validateDateRange);
+
+function validateDateRange() {
+    const startDateInput = document.getElementById('sprintStartDate');
+    const endDateInput = document.getElementById('sprintEndDate');
+    const startErrorDiv = document.getElementById('error-startDate');
+    const endErrorDiv = document.getElementById('error-endDate');
+    
+    const startDate = new Date(startDateInput.value);
+    const endDate = new Date(endDateInput.value);
+    
+    startErrorDiv.style.display = 'none';
+    endErrorDiv.style.display = 'none';
+    startDateInput.classList.remove('is-invalid');
+    endDateInput.classList.remove('is-invalid');
+    
+    if (startDateInput.value && endDateInput.value) {
+        if (endDate <= startDate) {
+            endErrorDiv.textContent = 'End date must be after start date.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('is-invalid');
+            return false;
+        }
+        
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 1) {
+            endErrorDiv.textContent = 'Sprint must be at least 1 day long.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('is-invalid');
+            return false;
+        }
+        
+        if (diffDays > 180) {
+            endErrorDiv.textContent = 'Sprint cannot be longer than 6 months (180 days).';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('is-invalid');
+            return false;
+        }
+    }
+    
+    return true;
+}
+</script>
+{% endblock %}
+{% endblock %}

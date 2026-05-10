@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Update Status - {{ task.title }}{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>Update Task Status</h1>
+    <p class="subtitle">{{ task.title }}</p>
+
+    <div class="current-status">
+        <strong>Current Status:</strong>
+        <span class="badge badge-{{ task.status.value }}">{{ task.status.value|upper }}</span>
+    </div>
+
+    {{ form_start(form, {'attr': {'class': 'form'}}) }}
+        <div class="form-group">
+            {{ form_label(form.status) }}
+            {{ form_widget(form.status) }}
+            {{ form_errors(form.status) }}
+            <small>Allowed transitions: TODO → IN_PROGRESS, IN_PROGRESS → DONE/BLOCKED, BLOCKED → IN_PROGRESS</small>
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.blockerDescription) }}
+            {{ form_widget(form.blockerDescription) }}
+            {{ form_errors(form.blockerDescription) }}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Status</button>
+            <a href="{{ path('task_show', {projectId: project.id, id: task.id}) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+
+<style>
+.container { max-width: 600px; margin: 0 auto; padding: 2rem; }
+.subtitle { color: #6b7280; margin-bottom: 1rem; }
+.current-status { background: #f9fafb; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; }
+.form { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.form-group { margin-bottom: 1.5rem; }
+.form-control { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px; }
+.form-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+.btn { padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; border: none; cursor: pointer; }
+.btn-primary { background: #3b82f6; color: white; }
+.btn-secondary { background: #6b7280; color: white; }
+.badge { padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.875rem; }
+.badge-todo { background: #e5e7eb; color: #374151; }
+.badge-in_progress { background: #3b82f6; color: white; }
+.badge-done { background: #10b981; color: white; }
+.badge-blocked { background: #ef4444; color: white; }
+label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+small { display: block; margin-top: 0.25rem; color: #6b7280; font-size: 0.875rem; }
+</style>
+{% endblock %}

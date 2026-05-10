@@ -1,0 +1,3 @@
+calendar:
+    # Configuration for CalendarBundle
+    # The bundle will automatically discover CalendarProvider services

@@ -1,0 +1,491 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Establishment Registration - Smart-PFE
+{% endblock %}
+
+{% block stylesheets %}
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>:root
+	{
+		--bg-primary: #0f172a;
+		--bg-secondary: #1e293b;
+		--bg-card: #1e293b;
+		--accent-primary: #a12c2f;
+		--accent-secondary: #8a2529;
+		--accent-success: #10b981;
+		--accent-danger: #ef4444;
+		--text-primary: #f8fafc;
+		--text-secondary: #cbd5e1;
+		--border-color: #334155;
+	}
+
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: 'Poppins', sans-serif;
+		background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+		color: var(--text-primary);
+	}
+
+	.register-container {
+		max-width: 700px;
+		width: 100%;
+		animation: fadeInUp 0.6s ease-out;
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text-secondary);
+		text-decoration: none;
+		margin-bottom: 2rem;
+		font-weight: 600;
+		transition: color 0.2s;
+	}
+
+	.back-link:hover {
+		color: var(--text-primary);
+	}
+
+	.register-card {
+		background: var(--bg-card);
+		border: 2px solid rgba(255, 255, 255, 0.1);
+		border-radius: 24px;
+		padding: 3rem;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+	}
+
+	.header {
+		text-align: center;
+		margin-bottom: 2.5rem;
+	}
+
+	.role-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 1.25rem;
+		background: rgba(161, 44, 47, 0.2);
+		border: 1px solid var(--accent-primary);
+		border-radius: 20px;
+		color: var(--accent-primary);
+		font-weight: 700;
+		font-size: 0.875rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.header h1 {
+		font-size: 2.25rem;
+		font-weight: 800;
+		margin-bottom: 0.5rem;
+	}
+
+	.header p {
+		color: var(--text-secondary);
+		font-size: 1rem;
+	}
+
+	.notice-box {
+		background: rgba(59, 130, 246, 0.1);
+		border: 1px solid rgba(59, 130, 246, 0.3);
+		border-radius: 12px;
+		padding: 1.25rem;
+		margin-bottom: 2rem;
+	}
+
+	.notice-box strong {
+		color: #3b82f6;
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+
+	.notice-box p {
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+		line-height: 1.6;
+	}
+
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+	}
+
+	.form-group {
+		margin-bottom: 1.75rem;
+	}
+
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
+
+	.form-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: 0.5rem;
+		font-size: 0.95rem;
+	}
+
+	.form-label .required {
+		color: var(--accent-danger);
+		margin-left: 0.25rem;
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		width: 100%;
+		padding: 0.875rem 1.25rem;
+		background: rgba(255, 255, 255, 0.05);
+		border: 2px solid var(--border-color);
+		border-radius: 12px;
+		color: var(--text-primary);
+		font-size: 1rem;
+		font-family: 'Poppins', sans-serif;
+		transition: all 0.3s;
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--accent-primary);
+		background: rgba(161, 44, 47, 0.05);
+		box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+	}
+
+	.form-input::placeholder,
+	.form-textarea::placeholder {
+		color: var(--text-secondary);
+	}
+
+	.form-select {
+		cursor: pointer;
+	}
+
+	.form-select option {
+		background: var(--bg-primary);
+		color: var(--text-primary);
+	}
+
+	.form-help {
+		font-size: 0.875rem;
+		color: var(--text-secondary);
+		margin-top: 0.5rem;
+	}
+
+	.password-requirements {
+		margin-top: 0.75rem;
+		padding: 1rem;
+		background: rgba(161, 44, 47, 0.1);
+		border: 1px solid rgba(161, 44, 47, 0.3);
+		border-radius: 10px;
+		font-size: 0.875rem;
+	}
+
+	.password-requirements ul {
+		list-style: none;
+		margin-top: 0.5rem;
+	}
+
+	.password-requirements li {
+		padding: 0.25rem 0;
+		color: var(--text-secondary);
+	}
+
+	.password-requirements li::before {
+		content: '•';
+		margin-right: 0.5rem;
+		color: var(--accent-primary);
+	}
+
+	.checkbox-group {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	.checkbox-input {
+		width: 20px;
+		height: 20px;
+		cursor: pointer;
+		accent-color: var(--accent-primary);
+		margin-top: 0.125rem;
+	}
+
+	.checkbox-label {
+		flex: 1;
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
+	.checkbox-label a {
+		color: var(--accent-primary);
+		text-decoration: none;
+	}
+
+	.checkbox-label a:hover {
+		text-decoration: underline;
+	}
+
+	.submit-button {
+		width: 100%;
+		padding: 1.125rem;
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+		color: white;
+		border: none;
+		border-radius: 12px;
+		font-weight: 700;
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition: all 0.3s;
+		margin-top: 1rem;
+	}
+
+	.submit-button:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 30px rgba(161, 44, 47, 0.4);
+	}
+
+	.submit-button:active {
+		transform: translateY(0);
+	}
+
+	.footer-text {
+		text-align: center;
+		margin-top: 2rem;
+		color: var(--text-secondary);
+	}
+
+	.footer-text a {
+		color: var(--accent-primary);
+		text-decoration: none;
+		font-weight: 600;
+	}
+
+	.footer-text a:hover {
+		text-decoration: underline;
+	}
+
+	@media(max-width: 768px) {
+		.register-card {
+			padding: 2rem 1.5rem;
+		}
+
+		.header h1 {
+			font-size: 1.75rem;
+		}
+
+		.form-row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div class="register-container">
+	<a href="{{ path('app_signup_role_selection') }}" class="back-link">
+		← Back to role selection
+	</a>
+
+	<div class="register-card">
+		<div class="header">
+			<div class="role-badge">
+				🏢 Establishment Registration
+			</div>
+			<h1>Register Your Institution</h1>
+			<p>Join Smart-PFE to manage your academic projects</p>
+		</div>
+
+		<div class="notice-box">
+			<strong>📋 Admin Approval Required</strong>
+			<p>
+				Your establishment registration will be reviewed by our administrators. 
+																                You'll receive an email notification once your account is approved (usually within 24-48 hours).
+			</p>
+		</div>
+
+		<form action="{{ path('register_establishment') }}" method="POST" enctype="multipart/form-data" novalidate>
+			{{ form_widget(form._token) }}
+			
+			{# Display flash messages #}
+			{% for message in app.flashes('error') %}
+				<div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+					<strong>⚠️ {{ message }}</strong>
+				</div>
+			{% endfor %}
+			
+			{# Display form errors #}
+			{{ form_errors(form) }}
+			
+			{% if form.vars.submitted and not form.vars.valid %}
+				<div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+					<strong>⚠️ Form has errors. Please check the fields below.</strong>
+				</div>
+			{% endif %}
+
+			<div class="form-group">
+				<label class="form-label">
+					Institution Name
+					<span class="required">*</span>
+				</label>
+				{{ form_widget(form.name, {
+                    'attr': {
+                        'class': 'form-input',
+                        'placeholder': 'National School of Computer Science'
+                    }
+                }) }}
+				{{ form_errors(form.name) }}
+				<div class="form-help">Official name of your university, school, or institution</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label class="form-label">
+						Contact Email
+						<span class="required">*</span>
+					</label>
+					{{ form_widget(form.email, {
+                        'attr': {
+                            'class': 'form-input',
+                            'placeholder': 'contact@institution.tn'
+                        }
+                    }) }}
+					{{ form_errors(form.email) }}
+				</div>
+
+				<div class="form-group">
+					<label class="form-label">
+						Phone Number
+					</label>
+					{{ form_widget(form.phone, {
+                        'attr': {
+                            'class': 'form-input',
+                            'placeholder': '+216 XX XXX XXX'
+                        }
+                    }) }}
+					{{ form_errors(form.phone) }}
+				</div>
+			</div>
+
+			<!-- Fields not supported by backend yet: Type, City, Country, Website, Description -->
+
+			<div class="form-group">
+				<label class="form-label">
+					Address
+				</label>
+				{{ form_widget(form.address, {
+                    'attr': {
+                        'class': 'form-textarea',
+                        'placeholder': 'Street address, City, Postal code, Country'
+                    }
+                }) }}
+				{{ form_errors(form.address) }}
+			</div>
+
+			<div class="form-group">
+				<label class="form-label">
+					Logo
+				</label>
+				{{ form_widget(form.logo, {
+                    'attr': {
+                        'class': 'form-input'
+                    }
+                }) }}
+				{{ form_errors(form.logo) }}
+				<div class="form-help">Upload your institution's logo (PNG, JPG - Max 2MB)</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label class="form-label">
+						Password
+						<span class="required">*</span>
+					</label>
+					{{ form_widget(form.plainPassword.first, {
+                        'attr': {
+                            'class': 'form-input',
+                            'placeholder': '••••••••'
+                        }
+                    }) }}
+					{{ form_errors(form.plainPassword.first) }}
+				</div>
+
+				<div class="form-group">
+					<label class="form-label">
+						Confirm Password
+						<span class="required">*</span>
+					</label>
+					{{ form_widget(form.plainPassword.second, {
+                        'attr': {
+                            'class': 'form-input',
+                            'placeholder': '••••••••'
+                        }
+                    }) }}
+					{{ form_errors(form.plainPassword.second) }}
+				</div>
+			</div>
+
+			<div class="password-requirements">
+				<strong>Password must contain:</strong>
+				<ul>
+					<li>At least 8 characters</li>
+					<li>One uppercase letter</li>
+					<li>One lowercase letter</li>
+					<li>One number</li>
+					<li>One special character</li>
+				</ul>
+			</div>
+
+			<div class="form-group" style="margin-top: 1.5rem;">
+				<div class="checkbox-group">
+					{{ form_widget(form.agreeToTerms, {
+                        'attr': {
+                            'class': 'checkbox-input'
+                        }
+                    }) }}
+					<label class="checkbox-label">
+						I agree to the
+						<a href="{{ path('terms') }}" target="_blank">Terms of Service</a>
+						and
+						<a href="{{ path('privacy') }}" target="_blank">Privacy Policy</a>
+					</label>
+				</div>
+				{{ form_errors(form.agreeToTerms) }}
+			</div>
+
+			<button type="submit" class="submit-button">
+				Submit for Approval
+			</button>
+		</form>
+
+		<div class="footer-text">
+			Already have an account?
+			<a href="{{ path('app_login') }}">Sign in</a>
+		</div>
+	</div>
+</div>{% endblock %}

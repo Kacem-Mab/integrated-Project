@@ -1,0 +1,813 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Establishment Dashboard - Smart-PFE{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8f9fa;
+        --bg-card: #ffffff;
+        --bg-hover: #f1f3f5;
+        --text-primary: #212529;
+        --text-secondary: #6c757d;
+        --text-muted: #adb5bd;
+        --accent-primary: #0d6efd;
+        --accent-secondary: #6610f2;
+        --accent-success: #198754;
+        --accent-warning: #ffc107;
+        --accent-danger: #dc3545;
+        --border-color: #dee2e6;
+        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    .establishment-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        background: var(--bg-primary);
+        border-right: 1px solid var(--border-color);
+        padding: 2rem 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .logo-section {
+        padding: 0 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .logo-section h1 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--accent-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .logo-subtitle {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .establishment-info {
+        padding: 0 1.5rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .establishment-badge {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .nav-menu {
+        list-style: none;
+        padding: 0 1rem;
+    }
+
+    .nav-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .nav-link:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .nav-link.active {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .nav-badge {
+        margin-left: auto;
+        background: var(--accent-danger);
+        color: white;
+        padding: 0.125rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* Main Content */
+    .main-content {
+        padding: 2.5rem 3rem;
+    }
+
+    .page-header {
+        margin-bottom: 2.5rem;
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    /* Quick Stats */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.75rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+
+    .stat-card.blue::after { background: var(--accent-primary); }
+    .stat-card.green::after { background: var(--accent-success); }
+    .stat-card.orange::after { background: var(--accent-warning); }
+    .stat-card.purple::after { background: var(--accent-secondary); }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.25rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-icon.blue { background: rgba(13, 110, 253, 0.1); }
+    .stat-icon.green { background: rgba(25, 135, 84, 0.1); }
+    .stat-icon.orange { background: rgba(255, 193, 7, 0.1); }
+    .stat-icon.purple { background: rgba(102, 16, 242, 0.1); }
+
+    .stat-value {
+        font-size: 2.25rem;
+        font-weight: 800;
+        font-family: 'Roboto Mono', monospace;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .stat-footer {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    /* Section */
+    .section {
+        margin-bottom: 3rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    /* Cards */
+    .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .view-link {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .view-link:hover {
+        color: var(--accent-secondary);
+    }
+
+    /* Grid Layout */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    /* Pending Items */
+    .pending-list {
+        list-style: none;
+    }
+
+    .pending-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .pending-item:hover {
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .pending-info h4 {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .pending-meta {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .pending-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Tables */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        text-align: left;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:hover {
+        background: var(--bg-secondary);
+    }
+
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+    }
+
+    .user-name {
+        font-weight: 600;
+    }
+
+    .user-email {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .badge.active {
+        background: rgba(25, 135, 84, 0.15);
+        color: var(--accent-success);
+    }
+
+    .badge.pending {
+        background: rgba(255, 193, 7, 0.15);
+        color: var(--accent-warning);
+    }
+
+    .role-badge {
+        padding: 0.25rem 0.625rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .role-badge.student {
+        background: rgba(13, 110, 253, 0.15);
+        color: var(--accent-primary);
+    }
+
+    .role-badge.supervisor {
+        background: rgba(102, 16, 242, 0.15);
+        color: var(--accent-secondary);
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0b5ed7;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-success {
+        background: var(--accent-success);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #157347;
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--bg-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    /* Statistics Chart */
+    .chart-container {
+        height: 280px;
+        background: var(--bg-secondary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .establishment-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        .main-content {
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="establishment-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-section">
+            <h1>Smart-PFE</h1>
+            <p class="logo-subtitle">Establishment Portal</p>
+        </div>
+
+        <div class="establishment-info">
+            <div class="establishment-badge">
+                {{ app.user.name }}
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ path('establishment_dashboard') }}" class="nav-link active">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_projects') }}" class="nav-link">
+                        📁 Projects
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_offers') }}" class="nav-link">
+                        💼 Project Offers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_users') }}" class="nav-link">
+                        👥 Users Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_validations') }}" class="nav-link">
+                        ✓ Validations
+                        {% if pendingValidations > 0 %}
+                        <span class="nav-badge">{{ pendingValidations }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_reclamations') }}" class="nav-link">
+                        ⚠️ Reclamations
+                        {% if openReclamations > 0 %}
+                        <span class="nav-badge">{{ openReclamations }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_statistics') }}" class="nav-link">
+                        📈 Statistics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('establishment_profile') }}" class="nav-link">
+                        ⚙️ Settings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('app_logout') }}" class="nav-link">
+                        🚪 Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Dashboard Overview</h1>
+            <p class="page-subtitle">Manage your institution's projects and activities</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">{{ totalProjects }}</div>
+                        <div class="stat-label">Total Projects</div>
+                    </div>
+                    <div class="stat-icon blue">📁</div>
+                </div>
+                <div class="stat-footer">
+                    <span>{{ activeProjects }} active</span>
+                    <span>•</span>
+                    <span>{{ completedProjects }} completed</span>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">{{ totalUsers }}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-icon green">👥</div>
+                </div>
+                <div class="stat-footer">
+                    <span>{{ studentsCount }} students</span>
+                    <span>•</span>
+                    <span>{{ supervisorsCount }} supervisors</span>
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">{{ pendingValidations }}</div>
+                        <div class="stat-label">Pending Validations</div>
+                    </div>
+                    <div class="stat-icon orange">⏳</div>
+                </div>
+                <div class="stat-footer">
+                    <span>Requires your attention</span>
+                </div>
+            </div>
+
+            <div class="stat-card purple">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">{{ activeOffers }}</div>
+                        <div class="stat-label">Active Offers</div>
+                    </div>
+                    <div class="stat-icon purple">💼</div>
+                </div>
+                <div class="stat-footer">
+                    <span>{{ totalCandidatures }} candidatures received</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Pending Validations -->
+                {% if pendingProjectValidations|length > 0 %}
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Pending Project Validations</h2>
+                        <a href="{{ path('establishment_validations') }}" class="view-link">View All →</a>
+                    </div>
+
+                    <div class="card">
+                        <ul class="pending-list">
+                            {% for validation in pendingProjectValidations|slice(0, 3) %}
+                            <li class="pending-item">
+                                <div class="pending-info">
+                                    <h4>{{ validation.project.title }}</h4>
+                                    <p class="pending-meta">
+                                        By {{ validation.project.owner.name }} • 
+                                        Submitted {{ validation.createdAt|date('M d, Y') }}
+                                    </p>
+                                </div>
+                                <div class="pending-actions">
+                                    <a href="{{ path('establishment_validation_approve', {id: validation.id}) }}" class="btn btn-success btn-sm">
+                                        ✓ Approve
+                                    </a>
+                                    <a href="{{ path('establishment_validation_view', {id: validation.id}) }}" class="btn btn-outline btn-sm">
+                                        View Details
+                                    </a>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+                {% endif %}
+
+                <!-- Statistics -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Project Statistics</h2>
+                        <a href="{{ path('establishment_statistics') }}" class="view-link">Full Report →</a>
+                    </div>
+
+                    <div class="card">
+                        <div class="chart-container">
+                            📊 Projects Status Distribution (Chart - requires Chart.js)
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center;">
+                            <div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-primary);">{{ inProgressProjects }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">IN PROGRESS</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-success);">{{ completedProjects }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">COMPLETED</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-warning);">{{ waitingProjects }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">WAITING</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-muted);">{{ suspendedProjects }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">SUSPENDED</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Users -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Recent Users</h2>
+                        <a href="{{ path('establishment_users') }}" class="view-link">View All →</a>
+                    </div>
+
+                    <div class="card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recentUsers|slice(0, 5) %}
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="user-avatar">{{ user.name|slice(0, 1)|upper }}</div>
+                                            <div>
+                                                <div class="user-name">{{ user.name }}</div>
+                                                <div class="user-email">{{ user.email }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="role-badge {{ user.role|lower }}">{{ user.role|title }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ user.isActive ? 'active' : 'pending' }}">
+                                            {{ user.isActive ? 'Active' : 'Pending' }}
+                                        </span>
+                                    </td>
+                                    <td style="color: var(--text-secondary);">{{ user.createdAt|date('M d, Y') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Quick Actions -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Quick Actions</h2>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <a href="{{ path('establishment_offer_create') }}" class="btn btn-primary" style="justify-content: center;">
+                                ➕ Create Project Offer
+                            </a>
+                            <a href="{{ path('establishment_user_invite') }}" class="btn btn-outline" style="justify-content: center;">
+                                📧 Invite Users
+                            </a>
+                            <a href="{{ path('establishment_report_export') }}" class="btn btn-outline" style="justify-content: center;">
+                                📥 Export Report
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reclamations -->
+                {% if openReclamations > 0 %}
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">Open Reclamations</h2>
+                        <a href="{{ path('establishment_reclamations') }}" class="view-link">View All →</a>
+                    </div>
+
+                    <div class="card">
+                        <p style="color: var(--accent-danger); font-weight: 600; margin-bottom: 1rem;">
+                            ⚠️ {{ openReclamations }} reclamation{{ openReclamations > 1 ? 's' : '' }} require{{ openReclamations == 1 ? 's' : '' }} attention
+                        </p>
+                        <a href="{{ path('establishment_reclamations') }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                            Review Reclamations
+                        </a>
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

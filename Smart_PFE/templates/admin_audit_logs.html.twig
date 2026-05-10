@@ -1,0 +1,731 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Audit Logs - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #94a3b8;
+        --accent-primary: #0ea5e9;
+        --accent-secondary: #8b5cf6;
+        --accent-success: #22c55e;
+        --accent-warning: #eab308;
+        --accent-danger: #ef4444;
+        --border-color: #e2e8f0;
+        --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    .admin-container {
+        max-width: 100%;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+
+    .admin-title-section h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+    }
+
+    .admin-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.125rem;
+    }
+
+    .stats-summary {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        min-width: 150px;
+        text-align: center;
+        box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        font-family: 'JetBrains Mono', monospace;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filter-bar {
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .filters-form {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .filter-group label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .filter-input, .filter-select {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-family: inherit;
+        transition: all 0.2s;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-secondary);
+        border-color: var(--accent-primary);
+    }
+
+    .logs-container {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .log-entry {
+        display: flex;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.2s;
+    }
+
+    .log-entry:last-child {
+        border-bottom: none;
+    }
+
+    .log-entry:hover {
+        background: var(--bg-tertiary);
+    }
+
+    .log-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        flex-shrink: 0;
+    }
+
+    .log-content {
+        flex: 1;
+    }
+
+    .log-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.875rem;
+    }
+
+    .action-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .log-time {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+    }
+
+    .log-details {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .user-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(14, 165, 233, 0.15);
+        color: var(--accent-primary);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .user-badge.system {
+        background: rgba(139, 92, 246, 0.15);
+        color: var(--accent-secondary);
+    }
+
+    .user-icon {
+        font-size: 1.125rem;
+    }
+
+    .user-email {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .log-ip {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .ip-label {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .ip-value {
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .log-metadata {
+        margin-top: 0.875rem;
+    }
+
+    .log-metadata details {
+        cursor: pointer;
+    }
+
+    .log-metadata summary {
+        font-size: 0.875rem;
+        color: var(--accent-primary);
+        font-weight: 700;
+        padding: 0.5rem 0;
+        user-select: none;
+        transition: color 0.2s;
+    }
+
+    .log-metadata summary:hover {
+        color: var(--accent-secondary);
+    }
+
+    .details-json {
+        margin-top: 0.75rem;
+        padding: 1.25rem;
+        background: var(--text-primary);
+        color: #e2e8f0;
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8125rem;
+        overflow-x: auto;
+        line-height: 1.6;
+        box-shadow: var(--shadow);
+    }
+
+    .no-logs {
+        text-align: center;
+        padding: 5rem 2rem;
+    }
+
+    .no-logs-icon {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.3;
+    }
+
+    .no-logs-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+    }
+
+    .no-logs-subtext {
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border-color);
+        border-radius: 0 0 12px 12px;
+    }
+
+    .pagination-btn {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 700;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+
+    .pagination-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .pagination-info {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-reset {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+        transition: color 0.2s;
+    }
+
+    .btn-reset:hover {
+        color: var(--accent-primary);
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .admin-header {
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .filters-form {
+            flex-direction: column;
+        }
+
+        .filter-group {
+            min-width: 100%;
+        }
+
+        .log-entry {
+            flex-direction: column;
+        }
+
+        .log-details {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <main class="admin-content">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div class="admin-title-section">
+                    <h1>📜 Audit Logs</h1>
+                    <p class="admin-subtitle">Track all system activities and user actions</p>
+                </div>
+                <div class="stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total }}</div>
+                        <div class="stat-label">Total Logs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <form method="get" class="filters-form">
+                    <div class="filter-group">
+                        <label>Action</label>
+                        <select name="action" class="filter-select">
+                            <option value="">All Actions</option>
+                            {% for actionOption in actions %}
+                                <option value="{{ actionOption }}" {{ filters.action == actionOption ? 'selected' : '' }}>
+                                    {{ actionOption }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Date From</label>
+                        <input type="date" name="date_from" value="{{ filters.date_from }}" class="filter-input">
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Date To</label>
+                        <input type="date" name="date_to" value="{{ filters.date_to }}" class="filter-input">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-primary">Apply Filters</button>
+                        <a href="{{ path('admin_audit_logs') }}" class="btn-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Logs Container -->
+            <div class="logs-container">
+                {% for log in logs %}
+                    <div class="log-entry">
+                        <div class="log-icon">
+                            {% if 'USER' in log.action %}
+                                👤
+                            {% elseif 'PROJECT' in log.action %}
+                                📁
+                            {% elseif 'ESTABLISHMENT' in log.action %}
+                                🏢
+                            {% elseif 'LOGIN' in log.action %}
+                                🔐
+                            {% elseif 'LOGOUT' in log.action %}
+                                🚪
+                            {% elseif 'DELETE' in log.action %}
+                                🗑️
+                            {% elseif 'UPDATE' in log.action or 'EDIT' in log.action %}
+                                ✏️
+                            {% elseif 'CREATE' in log.action %}
+                                ➕
+                            {% else %}
+                                📝
+                            {% endif %}
+                        </div>
+                        <div class="log-content">
+                            <div class="log-header">
+                                <div class="log-action">
+                                    <span class="action-badge">{{ log.action }}</span>
+                                </div>
+                                <div class="log-time">
+                                    {{ log.createdAt|date('M d, Y H:i:s') }}
+                                </div>
+                            </div>
+                            <div class="log-details">
+                                <div class="log-user">
+                                    {% if log.user %}
+                                        <span class="user-badge">
+                                            <span class="user-icon">👤</span>
+                                            {{ log.user.name }}
+                                            <span class="user-email">({{ log.user.email }})</span>
+                                        </span>
+                                    {% else %}
+                                        <span class="user-badge system">
+                                            <span class="user-icon">⚙️</span>
+                                            System
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if log.ipAddress %}
+                                    <div class="log-ip">
+                                        <span class="ip-label">IP:</span>
+                                        <span class="ip-value">{{ log.ipAddress }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% if log.details %}
+                                <div class="log-metadata">
+                                    <details>
+                                        <summary>📋 View Details</summary>
+                                        <pre class="details-json">{{ log.details|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+                                    </details>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="no-logs">
+                        <div class="no-logs-icon">📋</div>
+                        <div class="no-logs-text">No audit logs found</div>
+                        <div class="no-logs-subtext">Try adjusting your filters to see more results</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if totalPages > 1 %}
+                <div class="pagination">
+                    {% if currentPage > 1 %}
+                        <a href="{{ path('admin_audit_logs', filters|merge({page: currentPage - 1})) }}" class="pagination-btn">
+                            ← Previous
+                        </a>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+
+                    <div class="pagination-info">
+                        Page {{ currentPage }} of {{ totalPages }}
+                    </div>
+
+                    {% if currentPage < totalPages %}
+                        <a href="{{ path('admin_audit_logs', filters|merge({page: currentPage + 1})) }}" class="pagination-btn">
+                            Next →
+                        </a>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="{{ path('admin_dashboard') }}" class="btn-reset">&larr; Back to Dashboard</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.filters-form');
+    const actionSelect = filterForm.querySelector('select[name="action"]');
+    const dateFromInput = filterForm.querySelector('input[name="date_from"]');
+    const dateToInput = filterForm.querySelector('input[name="date_to"]');
+    const logsContainer = document.querySelector('.logs-container');
+    const paginationContainer = document.querySelector('.pagination');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const statValue = document.querySelector('.stat-value');
+
+    // Function to fetch and update logs
+    async function fetchLogs(url = null) {
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+        
+        // Use provided URL or build from form data
+        const fetchUrl = url || '{{ path('admin_audit_logs') }}?' + params.toString();
+        
+        // Show loading
+        loadingOverlay.classList.add('active');
+        
+        try {
+            const response = await fetch(fetchUrl, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Update logs container
+            const newLogsContainer = doc.querySelector('.logs-container');
+            if (newLogsContainer) {
+                logsContainer.innerHTML = newLogsContainer.innerHTML;
+            }
+            
+            // Update pagination
+            const newPagination = doc.querySelector('.pagination');
+            if (newPagination && paginationContainer) {
+                paginationContainer.innerHTML = newPagination.innerHTML;
+                attachPaginationListeners();
+            } else if (paginationContainer && !newPagination) {
+                paginationContainer.innerHTML = '';
+            }
+            
+            // Update total count
+            const newStatValue = doc.querySelector('.stat-value');
+            if (newStatValue && statValue) {
+                statValue.textContent = newStatValue.textContent;
+            }
+            
+            // Update URL without reload
+            window.history.pushState({}, '', fetchUrl);
+            
+        } catch (error) {
+            console.error('Error fetching logs:', error);
+            logsContainer.innerHTML = '<div class="no-logs"><div class="no-logs-icon">❌</div><div class="no-logs-text">Error loading logs</div><div class="no-logs-subtext">Please try again</div></div>';
+        } finally {
+            loadingOverlay.classList.remove('active');
+        }
+    }
+
+    // Attach listeners to pagination links
+    function attachPaginationListeners() {
+        const paginationLinks = document.querySelectorAll('.pagination-btn');
+        paginationLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                fetchLogs(this.href);
+                // Scroll to top of logs
+                logsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    }
+
+    // Event listeners for filters
+    actionSelect.addEventListener('change', function() {
+        fetchLogs();
+    });
+    
+    dateFromInput.addEventListener('change', function() {
+        fetchLogs();
+    });
+    
+    dateToInput.addEventListener('change', function() {
+        fetchLogs();
+    });
+    
+    // Prevent form submission
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetchLogs();
+    });
+    
+    // Handle clear button
+    const clearButton = filterForm.querySelector('.btn-secondary');
+    if (clearButton) {
+        clearButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            actionSelect.value = '';
+            dateFromInput.value = '';
+            dateToInput.value = '';
+            fetchLogs();
+        });
+    }
+
+    // Initial pagination listeners
+    attachPaginationListeners();
+});
+</script>
+{% endblock %}

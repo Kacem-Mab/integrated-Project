@@ -1,0 +1,309 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Create Meeting - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Planning</h6>
+          <h2>Create New Meeting</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          {% if errors is defined and errors|length > 0 %}
+            <div class="alert alert-danger" style="background: linear-gradient(135deg, #a12c2f, #FF6B6B); color: white; padding: 20px; border-radius: 20px; margin-bottom: 30px; border: none;">
+                <strong style="font-size: 18px;">⚠️ Please correct the following errors:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    {% for field, error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+          {% endif %}
+          
+          <div class="apply-form" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <form method="post" action="{{ path('meeting_create') }}">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Project *</label>
+                            <select name="project_id" class="form-control" required>
+                                <option value="">Select a project</option>
+                                {% for project in projects %}
+                                    <option value="{{ project.id }}">{{ project.title }}</option>
+                                {% else %}
+                                    <option value="" disabled>No projects available</option>
+                                {% endfor %}
+                            </select>
+                            {% if projects is empty %}
+                                <small style="color: #a12c2f; display: block; margin-top: 5px;">You don't have any projects yet.</small>
+                            {% endif %}
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Meeting Type *</label>
+                            <select name="meeting_type" class="form-control" required>
+                                {% for type in meetingTypes %}
+                                    <option value="{{ type.value }}">{{ type.value|meeting_type_label }}</option>
+                                {% endfor %}
+                            </select>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Date & Time *</label>
+                            <input type="datetime-local" name="scheduled_date" class="form-control" required>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Duration (minutes) *</label>
+                            <input type="number" name="duration" class="form-control" step="15" value="60" min="15" max="480" required>
+                            <small style="color: #999; display: block; margin-top: 5px;">Between 15 and 480 minutes</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Location *</label>
+                            <input type="text" name="location" id="location-input" class="form-control" placeholder="e.g.: Room 101, Zoom Link, etc." required>
+                            <small style="color: #999; display: block; margin-top: 5px;" id="location-hint">Minimum 3 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">Agenda</label>
+                            <textarea name="agenda" class="form-control" rows="6" placeholder="Agenda and topics to discuss..."></textarea>
+                            <small style="color: #999; display: block; margin-top: 5px;">Maximum 2000 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">👥 Participants</label>
+                            <div id="participants-container" style="background: #f8f9fa; border-radius: 15px; padding: 20px; max-height: 300px; overflow-y: auto;">
+                                <p style="color: #999; text-align: center; margin: 0;" id="no-project-message">Please select a project first to see available participants</p>
+                                <div id="participants-list" style="display: none; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px;">
+                                    {# Participants will be loaded dynamically #}
+                                </div>
+                            </div>
+                            <small style="color: #999; display: block; margin-top: 10px;">Select members who will participate in this meeting</small>
+                        </fieldset>
+                    </div>
+                    
+                    <style>
+                        .participant-checkbox {
+                            display: flex;
+                            align-items: center;
+                            padding: 10px;
+                            background: white;
+                            border-radius: 10px;
+                            cursor: pointer;
+                            transition: all 0.3s;
+                        }
+                        .participant-checkbox:hover {
+                            box-shadow: 0 4px 15px rgba(161, 44, 47, 0.2);
+                            transform: translateY(-2px);
+                        }
+                    </style>
+                    
+                    <script>
+                        // Project members data from PHP
+                        const projectMembersMap = {{ projectMembersMap|json_encode|raw }};
+                        
+                        // Get DOM elements
+                        const projectSelect = document.querySelector('select[name="project_id"]');
+                        const meetingTypeSelect = document.querySelector('select[name="meeting_type"]');
+                        const locationInput = document.getElementById('location-input');
+                        const participantsList = document.getElementById('participants-list');
+                        const noProjectMessage = document.getElementById('no-project-message');
+                        
+                        let generatedJitsiLink = null;
+                        
+                        // Generate Jitsi link when meeting type changes to ONLINE
+                        meetingTypeSelect.addEventListener('change', async function() {
+                            const meetingType = this.value;
+                            const projectId = projectSelect.value;
+                            
+                            if (meetingType === 'online') {
+                                // Get project title
+                                const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+                                const projectTitle = selectedOption.text || 'Meeting';
+                                
+                                try {
+                                    // Call API to generate Jitsi link
+                                    const response = await fetch('{{ path('api_generate_jitsi_link') }}', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                        },
+                                        body: JSON.stringify({
+                                            projectTitle: projectTitle
+                                        })
+                                    });
+                                    
+                                    const data = await response.json();
+                                    
+                                    if (data.success && data.link) {
+                                        generatedJitsiLink = data.link;
+                                        locationInput.value = data.link;
+                                    }
+                                } catch (error) {
+                                    console.error('Error generating Jitsi link:', error);
+                                }
+                            } else {
+                                // Reset for non-online meetings
+                                if (generatedJitsiLink && locationInput.value === generatedJitsiLink) {
+                                    locationInput.value = '';
+                                }
+                                generatedJitsiLink = null;
+                            }
+                        });
+                        
+                        // Update participants when project changes
+                        projectSelect.addEventListener('change', function() {
+                            const projectId = this.value;
+                            
+                            // Regenerate Jitsi link if meeting type is online
+                            if (meetingTypeSelect.value === 'online' && projectId) {
+                                meetingTypeSelect.dispatchEvent(new Event('change'));
+                            }
+                            
+                            if (!projectId) {
+                                // No project selected
+                                participantsList.style.display = 'none';
+                                noProjectMessage.style.display = 'block';
+                                participantsList.innerHTML = '';
+                                return;
+                            }
+                            
+                            const members = projectMembersMap[projectId] || [];
+                            
+                            if (members.length === 0) {
+                                // No members in this project
+                                participantsList.style.display = 'none';
+                                noProjectMessage.textContent = 'No members found in this project';
+                                noProjectMessage.style.display = 'block';
+                                participantsList.innerHTML = '';
+                                return;
+                            }
+                            
+                            // Build participants HTML
+                            let html = '';
+                            members.forEach(member => {
+                                html += `
+                                    <label class="participant-checkbox">
+                                        <input type="checkbox" name="participants[]" value="${member.id}" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;">
+                                        <div>
+                                            <div style="font-weight: 600; color: #1f272b;">${member.name}</div>
+                                            <div style="font-size: 12px; color: #999;">${member.email}</div>
+                                        </div>
+                                    </label>
+                                `;
+                            });
+                            
+                            participantsList.innerHTML = html;
+                            participantsList.style.display = 'grid';
+                            noProjectMessage.style.display = 'none';
+                        });
+                    </script>
+                    
+                    <div class="col-lg-12" style="margin-top: 30px; display: flex; gap: 15px;">
+                        <div class="main-button-red">
+                            <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                ✓ Create Meeting
+                            </button>
+                        </div>
+                        <div class="main-button-yellow">
+                            <a href="{{ path('meeting_index') }}">← Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const projectSelect = document.querySelector('select[name="project_id"]');
+    const participantsContainer = document.getElementById('participants-container');
+    
+    if (projectSelect) {
+        projectSelect.addEventListener('change', function() {
+            const projectId = this.value;
+            
+            if (!projectId) {
+                participantsContainer.innerHTML = '<p style="color: #999; text-align: center; margin: 0;">Please select a project first to see available participants</p>';
+                return;
+            }
+            
+            // Show loading state
+            participantsContainer.innerHTML = '<p style="color: #999; text-align: center; margin: 0;">Loading participants...</p>';
+            
+            // Fetch participants for the selected project
+            fetch(`/meetings/api/project/${projectId}/participants`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load participants');
+                    }
+                    return response.json();
+                })
+                .then(participants => {
+                    if (participants.length === 0) {
+                        participantsContainer.innerHTML = '<p style="color: #999; text-align: center; margin: 0;">No participants found for this project</p>';
+                        return;
+                    }
+                    
+                    // Build the participants grid
+                    let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px;">';
+                    
+                    participants.forEach(participant => {
+                        const roleIcon = participant.role === 'student' ? '👨‍🎓' : 
+                                       participant.role === 'supervisor' ? '👨‍🏫' : '👤';
+                        const roleLabel = participant.role === 'student' ? 'Student' : 
+                                        participant.role === 'supervisor' ? 'Supervisor' : 
+                                        participant.role.charAt(0).toUpperCase() + participant.role.slice(1);
+                        
+                        html += `
+                            <label class="participant-checkbox">
+                                <input type="checkbox" name="participants[]" value="${participant.id}" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;">
+                                <div>
+                                    <div style="font-weight: 600; color: #1f272b;">${participant.name}</div>
+                                    <div style="font-size: 12px; color: #999;">${roleIcon} ${roleLabel}</div>
+                                </div>
+                            </label>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    participantsContainer.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading participants:', error);
+                    participantsContainer.innerHTML = '<p style="color: #a12c2f; text-align: center; margin: 0;">Error loading participants. Please try again.</p>';
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

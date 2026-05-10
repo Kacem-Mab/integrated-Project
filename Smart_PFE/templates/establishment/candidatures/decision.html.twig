@@ -1,0 +1,521 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Application Decision - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Application Management</h6>
+          <h2>Review Application</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('establishment_offer_show', { id: candidature.offer.id }) }}">← Back to Offer</a>
+            </div>
+          </div>
+          
+          <!-- Student Information -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #667eea;">
+              👤 Student Information
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Student Name</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px;">{{ candidature.student.name }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Email</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px;">{{ candidature.student.email }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Offer</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px;">{{ candidature.offer.title }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Applied on</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px;">{{ candidature.createdAt|date('d/m/Y H:i') }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Cover Letter -->
+          {% if candidature.motivationLetter %}
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #f5a425;">
+              📝 Cover Letter
+            </h3>
+            <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 15px;">{{ candidature.motivationLetter }}</div>
+          </div>
+          {% endif %}
+          
+          <!-- Documents -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #a12c2f;">
+              📄 Documents
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+              {% if candidature.cvPath %}
+              <div style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05)); border-radius: 15px; padding: 30px; border-left: 4px solid #667eea;">
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">📄</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px; margin-bottom: 15px;">Curriculum Vitae</div>
+                <div class="main-button-red">
+                  <a href="{{ asset(candidature.cvPath) }}" target="_blank" rel="noopener">📥 Download CV</a>
+                </div>
+              </div>
+              {% else %}
+              <div style="background: #f8f9fa; border-radius: 15px; padding: 30px; text-align: center; color: #999;">
+                <div style="font-size: 2.5rem; margin-bottom: 15px; opacity: 0.3;">📄</div>
+                <div style="font-size: 14px;">No CV uploaded</div>
+              </div>
+              {% endif %}
+              
+              {% if candidature.portfolioUrl %}
+              <div style="background: linear-gradient(135deg, rgba(245, 164, 37, 0.05), rgba(255, 230, 109, 0.05)); border-radius: 15px; padding: 30px; border-left: 4px solid #f5a425;">
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">🔗</div>
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px; margin-bottom: 15px;">Portfolio / GitHub</div>
+                <div class="main-button-yellow">
+                  <a href="{{ candidature.portfolioUrl }}" target="_blank" rel="noopener">🌐 Visit Portfolio</a>
+                </div>
+              </div>
+              {% else %}
+              <div style="background: #f8f9fa; border-radius: 15px; padding: 30px; text-align: center; color: #999;">
+                <div style="font-size: 2.5rem; margin-bottom: 15px; opacity: 0.3;">🔗</div>
+                <div style="font-size: 14px;">No portfolio link</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Notes & Comments Section -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #764ba2;">
+              📝 Internal Notes & Comments
+            </h3>
+            <p style="color: #999; font-size: 14px; margin-bottom: 30px;">
+              💡 These notes are private and only visible to your establishment team. Use them to document your evaluation process.
+            </p>
+            
+            <!-- Add New Note Form -->
+            <div style="background: linear-gradient(135deg, rgba(118, 75, 162, 0.05), rgba(102, 126, 234, 0.05)); border-radius: 15px; padding: 30px; margin-bottom: 30px; border-left: 4px solid #764ba2;">
+              <h4 style="font-size: 16px; font-weight: 700; color: #1f272b; margin-bottom: 20px;">✍️ Add a New Note</h4>
+              
+              <!-- Error Alert Box (hidden by default) -->
+              <div id="noteErrorAlert" style="display: none; background: #fee; border: 2px solid #a12c2f; border-radius: 10px; padding: 15px 20px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 24px;">⚠️</span>
+                  <div>
+                    <div style="font-weight: 700; color: #a12c2f; font-size: 15px; margin-bottom: 5px;">Validation Error</div>
+                    <div id="noteErrorMessage" style="color: #666; font-size: 14px;"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Server-side validation errors (displayed in red) -->
+              <div id="serverErrors" style="display: none; margin-bottom: 20px;">
+                <div style="background: #fee; border-left: 4px solid #a12c2f; padding: 15px; border-radius: 8px;">
+                  <div style="font-weight: 700; color: #a12c2f; font-size: 14px; margin-bottom: 8px;">
+                    ❌ Please correct the following errors:
+                  </div>
+                  <ul id="serverErrorsList" style="margin: 0; padding-left: 20px; color: #a12c2f; font-size: 14px;">
+                  </ul>
+                </div>
+              </div>
+              
+              {{ form_start(noteForm, {'action': path('establishment_candidature_note_add', { candidatureId: candidature.id }), 'attr': {'novalidate': 'novalidate', 'id': 'noteForm'}}) }}
+                <div class="row">
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(noteForm.content, null, { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                      {{ form_widget(noteForm.content, { attr: { class: 'form-control', id: 'noteContent' } }) }}
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                        <div id="charCounter" style="font-size: 13px; color: #999;">
+                          <span id="charCount">0</span> / 2000 characters
+                          <span id="charStatus" style="margin-left: 10px; font-weight: 600;"></span>
+                        </div>
+                        <div id="validationMessage" style="font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 8px;"></div>
+                      </div>
+                      <!-- Inline error message (shown in red below the field) -->
+                      <div id="contentError" style="display: none; color: #a12c2f; font-size: 14px; margin-top: 8px; font-weight: 600;">
+                        <span id="contentErrorText"></span>
+                      </div>
+                      <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                        {{ form_errors(noteForm.content) }}
+                      </div>
+                    </fieldset>
+                  </div>
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(noteForm.rating, null, { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                      {{ form_widget(noteForm.rating, { attr: { class: 'form-control', id: 'noteRating' } }) }}
+                      <small style="color: #999; display: block; margin-top: 5px;">💡 Optional: Rate this candidature from 1 to 5 stars</small>
+                      <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                        {{ form_errors(noteForm.rating) }}
+                      </div>
+                    </fieldset>
+                  </div>
+                  <div class="col-lg-12" style="margin-top: 20px;">
+                    <div class="main-button-red">
+                      <button type="submit" id="submitNoteBtn" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                        ➕ Add Note
+                      </button>
+                    </div>
+                    <small style="color: #999; display: block; margin-top: 10px;">
+                      ℹ️ Minimum 10 characters required
+                    </small>
+                  </div>
+                </div>
+              {{ form_end(noteForm) }}
+            </div>
+            
+            <!-- Existing Notes -->
+            {% if notes|length > 0 %}
+            <h4 style="font-size: 16px; font-weight: 700; color: #1f272b; margin-bottom: 20px;">📋 Previous Notes ({{ notes|length }})</h4>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              {% for note in notes %}
+              <div style="background: #f8f9fa; border-radius: 15px; padding: 25px; border-left: 4px solid {% if note.rating >= 4 %}#28a745{% elseif note.rating >= 3 %}#ffc107{% elseif note.rating %}#fd7e14{% else %}#667eea{% endif %};">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                  <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                      <div style="width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 700;">
+                        {{ note.author.name|slice(0, 1)|upper }}
+                      </div>
+                      <div>
+                        <div style="font-weight: 700; color: #1f272b; font-size: 14px;">{{ note.author.name }}</div>
+                        <div style="color: #999; font-size: 12px;">{{ note.createdAt|date('d/m/Y H:i') }}</div>
+                      </div>
+                    </div>
+                    {% if note.rating %}
+                    <div style="margin-top: 10px; font-size: 18px;">
+                      {{ note.ratingStars }}
+                    </div>
+                    {% endif %}
+                  </div>
+                  {% if note.author.id == app.user.id %}
+                  <div style="display: flex; gap: 10px;">
+                    <a href="{{ path('establishment_candidature_note_edit', { candidatureId: candidature.id, id: note.id }) }}" style="color: #667eea; text-decoration: none; font-size: 20px;" title="Edit">✏️</a>
+                    <form method="post" action="{{ path('establishment_candidature_note_delete', { candidatureId: candidature.id, id: note.id }) }}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this note?');">
+                      <input type="hidden" name="_token" value="{{ csrf_token('delete_note_' ~ note.id) }}">
+                      <button type="submit" style="background: none; border: none; color: #a12c2f; cursor: pointer; font-size: 20px; padding: 0;" title="Delete">🗑️</button>
+                    </form>
+                  </div>
+                  {% endif %}
+                </div>
+                <div style="white-space: pre-wrap; line-height: 1.6; color: #666; font-size: 14px;">{{ note.content }}</div>
+                {% if note.updatedAt > note.createdAt %}
+                <div style="margin-top: 10px; color: #999; font-size: 11px; font-style: italic;">
+                  Edited on {{ note.updatedAt|date('d/m/Y H:i') }}
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #999;">
+              <div style="font-size: 4rem; margin-bottom: 15px; opacity: 0.3;">📝</div>
+              <div style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">No notes yet</div>
+              <div style="font-size: 14px;">Be the first to add a note about this candidature</div>
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Decision Form -->
+          <div class="apply-form" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              ✓ Make Your Decision
+            </h3>
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                <div class="row">
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.status, 'Decision *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.status, { attr: { class: 'form-control' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Accept, reject, or keep pending</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.status) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.interviewDate, 'Interview Date (optional)', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.interviewDate, { attr: { class: 'form-control' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Schedule an interview if needed</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.interviewDate) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.feedback, 'Feedback / Comments', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.feedback, { attr: { class: 'form-control', rows: 6, placeholder: 'Provide feedback to the student...' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">This message will be visible to the student</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.feedback) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12" style="margin-top: 30px; display: flex; gap: 15px;">
+                        <div class="main-button-red">
+                            <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                ✓ Submit Decision
+                            </button>
+                        </div>
+                        <div class="main-button-yellow">
+                            <a href="{{ path('establishment_offer_show', { id: candidature.offer.id }) }}">← Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            {{ form_end(form) }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+// Use both DOMContentLoaded and window.onload to ensure script runs
+(function() {
+    function initNoteValidation() {
+        const noteContent = document.getElementById('noteContent');
+        const charCount = document.getElementById('charCount');
+        const charStatus = document.getElementById('charStatus');
+        const validationMessage = document.getElementById('validationMessage');
+        const submitBtn = document.getElementById('submitNoteBtn');
+        const errorAlert = document.getElementById('noteErrorAlert');
+        const errorMessage = document.getElementById('noteErrorMessage');
+        const contentError = document.getElementById('contentError');
+        const contentErrorText = document.getElementById('contentErrorText');
+        const serverErrors = document.getElementById('serverErrors');
+        
+        // Debug: Log to console
+        console.log('Note validation script loaded');
+        console.log('noteContent:', noteContent);
+        console.log('submitBtn:', submitBtn);
+        
+        // Debug: Check if form exists
+        const form = document.getElementById('noteForm');
+        console.log('noteForm:', form);
+        
+        // Debug: List all textareas
+        const allTextareas = document.querySelectorAll('textarea');
+        console.log('All textareas on page:', allTextareas);
+        
+        if (!noteContent || !submitBtn) {
+            console.error('Required elements not found!');
+            console.error('Retrying in 500ms...');
+            // Retry after a delay
+            setTimeout(function() {
+                const retryContent = document.getElementById('noteContent');
+                const retryBtn = document.getElementById('submitNoteBtn');
+                console.log('Retry - noteContent:', retryContent);
+                console.log('Retry - submitBtn:', retryBtn);
+                if (retryContent && retryBtn) {
+                    console.log('Elements found on retry! Reinitializing...');
+                    initNoteValidation();
+                }
+            }, 500);
+            return;
+        }
+        
+        const MIN_CHARS = 10;
+        const MAX_CHARS = 2000;
+        
+        // Mark as initialized
+        window.noteValidationInitialized = true;
+        console.log('Note validation initialized successfully');
+
+    
+    function hideError() {
+        console.log('hideError called');
+        if (errorAlert) {
+            errorAlert.style.display = 'none';
+        }
+        if (contentError) {
+            contentError.style.display = 'none';
+        }
+        if (serverErrors) {
+            serverErrors.style.display = 'none';
+        }
+    }
+    
+    function showError(message) {
+        console.log('showError called with:', message);
+        if (errorAlert && errorMessage) {
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'block';
+            errorAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+    
+    function showInlineError(message) {
+        console.log('showInlineError called with:', message);
+        if (contentError && contentErrorText) {
+            contentErrorText.textContent = '❌ ' + message;
+            contentError.style.display = 'block';
+            noteContent.style.borderColor = '#a12c2f';
+            noteContent.style.borderWidth = '2px';
+        }
+    }
+    
+    function hideInlineError() {
+        if (contentError) {
+            contentError.style.display = 'none';
+            noteContent.style.borderColor = '';
+            noteContent.style.borderWidth = '';
+        }
+    }
+    
+    function updateCharCount() {
+        const length = noteContent.value.length;
+        charCount.textContent = length;
+        
+        // Hide errors when user types
+        hideError();
+        hideInlineError();
+        
+        // Update status and validation
+        if (length === 0) {
+            charStatus.textContent = '';
+            charStatus.style.color = '#999';
+            validationMessage.textContent = '';
+            validationMessage.style.backgroundColor = 'transparent';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else if (length < MIN_CHARS) {
+            charStatus.textContent = `(${MIN_CHARS - length} more needed)`;
+            charStatus.style.color = '#fd7e14';
+            validationMessage.textContent = '⚠️ Too short';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#fd7e14';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else if (length > MAX_CHARS) {
+            charStatus.textContent = `(${length - MAX_CHARS} too many)`;
+            charStatus.style.color = '#a12c2f';
+            validationMessage.textContent = '❌ Too long';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#a12c2f';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else {
+            charStatus.textContent = '✓ Valid';
+            charStatus.style.color = '#28a745';
+            validationMessage.textContent = '✓ Ready to submit';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#28a745';
+            submitBtn.disabled = false;
+            submitBtn.parentElement.style.opacity = '1';
+            submitBtn.parentElement.style.cursor = 'pointer';
+        }
+        
+        // Update character counter color
+        if (length > MAX_CHARS) {
+            charCount.style.color = '#a12c2f';
+            charCount.style.fontWeight = '700';
+        } else if (length > MAX_CHARS * 0.9) {
+            charCount.style.color = '#fd7e14';
+            charCount.style.fontWeight = '600';
+        } else {
+            charCount.style.color = '#667eea';
+            charCount.style.fontWeight = '600';
+        }
+    }
+    
+    // Listen to input events
+    noteContent.addEventListener('input', updateCharCount);
+    noteContent.addEventListener('paste', function() {
+        setTimeout(updateCharCount, 10);
+    });
+    
+    // Initial check
+    updateCharCount();
+    
+    // Show error when clicking on disabled button
+    submitBtn.addEventListener('click', function(e) {
+        console.log('Submit button clicked, disabled:', submitBtn.disabled);
+        const length = noteContent.value.length;
+        console.log('Content length:', length);
+        if (submitBtn.disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (length === 0) {
+                showInlineError('Please enter a note. The field cannot be empty.');
+                showError('Please enter a note. The field cannot be empty.');
+            } else if (length < MIN_CHARS) {
+                showInlineError(`Your note must be at least ${MIN_CHARS} characters. You have ${length} character${length > 1 ? 's' : ''}.`);
+                showError(`Your note is too short. Please enter at least ${MIN_CHARS} characters. You currently have ${length} character${length > 1 ? 's' : ''}.`);
+            } else if (length > MAX_CHARS) {
+                showInlineError(`Your note is too long. Maximum ${MAX_CHARS} characters. You have ${length} characters (${length - MAX_CHARS} too many).`);
+                showError(`Your note is too long. Please limit your note to ${MAX_CHARS} characters. You currently have ${length} characters (${length - MAX_CHARS} too many).`);
+            }
+            noteContent.focus();
+            return false;
+        }
+    });
+    
+    // Form submission validation (backup)
+    const form = document.getElementById('noteForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const length = noteContent.value.length;
+            if (length === 0) {
+                e.preventDefault();
+                showInlineError('Please enter a note. The field cannot be empty.');
+                showError('Please enter a note. The field cannot be empty.');
+                noteContent.focus();
+            } else if (length < MIN_CHARS) {
+                e.preventDefault();
+                showInlineError(`Your note must be at least ${MIN_CHARS} characters. You have ${length} character${length > 1 ? 's' : ''}.`);
+                showError(`Your note is too short. Please enter at least ${MIN_CHARS} characters. You currently have ${length} character${length > 1 ? 's' : ''}.`);
+                noteContent.focus();
+            } else if (length > MAX_CHARS) {
+                e.preventDefault();
+                showInlineError(`Your note is too long. Maximum ${MAX_CHARS} characters. You have ${length} characters (${length - MAX_CHARS} too many).`);
+                showError(`Your note is too long. Please limit your note to ${MAX_CHARS} characters. You currently have ${length} characters (${length - MAX_CHARS} too many).`);
+                noteContent.focus();
+            }
+        });
+    }
+}
+    
+    // Try to initialize immediately if DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNoteValidation);
+    } else {
+        // DOM is already ready
+        initNoteValidation();
+    }
+    
+    // Fallback: also try on window load
+    window.addEventListener('load', function() {
+        if (!window.noteValidationInitialized) {
+            initNoteValidation();
+        }
+    });
+})();
+</script>
+
+{% endblock %}

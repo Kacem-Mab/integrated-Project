@@ -1,0 +1,196 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Edit Application - {{ candidature.offer.title }} - Smart-PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .edit-header {
+        background-image: url('{{ asset('edu-meeting-assets/images/meetings-page-bg.jpg') }}');
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        padding: 140px 0px 80px 0px;
+        text-align: center;
+    }
+    
+    .edit-header h1 {
+        color: #fff;
+        font-size: 42px;
+        font-weight: 900;
+        margin-bottom: 20px;
+    }
+    
+    .edit-header p {
+        color: #fff;
+        font-size: 16px;
+    }
+    
+    .edit-content {
+        padding: 80px 0px;
+        background: #fff;
+    }
+    
+    .form-card {
+        background: #fff;
+        border-radius: 23px;
+        padding: 50px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+    
+    .form-group {
+        margin-bottom: 30px;
+    }
+    
+    .form-label {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: #2a2a2a;
+        margin-bottom: 12px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 15px 25px;
+        border: 2px solid #ddd;
+        border-radius: 23px;
+        font-size: 14px;
+        font-family: 'Poppins', sans-serif;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #a12c2f;
+        box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+    }
+    
+    textarea.form-control {
+        border-radius: 20px;
+        min-height: 180px;
+        resize: vertical;
+    }
+    
+    .form-errors {
+        color: #a12c2f;
+        font-size: 13px;
+        margin-top: 10px;
+        display: block;
+        font-weight: 600;
+    }
+    
+    .form-help {
+        color: #7a7a7a;
+        font-size: 13px;
+        margin-top: 8px;
+        display: block;
+    }
+    
+    .info-box {
+        background: #f7f7f7;
+        padding: 25px 30px;
+        border-radius: 20px;
+        margin-bottom: 35px;
+        border-left: 5px solid #f5a425;
+    }
+    
+    .info-box h4 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #2a2a2a;
+        margin-bottom: 12px;
+    }
+    
+    .info-box p {
+        font-size: 14px;
+        color: #7a7a7a;
+        margin-bottom: 0;
+        line-height: 24px;
+    }
+    
+    .current-file {
+        background: #e8f5e9;
+        padding: 12px 20px;
+        border-radius: 15px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #2e7d32;
+        font-weight: 600;
+    }
+    
+    .current-file i {
+        margin-right: 8px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    <section class="edit-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Edit my application</h1>
+                    <p>{{ candidature.offer.title }} - {{ candidature.offer.establishment.name }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="edit-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="info-box">
+                        <h4><i class="fa fa-info-circle"></i> Application Modification</h4>
+                        <p>You can modify your cover letter and CV. Changes will be taken into account immediately.</p>
+                    </div>
+                    
+                    <div class="form-card">
+                        {{ form_start(form, { attr: { enctype: 'multipart/form-data', novalidate: 'novalidate' } }) }}
+                        
+                        <div class="form-group">
+                            {{ form_label(form.motivationLetter, 'Cover Letter *', { label_attr: { class: 'form-label' } }) }}
+                            {{ form_widget(form.motivationLetter, { attr: { class: 'form-control', rows: 10, placeholder: 'Explain why you are interested in this offer...' } }) }}
+                            <span class="form-help">Describe your motivations and skills related to the offer</span>
+                            {{ form_errors(form.motivationLetter) }}
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form_label(form.cvFile, 'New CV (PDF)', { label_attr: { class: 'form-label' } }) }}
+                            {{ form_widget(form.cvFile, { attr: { class: 'form-control' } }) }}
+                            <span class="form-help">Leave empty to keep current CV. Accepted format: PDF only (max 5 MB)</span>
+                            {% if candidature.cvPath %}
+                            <div class="current-file">
+                                <i class="fa fa-file-pdf-o"></i> Current CV: {{ candidature.cvPath|split('/')|last }}
+                            </div>
+                            {% endif %}
+                            {{ form_errors(form.cvFile) }}
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <div class="main-button-red">
+                                <button type="submit">
+                                    <i class="fa fa-save"></i> Save changes
+                                </button>
+                            </div>
+                            <div class="main-button-yellow">
+                                <a href="{{ path('student_candidature_show', { id: candidature.id }) }}">
+                                    <i class="fa fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                        
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

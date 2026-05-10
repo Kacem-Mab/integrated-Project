@@ -1,0 +1,227 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Meeting Distance Calculator - Example{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .distance-calculator-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .btn-calculate {
+        background: #4285f4;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .btn-calculate:hover {
+        background: #3367d6;
+    }
+    
+    .spinner-border {
+        width: 2rem;
+        height: 2rem;
+        border: 0.25em solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spinner-border 0.75s linear infinite;
+    }
+    
+    @keyframes spinner-border {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<section class="section main-banner" id="top">
+    <video autoplay muted loop id="bg-video">
+        <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+    </video>
+
+    <div class="video-overlay header-text">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="caption">
+                        <h6>Distance Calculator</h6>
+                        <h2>Calculate Distance to Meeting</h2>
+                        <p>Find out how far you are from your meeting location and the best way to get there.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="meetings-page">
+    <div class="container">
+        <div class="distance-calculator-container">
+            <h3 style="margin-bottom: 30px; color: #1f272b;">📍 Meeting Distance Calculator</h3>
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">
+                    Meeting Address:
+                </label>
+                <input type="text" 
+                       id="meetingAddress" 
+                       class="form-control" 
+                       placeholder="Enter meeting address (e.g., 123 Main St, Paris)"
+                       value="Tour Eiffel, Paris, France">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">
+                    Transport Modes:
+                </label>
+                <div>
+                    <label style="margin-right: 20px;">
+                        <input type="checkbox" name="mode" value="driving" checked> 🚗 Driving
+                    </label>
+                    <label style="margin-right: 20px;">
+                        <input type="checkbox" name="mode" value="walking" checked> 🚶 Walking
+                    </label>
+                    <label style="margin-right: 20px;">
+                        <input type="checkbox" name="mode" value="bicycling"> 🚴 Bicycling
+                    </label>
+                    <label>
+                        <input type="checkbox" name="mode" value="transit"> 🚌 Transit
+                    </label>
+                </div>
+            </div>
+            
+            <button onclick="calculateDistance()" class="btn-calculate">
+                📏 Calculate Distance
+            </button>
+            
+            <div id="distanceResults" style="margin-top: 30px;"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Charger le script de calcul de distance (version nettoyée) -->
+<script src="{{ asset('js/meeting-distance-calculator-v2.js') }}"></script>
+
+<script>
+    // OpenStreetMap - Pas besoin de clé API!
+    
+    // Initialiser le calculateur (OpenStreetMap - pas besoin de clé API!)
+    const calculator = new MeetingDistanceCalculator();
+    
+    /**
+     * Fonction appelée quand l'utilisateur clique sur "Calculate Distance"
+     */
+    async function calculateDistance() {
+        // Récupérer l'adresse du meeting
+        const meetingAddress = document.getElementById('meetingAddress').value;
+        
+        if (!meetingAddress) {
+            alert('Please enter a meeting address');
+            return;
+        }
+        
+        // Récupérer les modes de transport sélectionnés
+        const selectedModes = [];
+        document.querySelectorAll('input[name="mode"]:checked').forEach(checkbox => {
+            selectedModes.push(checkbox.value);
+        });
+        
+        if (selectedModes.length === 0) {
+            alert('Please select at least one transport mode');
+            return;
+        }
+        
+        // Calculer et afficher les résultats
+        try {
+            await calculator.calculateAndDisplay(
+                meetingAddress,
+                'distanceResults',
+                selectedModes
+            );
+        } catch (error) {
+            console.error('Error calculating distance:', error);
+        }
+    }
+    
+    /**
+     * EXEMPLE D'UTILISATION ALTERNATIVE: Utiliser l'API PHP directement
+     */
+    async function calculateDistanceViaAPI() {
+        const meetingAddress = document.getElementById('meetingAddress').value;
+        
+        // Récupérer la position de l'utilisateur
+        navigator.geolocation.getCurrentPosition(async (position) => {
+            const userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+            
+            // Appeler l'API PHP
+            const response = await fetch('/api/meeting-distance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    meeting_address: meetingAddress,
+                    user_location: userLocation,
+                    modes: ['driving', 'walking', 'bicycling']
+                })
+            });
+            
+            const data = await response.json();
+            console.log('Distance data:', data);
+            
+            // Afficher les résultats
+            displayAPIResults(data);
+        });
+    }
+    
+    function displayAPIResults(data) {
+        const container = document.getElementById('distanceResults');
+        let html = '<div class="distance-results" style="background: #f8f9fa; padding: 20px; border-radius: 10px;">';
+        
+        html += `<h4>📏 Distance à vol d'oiseau: ${data.straight_line_distance} km</h4>`;
+        
+        for (const [mode, info] of Object.entries(data.modes)) {
+            if (!info.error) {
+                html += `
+                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                        <strong>${getModeIcon(mode)} ${mode.toUpperCase()}:</strong><br>
+                        Distance: ${info.distance}<br>
+                        Duration: ${info.duration}
+                        ${info.duration_in_traffic ? `<br>With traffic: ${info.duration_in_traffic}` : ''}
+                        <br><a href="${data.google_maps_urls[mode]}" target="_blank">Open in Google Maps</a>
+                    </div>
+                `;
+            }
+        }
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    function getModeIcon(mode) {
+        const icons = {
+            'driving': '🚗',
+            'walking': '🚶',
+            'bicycling': '🚴',
+            'transit': '🚌'
+        };
+        return icons[mode] || '📍';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,608 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit User - Smart PFE{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #94a3b8;
+        --accent-primary: #0ea5e9;
+        --accent-secondary: #8b5cf6;
+        --accent-success: #22c55e;
+        --accent-warning: #eab308;
+        --accent-danger: #ef4444;
+        --border-color: #e2e8f0;
+        --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    .admin-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .admin-header {
+        margin-bottom: 2rem;
+    }
+
+    .admin-title-section h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+    }
+
+    .breadcrumb {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .breadcrumb a {
+        color: var(--accent-primary);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover {
+        color: var(--accent-secondary);
+    }
+
+    .user-info-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: rgba(14, 165, 233, 0.15);
+        color: var(--accent-primary);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .form-card {
+        background: var(--bg-secondary);
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .form-section:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        font-family: inherit;
+        transition: all 0.2s;
+        background: var(--bg-secondary);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: var(--bg-tertiary);
+        border-radius: 8px;
+    }
+
+    .form-check input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--accent-primary);
+    }
+
+    .form-check label {
+        cursor: pointer;
+        margin: 0;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-help {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn {
+        padding: 0.875rem 1.75rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-secondary);
+        border-color: var(--accent-primary);
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid;
+    }
+
+    .alert-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-left-color: var(--accent-danger);
+        color: var(--accent-danger);
+    }
+
+    .alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        border-left-color: var(--accent-success);
+        color: var(--accent-success);
+    }
+
+    .error-message {
+        color: var(--accent-danger);
+        font-size: 0.8125rem;
+        margin-top: 0.375rem;
+        display: none;
+        font-weight: 600;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .form-control.error {
+        border-color: var(--accent-danger);
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    .form-control.success {
+        border-color: var(--accent-success);
+    }
+
+    .validation-icon {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.125rem;
+        display: none;
+    }
+
+    .validation-icon.show {
+        display: block;
+    }
+
+    .form-group {
+        position: relative;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <main class="admin-content">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div class="breadcrumb">
+                    <a href="{{ path('admin_dashboard') }}">Dashboard</a> / 
+                    <a href="{{ path('admin_users') }}">Users</a> / 
+                    Edit User
+                </div>
+                <div class="admin-title-section">
+                    <h1>✏️ Edit User</h1>
+                    <div class="user-info-badge">
+                        {{ user.email }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                <div class="form-section">
+                    <h2 class="form-section-title">Basic Information</h2>
+                    
+                    <div class="form-group">
+                        {{ form_label(form.name) }}
+                        {{ form_widget(form.name, {'attr': {'class': 'form-control', 'id': 'user_name'}}) }}
+                        <span class="validation-icon" id="name-icon"></span>
+                        <div class="error-message" id="name-error"></div>
+                        {{ form_errors(form.name) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.email) }}
+                        {{ form_widget(form.email, {'attr': {'class': 'form-control', 'id': 'user_email', 'data-original': user.email}}) }}
+                        <span class="validation-icon" id="email-icon"></span>
+                        <div class="error-message" id="email-error"></div>
+                        {{ form_errors(form.email) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.phone) }}
+                        {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'id': 'user_phone', 'placeholder': '+216 12345678'}}) }}
+                        <span class="validation-icon" id="phone-icon"></span>
+                        <div class="error-message" id="phone-error"></div>
+                        {{ form_errors(form.phone) }}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="form-section-title">Security</h2>
+                    
+                    <div class="form-group">
+                        {{ form_label(form.plainPassword.first) }}
+                        {{ form_widget(form.plainPassword.first, {'attr': {'class': 'form-control', 'id': 'user_password'}}) }}
+                        <span class="validation-icon" id="password-icon"></span>
+                        <div class="error-message" id="password-error"></div>
+                        {{ form_errors(form.plainPassword.first) }}
+                        <div class="form-help">Leave blank to keep the current password. Minimum 6 characters if changing.</div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.plainPassword.second) }}
+                        {{ form_widget(form.plainPassword.second, {'attr': {'class': 'form-control', 'id': 'user_password_confirm'}}) }}
+                        <span class="validation-icon" id="password-confirm-icon"></span>
+                        <div class="error-message" id="password-confirm-error"></div>
+                        {{ form_errors(form.plainPassword.second) }}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="form-section-title">Account Status</h2>
+                    
+                    <div class="form-check">
+                        {{ form_widget(form.isActive) }}
+                        {{ form_label(form.isActive) }}
+                    </div>
+
+                    <div class="form-check">
+                        {{ form_widget(form.isVerified) }}
+                        {{ form_label(form.isVerified) }}
+                    </div>
+                    <div class="form-help" style="margin-top: -0.5rem; margin-left: 2.5rem;">{{ form_help(form.isVerified) }}</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        💾 Save Changes
+                    </button>
+                    <a href="{{ path('admin_users') }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('user_name');
+    const emailInput = document.getElementById('user_email');
+    const phoneInput = document.getElementById('user_phone');
+    const passwordInput = document.getElementById('user_password');
+    const passwordConfirmInput = document.getElementById('user_password_confirm');
+    const submitButton = document.querySelector('.btn-primary');
+    
+    const originalEmail = emailInput.dataset.original;
+    
+    let validationState = {
+        name: true, // Start as valid since it's an edit
+        email: true,
+        phone: true,
+        password: true,
+        passwordConfirm: true
+    };
+
+    // Validation functions
+    function validateName() {
+        const value = nameInput.value.trim();
+        const nameError = document.getElementById('name-error');
+        const nameIcon = document.getElementById('name-icon');
+        
+        // Check if name has at least 5 letters (excluding spaces)
+        const lettersOnly = value.replace(/\s/g, '');
+        const hasOnlyLettersAndSpaces = /^[a-zA-Z\s]+$/.test(value);
+        
+        if (value === '') {
+            showError(nameInput, nameError, nameIcon, 'Full name is required');
+            validationState.name = false;
+        } else if (lettersOnly.length < 5) {
+            showError(nameInput, nameError, nameIcon, 'Full name must contain at least 5 letters');
+            validationState.name = false;
+        } else if (!hasOnlyLettersAndSpaces) {
+            showError(nameInput, nameError, nameIcon, 'Full name must contain only letters and spaces');
+            validationState.name = false;
+        } else {
+            showSuccess(nameInput, nameError, nameIcon);
+            validationState.name = true;
+        }
+        
+        updateSubmitButton();
+    }
+
+    function validateEmail() {
+        const value = emailInput.value.trim();
+        const emailError = document.getElementById('email-error');
+        const emailIcon = document.getElementById('email-icon');
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (value === '') {
+            showError(emailInput, emailError, emailIcon, 'Email is required');
+            validationState.email = false;
+            updateSubmitButton();
+        } else if (!emailRegex.test(value)) {
+            showError(emailInput, emailError, emailIcon, 'Please enter a valid email address');
+            validationState.email = false;
+            updateSubmitButton();
+        } else {
+            // Check for duplicate email only if it's different from original
+            if (value !== originalEmail) {
+                checkEmailUnique(value, emailError, emailIcon);
+            } else {
+                showSuccess(emailInput, emailError, emailIcon);
+                validationState.email = true;
+                updateSubmitButton();
+            }
+        }
+    }
+
+    function checkEmailUnique(email, errorElement, iconElement) {
+        fetch('/check-email-unique', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.unique) {
+                showSuccess(emailInput, errorElement, iconElement);
+                validationState.email = true;
+            } else {
+                showError(emailInput, errorElement, iconElement, 'This email is already registered');
+                validationState.email = false;
+            }
+            updateSubmitButton();
+        })
+        .catch(error => {
+            console.error('Error checking email:', error);
+            validationState.email = true;
+            updateSubmitButton();
+        });
+    }
+
+    function validatePhone() {
+        const value = phoneInput.value.trim();
+        const phoneError = document.getElementById('phone-error');
+        const phoneIcon = document.getElementById('phone-icon');
+        
+        // Phone format: +216 followed by exactly 8 digits
+        const phoneRegex = /^\+216\s?\d{8}$/;
+        
+        if (value === '') {
+            showError(phoneInput, phoneError, phoneIcon, 'Phone number is required');
+            validationState.phone = false;
+        } else if (!phoneRegex.test(value)) {
+            showError(phoneInput, phoneError, phoneIcon, 'Phone must be +216 followed by 8 digits (e.g., +216 12345678)');
+            validationState.phone = false;
+        } else {
+            showSuccess(phoneInput, phoneError, phoneIcon);
+            validationState.phone = true;
+        }
+        
+        updateSubmitButton();
+    }
+
+    function validatePassword() {
+        const value = passwordInput.value;
+        const passwordError = document.getElementById('password-error');
+        const passwordIcon = document.getElementById('password-icon');
+        
+        // Password is optional for edit, but if provided must be at least 6 characters
+        if (value === '') {
+            // Empty is valid (keeps current password)
+            clearValidation(passwordInput, passwordError, passwordIcon);
+            validationState.password = true;
+        } else if (value.length < 6) {
+            showError(passwordInput, passwordError, passwordIcon, 'Password must be at least 6 characters');
+            validationState.password = false;
+        } else {
+            showSuccess(passwordInput, passwordError, passwordIcon);
+            validationState.password = true;
+        }
+        
+        // Also validate password confirmation when password changes
+        if (passwordConfirmInput.value !== '') {
+            validatePasswordConfirm();
+        }
+        
+        updateSubmitButton();
+    }
+
+    function validatePasswordConfirm() {
+        const password = passwordInput.value;
+        const confirmPassword = passwordConfirmInput.value;
+        const passwordConfirmError = document.getElementById('password-confirm-error');
+        const passwordConfirmIcon = document.getElementById('password-confirm-icon');
+        
+        if (password === '' && confirmPassword === '') {
+            // Both empty is valid
+            clearValidation(passwordConfirmInput, passwordConfirmError, passwordConfirmIcon);
+            validationState.passwordConfirm = true;
+        } else if (confirmPassword === '') {
+            showError(passwordConfirmInput, passwordConfirmError, passwordConfirmIcon, 'Please confirm your password');
+            validationState.passwordConfirm = false;
+        } else if (password !== confirmPassword) {
+            showError(passwordConfirmInput, passwordConfirmError, passwordConfirmIcon, 'Passwords do not match');
+            validationState.passwordConfirm = false;
+        } else {
+            showSuccess(passwordConfirmInput, passwordConfirmError, passwordConfirmIcon);
+            validationState.passwordConfirm = true;
+        }
+        
+        updateSubmitButton();
+    }
+
+    function showError(input, errorElement, iconElement, message) {
+        input.classList.add('error');
+        input.classList.remove('success');
+        errorElement.textContent = message;
+        errorElement.classList.add('show');
+        iconElement.textContent = '❌';
+        iconElement.classList.add('show');
+    }
+
+    function showSuccess(input, errorElement, iconElement) {
+        input.classList.remove('error');
+        input.classList.add('success');
+        errorElement.classList.remove('show');
+        iconElement.textContent = '✅';
+        iconElement.classList.add('show');
+    }
+
+    function clearValidation(input, errorElement, iconElement) {
+        input.classList.remove('error', 'success');
+        errorElement.classList.remove('show');
+        iconElement.classList.remove('show');
+    }
+
+    function updateSubmitButton() {
+        const allValid = Object.values(validationState).every(state => state === true);
+        submitButton.disabled = !allValid;
+        
+        if (!allValid) {
+            submitButton.style.opacity = '0.5';
+            submitButton.style.cursor = 'not-allowed';
+        } else {
+            submitButton.style.opacity = '1';
+            submitButton.style.cursor = 'pointer';
+        }
+    }
+
+    // Event listeners
+    nameInput.addEventListener('input', validateName);
+    nameInput.addEventListener('blur', validateName);
+    
+    emailInput.addEventListener('input', validateEmail);
+    emailInput.addEventListener('blur', validateEmail);
+    
+    phoneInput.addEventListener('input', validatePhone);
+    phoneInput.addEventListener('blur', validatePhone);
+    
+    passwordInput.addEventListener('input', validatePassword);
+    passwordInput.addEventListener('blur', validatePassword);
+    
+    passwordConfirmInput.addEventListener('input', validatePasswordConfirm);
+    passwordConfirmInput.addEventListener('blur', validatePasswordConfirm);
+
+    // Form submission validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        validateName();
+        validateEmail();
+        validatePhone();
+        validatePassword();
+        validatePasswordConfirm();
+        
+        const allValid = Object.values(validationState).every(state => state === true);
+        
+        if (!allValid) {
+            e.preventDefault();
+            alert('Please fix all validation errors before submitting.');
+        }
+    });
+});
+</script>
+{% endblock %}

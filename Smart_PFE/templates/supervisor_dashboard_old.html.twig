@@ -1,0 +1,895 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supervisor Dashboard - Smart-PFE{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #fafafa;
+        --bg-secondary: #ffffff;
+        --bg-card: #ffffff;
+        --bg-hover: #f5f5f5;
+        --text-primary: #1a1a1a;
+        --text-secondary: #666666;
+        --text-muted: #999999;
+        --accent-primary: #2563eb;
+        --accent-secondary: #7c3aed;
+        --accent-success: #059669;
+        --accent-warning: #d97706;
+        --accent-danger: #dc2626;
+        --border-color: #e5e5e5;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    .dashboard-wrapper {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        background: var(--bg-secondary);
+        border-right: 1px solid var(--border-color);
+        padding: 2rem 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+
+    .brand {
+        padding: 0 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .brand h1 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--accent-primary);
+    }
+
+    .brand-subtitle {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 0.25rem;
+    }
+
+    .nav {
+        list-style: none;
+        padding: 0 1rem;
+    }
+
+    .nav-item {
+        margin-bottom: 0.25rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .nav-link:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .nav-link.active {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .nav-badge {
+        margin-left: auto;
+        background: var(--accent-danger);
+        color: white;
+        padding: 0.125rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+        padding: 2rem 3rem;
+        max-width: 1600px;
+    }
+
+    .page-header {
+        margin-bottom: 2.5rem;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    /* Stats Overview */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+
+    .stat-box.blue::before { background: var(--accent-primary); }
+    .stat-box.purple::before { background: var(--accent-secondary); }
+    .stat-box.green::before { background: var(--accent-success); }
+    .stat-box.orange::before { background: var(--accent-warning); }
+
+    .stat-box:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .stat-icon.blue { background: rgba(37, 99, 235, 0.1); }
+    .stat-icon.purple { background: rgba(124, 58, 237, 0.1); }
+    .stat-icon.green { background: rgba(5, 150, 105, 0.1); }
+    .stat-icon.orange { background: rgba(217, 119, 6, 0.1); }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        font-family: 'Fira Code', monospace;
+        line-height: 1;
+    }
+
+    .stat-change {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .stat-change.positive { color: var(--accent-success); }
+    .stat-change.negative { color: var(--accent-danger); }
+
+    /* Projects Grid */
+    .section {
+        margin-bottom: 3rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .view-all {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .view-all:hover {
+        color: var(--accent-secondary);
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .project-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+    .project-card:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--accent-primary);
+    }
+
+    .project-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .project-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .project-students {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+    }
+
+    .student-avatars {
+        display: flex;
+        margin-left: 0.25rem;
+    }
+
+    .student-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        border: 2px solid var(--bg-card);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: white;
+        margin-left: -8px;
+    }
+
+    .student-avatar:first-child {
+        margin-left: 0;
+    }
+
+    .status-pill {
+        padding: 0.375rem 0.875rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .status-pill.in-progress {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--accent-primary);
+    }
+
+    .status-pill.waiting {
+        background: rgba(217, 119, 6, 0.1);
+        color: var(--accent-warning);
+    }
+
+    .status-pill.completed {
+        background: rgba(5, 150, 105, 0.1);
+        color: var(--accent-success);
+    }
+
+    .status-pill.supervised {
+        background: rgba(124, 58, 237, 0.1);
+        color: var(--accent-secondary);
+    }
+
+    .project-progress {
+        margin-top: 1rem;
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-track {
+        height: 6px;
+        background: var(--bg-hover);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+
+    .project-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    /* Meetings Section */
+    .meetings-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .meeting-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.5rem;
+        align-items: center;
+        transition: all 0.2s;
+    }
+
+    .meeting-card:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--accent-primary);
+    }
+
+    .meeting-date-badge {
+        text-align: center;
+        padding: 0.75rem;
+        background: var(--bg-hover);
+        border-radius: 10px;
+        min-width: 70px;
+    }
+
+    .date-day {
+        font-size: 1.75rem;
+        font-weight: 800;
+        font-family: 'Fira Code', monospace;
+        line-height: 1;
+    }
+
+    .date-month {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 0.25rem;
+    }
+
+    .meeting-info {
+        flex: 1;
+    }
+
+    .meeting-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.375rem;
+    }
+
+    .meeting-details {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .meeting-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--bg-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    /* Requests Section */
+    .request-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-left: 4px solid var(--accent-warning);
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.75rem;
+    }
+
+    .request-title {
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .request-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .request-content {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .request-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* Tabs */
+    .tabs {
+        display: flex;
+        gap: 0.5rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .tab {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+    }
+
+    .tab:hover {
+        color: var(--text-primary);
+    }
+
+    .tab.active {
+        color: var(--accent-primary);
+        border-bottom-color: var(--accent-primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .projects-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        .main-wrapper {
+            padding: 1.5rem;
+        }
+
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .projects-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Smart-PFE</h1>
+            <div class="brand-subtitle">Supervisor Panel</div>
+        </div>
+
+        <nav>
+            <ul class="nav">
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_dashboard') }}" class="nav-link active">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_projects') }}" class="nav-link">
+                        📁 My Projects
+                        <span class="nav-badge">{{ supervisedProjects|length }}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_sprint_index') }}" class="nav-link">
+                        � Sprints
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_task_index') }}" class="nav-link">
+                        ✓ Tasks
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_requests') }}" class="nav-link">
+                        � Requests
+                        {% if pendingRequests|length > 0 %}
+                        <span class="nav-badge">{{ pendingRequests|length }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('meeting_index') }}" class="nav-link">
+                        📅 Meetings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_profile') }}" class="nav-link">
+                        👤 Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('app_logout') }}" class="nav-link">
+                        🚪 Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-wrapper">
+        <div class="page-header">
+            <h1 class="page-title">Supervision Dashboard</h1>
+            <p class="page-subtitle">Monitor and manage your supervised projects</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-row">
+            <div class="stat-box blue">
+                <div class="stat-header">
+                    <div class="stat-label">Total Projects</div>
+                    <div class="stat-icon blue">📁</div>
+                </div>
+                <div class="stat-number">{{ supervisedProjects|length }}</div>
+                <div class="stat-change positive">↑ 2 this month</div>
+            </div>
+
+            <div class="stat-box purple">
+                <div class="stat-header">
+                    <div class="stat-label">Active Projects</div>
+                    <div class="stat-icon purple">🎯</div>
+                </div>
+                <div class="stat-number">{{ activeProjects|length }}</div>
+                <div class="stat-change">{{ supervisedProjects|length > 0 ? ((activeProjects|length / supervisedProjects|length * 100)|round) : 0 }}% of total</div>
+            </div>
+
+            <div class="stat-box green">
+                <div class="stat-header">
+                    <div class="stat-label">Avg Progress</div>
+                    <div class="stat-icon green">📈</div>
+                </div>
+                <div class="stat-number">{{ averageProgress|round }}%</div>
+                <div class="stat-change positive">↑ 8% this week</div>
+            </div>
+
+            <div class="stat-box orange">
+                <div class="stat-header">
+                    <div class="stat-label">Pending Items</div>
+                    <div class="stat-icon orange">⏰</div>
+                </div>
+                <div class="stat-number">{{ pendingItems }}</div>
+                <div class="stat-change">{{ pendingRequests|length }} requests</div>
+            </div>
+        </div>
+
+        <!-- Sprint Statistics -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">Sprint Overview</h2>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-box blue">
+                    <div class="stat-header">
+                        <div class="stat-label">Total Sprints</div>
+                        <div class="stat-icon blue">📆</div>
+                    </div>
+                    <div class="stat-number">{{ sprintStats.total }}</div>
+                    <div class="stat-change">Across all projects</div>
+                </div>
+
+                <div class="stat-box orange">
+                    <div class="stat-header">
+                        <div class="stat-label">Planned Sprints</div>
+                        <div class="stat-icon orange">○</div>
+                    </div>
+                    <div class="stat-number">{{ sprintStats.planned }}</div>
+                    <div class="stat-change">{{ sprintStats.total > 0 ? ((sprintStats.planned / sprintStats.total * 100)|round) : 0 }}% of total</div>
+                </div>
+
+                <div class="stat-box green">
+                    <div class="stat-header">
+                        <div class="stat-label">Active Sprints</div>
+                        <div class="stat-icon green">▶</div>
+                    </div>
+                    <div class="stat-number">{{ sprintStats.active }}</div>
+                    <div class="stat-change">{{ sprintStats.total > 0 ? ((sprintStats.active / sprintStats.total * 100)|round) : 0 }}% of total</div>
+                </div>
+
+                <div class="stat-box purple">
+                    <div class="stat-header">
+                        <div class="stat-label">Closed Sprints</div>
+                        <div class="stat-icon purple">■</div>
+                    </div>
+                    <div class="stat-number">{{ sprintStats.closed }}</div>
+                    <div class="stat-change">{{ sprintStats.total > 0 ? ((sprintStats.closed / sprintStats.total * 100)|round) : 0 }}% of total</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Supervision Requests -->
+        {% if pendingRequests|length > 0 %}
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">Pending Supervision Requests</h2>
+                <a href="{{ path('supervisor_requests') }}" class="view-all">View All →</a>
+            </div>
+
+            {% for request in pendingRequests|slice(0, 3) %}
+            <div class="request-card">
+                <div class="request-header">
+                    <div>
+                        <div class="request-title">{{ request.project.title }}</div>
+                        <div class="request-time">Requested {{ request.createdAt|date('M d, Y') }}</div>
+                    </div>
+                </div>
+                <div class="request-content">
+                    <strong>From:</strong> {{ request.project.owner.name }}<br>
+                    {{ request.message|slice(0, 150) }}{% if request.message|length > 150 %}...{% endif %}
+                </div>
+                <div class="request-actions">
+                    <a href="{{ path('supervisor_request_accept', {id: request.id}) }}" class="btn btn-primary btn-sm">
+                        ✓ Accept
+                    </a>
+                    <a href="{{ path('supervisor_request_reject', {id: request.id}) }}" class="btn btn-outline btn-sm">
+                        ✕ Reject
+                    </a>
+                    <a href="{{ path('supervisor_request_view', {id: request.id}) }}" class="btn btn-outline btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Supervised Projects -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">Supervised Projects</h2>
+                <a href="{{ path('supervisor_projects') }}" class="view-all">View All →</a>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active">All Projects</button>
+                <button class="tab">In Progress</button>
+                <button class="tab">Needs Attention</button>
+                <button class="tab">Completed</button>
+            </div>
+
+            <div class="projects-grid">
+                {% for project in supervisedProjects|slice(0, 6) %}
+                <div class="project-card" onclick="window.location='{{ path('supervisor_project_view', {id: project.id}) }}'">
+                    <div class="project-header">
+                        <div>
+                            <h3 class="project-title">{{ project.title }}</h3>
+                            <div class="project-students">
+                                <span>👥</span>
+                                <span>{{ project.members|length }} student{{ project.members|length > 1 ? 's' : '' }}</span>
+                                <div class="student-avatars">
+                                    {% for member in project.members|slice(0, 3) %}
+                                    <div class="student-avatar">{{ member.user.name|slice(0, 1)|upper }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="status-pill {{ project.status.value|lower|replace({'_': '-'}) }}">
+                            {{ project.status.value|replace({'_': ' '}) }}
+                        </span>
+                    </div>
+
+                    <div class="project-progress">
+                        <div class="progress-header">
+                            <span style="font-weight: 600;">Progress</span>
+                            <span>{{ project.completionPercentage }}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ project.completionPercentage }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="project-meta">
+                        <div class="meta-item">
+                            <span>🎯</span>
+                            <span>{{ project.activeSprint ? project.activeSprint.name : 'No active sprint' }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>📅</span>
+                            <span>{{ project.nextMeeting ? project.nextMeeting.scheduledDate|date('M d') : 'No meetings' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted);">
+                    No supervised projects yet.
+                </p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Upcoming Meetings -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">Upcoming Meetings</h2>
+                <a href="{{ path('meeting_index') }}" class="view-all">View All →</a>
+            </div>
+
+            <div class="meetings-list">
+                {% for meeting in upcomingMeetings|slice(0, 4) %}
+                <div class="meeting-card">
+                    <div class="meeting-date-badge">
+                        <div class="date-day">{{ meeting.scheduledDate|date('d') }}</div>
+                        <div class="date-month">{{ meeting.scheduledDate|date('M') }}</div>
+                    </div>
+                    <div class="meeting-info">
+                        <h4 class="meeting-title">{{ meeting.project.title }}</h4>
+                        <div class="meeting-details">
+                            <span>⏰ {{ meeting.scheduledDate|date('H:i') }}</span>
+                            <span>⏱️ {{ meeting.duration }} min</span>
+                            <span>📍 {{ meeting.location }}</span>
+                            <span>👥 {{ meeting.project.members|length }} student{{ meeting.project.members|length > 1 ? 's' : '' }}</span>
+                        </div>
+                    </div>
+                    <div class="meeting-actions">
+                        <a href="{{ path('meeting_show', {id: meeting.id}) }}" class="btn btn-outline btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <p style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No upcoming meetings scheduled.
+                </p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,831 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Edit Profile - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Modern Profile Edit Styles */
+.profile-section {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.profile-section h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f272b;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #a12c2f;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+.form-control-modern {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.form-help {
+    font-size: 0.85rem;
+    color: #999;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Dynamic Items */
+.dynamic-items-container {
+    margin-top: 20px;
+}
+
+.dynamic-item {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 2px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.dynamic-item:hover {
+    border-color: #a12c2f;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.dynamic-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.dynamic-item-title {
+    font-weight: 600;
+    color: #1f272b;
+    font-size: 1rem;
+}
+
+.btn-remove-item {
+    background: linear-gradient(135deg, #FF6B6B, #FFE66D);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.btn-remove-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+.btn-add-item {
+    background: linear-gradient(135deg, #a12c2f, #c94043);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+.btn-add-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(161, 44, 47, 0.3);
+}
+
+/* Tags for skills and competences */
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    min-height: 60px;
+}
+
+.tag {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.tag-remove {
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.tag-remove:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.tag-input-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.tag-input {
+    flex: 1;
+}
+
+.btn-add-tag {
+    background: linear-gradient(135deg, #06D6A0, #4ECDC4);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-add-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(6, 214, 160, 0.3);
+}
+
+/* Alert */
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+}
+
+.alert-success {
+    background: #06D6A0;
+    color: white;
+}
+
+.alert-error {
+    background: #FF6B6B;
+    color: white;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #06D6A0, #4ECDC4);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 30px;
+}
+
+.btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(6, 214, 160, 0.3);
+}
+
+.btn-save:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1" style="min-height: 400px;">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Settings</h6>
+              <h2>Edit My Profile</h2>
+              <p>Update your personal information and professional details</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="{{ path('student_profile') }}">← Back to Profile</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <section class="meetings-page" id="profile-edit">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <!-- Alert Container -->
+          <div id="alert-container"></div>
+          
+          {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          {% for message in app.flashes('error') %}
+            <div class="alert alert-error">
+                ✗ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <form id="profile-form" novalidate enctype="multipart/form-data">
+            <!-- Profile Photo -->
+            <div class="profile-section">
+              <h3>📷 Profile Photo</h3>
+
+              <div style="display:flex; align-items:center; gap:30px; flex-wrap:wrap; margin-bottom:20px;">
+                {# Current photo preview #}
+                <div id="photo-preview-wrapper">
+                  {% set currentUser = app.user %}
+                  {% if currentUser.profilePicture %}
+                    <img id="photo-preview"
+                         src="{{ asset(currentUser.profilePicture) }}"
+                         alt="Current photo"
+                         style="width:100px; height:100px; border-radius:50%; object-fit:cover;
+                                border:3px solid #a12c2f; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
+                  {% else %}
+                    <div id="photo-initials-preview"
+                         style="width:100px; height:100px; border-radius:50%;
+                                background:linear-gradient(135deg,#a12c2f,#c94043);
+                                display:flex; align-items:center; justify-content:center;
+                                font-size:2.5rem; font-weight:800; color:white;
+                                border:3px solid #a12c2f; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
+                      {{ currentUser.name ? currentUser.name|slice(0,1)|upper : '?' }}
+                    </div>
+                    <img id="photo-preview" src="" alt="" style="display:none; width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid #a12c2f; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="photo-input" class="btn-add-item" style="cursor:pointer; display:inline-block; margin-top:0;">
+                    📁 Choose Photo
+                  </label>
+                  <input type="file"
+                         id="photo-input"
+                         name="{{ form.profilePictureFile.vars.full_name }}"
+                         accept="image/jpeg,image/png,image/gif,image/webp"
+                         style="display:none;"
+                         onchange="previewPhoto(this)">
+                  <p class="form-help" style="margin-top:10px;">JPEG, PNG, GIF or WebP · Max 5 MB</p>
+                  <p id="photo-name" style="font-size:0.85rem; color:#a12c2f; margin-top:5px; font-weight:600;"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="profile-section">
+              <h3>👤 Personal Information</h3>
+              
+              <div class="row">
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="{{ form.name.vars.full_name }}" value="{{ form.name.vars.value }}" class="form-control-modern" placeholder="Your full name">
+                    <div class="field-error" id="error-name" style="display: none;"></div>
+                  </div>
+                </div>
+                
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="{{ form.phone.vars.full_name }}" value="{{ form.phone.vars.value }}" class="form-control-modern" placeholder="+216 XX XXX XXX">
+                    <div class="field-error" id="error-phone" style="display: none;"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">About Me</label>
+                <textarea name="{{ form.bio.vars.full_name }}" class="form-control-modern" placeholder="Tell us about yourself..." rows="5">{{ form.bio.vars.value }}</textarea>
+                <div class="field-error" id="error-bio" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="profile-section">
+              <h3>🛠️ Skills</h3>
+              <p style="color: #666; margin-bottom: 20px;">Add your technical and professional skills</p>
+              
+              <div class="tag-input-container">
+                <input type="text" id="skill-input" class="form-control-modern tag-input" placeholder="Enter a skill (e.g., PHP, JavaScript, React)">
+                <button type="button" class="btn-add-tag" onclick="addSkill()">+ Add</button>
+              </div>
+              
+              <div id="skills-container" class="tags-container"></div>
+              
+              <!-- Hidden field for form submission -->
+              <input type="hidden" name="{{ form.skills.vars.full_name }}" id="skills-field" value="{{ form.skills.vars.value }}">
+            </div>
+
+            <!-- Competencies -->
+            <div class="profile-section">
+              <h3>💡 Competencies</h3>
+              <p style="color: #666; margin-bottom: 20px;">Add your soft skills and competencies</p>
+              
+              <div class="tag-input-container">
+                <input type="text" id="competence-input" class="form-control-modern tag-input" placeholder="Enter a competency (e.g., Team Leadership, Communication)">
+                <button type="button" class="btn-add-tag" onclick="addCompetence()">+ Add</button>
+              </div>
+              
+              <div id="competences-container" class="tags-container"></div>
+              
+              <!-- Hidden field for form submission -->
+              <input type="hidden" name="{{ form.competences.vars.full_name }}" id="competences-field" value="{{ form.competences.vars.value }}">
+            </div>
+
+            <!-- Experiences -->
+            <div class="profile-section">
+              <h3>💼 Professional Experiences</h3>
+              <p style="color: #666; margin-bottom: 20px;">Add your work experiences and internships</p>
+              
+              <div id="experiences-container" class="dynamic-items-container"></div>
+              
+              <button type="button" class="btn-add-item" onclick="addExperience()">+ Add Experience</button>
+              
+              <!-- Hidden field for form submission -->
+              <textarea name="{{ form.experiences.vars.full_name }}" id="experiences-field" style="display: none;">{{ form.experiences.vars.value }}</textarea>
+            </div>
+
+            <!-- Education -->
+            <div class="profile-section">
+              <h3>🎓 Education & Formation</h3>
+              <p style="color: #666; margin-bottom: 20px;">Add your academic background and certifications</p>
+              
+              <div id="formations-container" class="dynamic-items-container"></div>
+              
+              <button type="button" class="btn-add-item" onclick="addFormation()">+ Add Education</button>
+              
+              <!-- Hidden field for form submission -->
+              <textarea name="{{ form.formations.vars.full_name }}" id="formations-field" style="display: none;">{{ form.formations.vars.value }}</textarea>
+            </div>
+
+            <!-- CSRF Token -->
+            <input type="hidden" name="{{ form._token.vars.full_name }}" value="{{ form._token.vars.value }}">
+
+            <!-- Save Button -->
+            <div class="profile-section">
+              <button type="submit" id="save-btn" class="btn-save">
+                💾 Save Profile
+              </button>
+            </div>
+          </form>
+          
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+  </section>
+
+<script>
+// Data storage
+let skills = [];
+let competences = [];
+let experiences = [];
+let formations = [];
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Load existing skills
+    const skillsField = document.getElementById('skills-field');
+    if (skillsField && skillsField.value) {
+        skills = skillsField.value.split(',').map(s => s.trim()).filter(s => s);
+        renderSkills();
+    }
+    
+    // Load existing competences
+    const competencesField = document.getElementById('competences-field');
+    if (competencesField && competencesField.value) {
+        competences = competencesField.value.split(',').map(s => s.trim()).filter(s => s);
+        renderCompetences();
+    }
+    
+    // Load existing experiences
+    const experiencesField = document.getElementById('experiences-field');
+    if (experiencesField && experiencesField.value) {
+        try {
+            experiences = JSON.parse(experiencesField.value) || [];
+            experiences.forEach(exp => addExperience(exp));
+        } catch(e) {
+            console.error('Error parsing experiences:', e);
+        }
+    }
+    
+    // Load existing formations
+    const formationsField = document.getElementById('formations-field');
+    if (formationsField && formationsField.value) {
+        try {
+            formations = JSON.parse(formationsField.value) || [];
+            formations.forEach(form => addFormation(form));
+        } catch(e) {
+            console.error('Error parsing formations:', e);
+        }
+    }
+    
+    // Add Enter key support for skill input
+    document.getElementById('skill-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addSkill();
+        }
+    });
+    
+    // Add Enter key support for competence input
+    document.getElementById('competence-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addCompetence();
+        }
+    });
+});
+
+// Skills Management
+function addSkill() {
+    const input = document.getElementById('skill-input');
+    const skill = input.value.trim();
+    
+    if (skill && !skills.includes(skill)) {
+        skills.push(skill);
+        renderSkills();
+        input.value = '';
+        updateSkillsField();
+    }
+}
+
+function removeSkill(index) {
+    skills.splice(index, 1);
+    renderSkills();
+    updateSkillsField();
+}
+
+function renderSkills() {
+    const container = document.getElementById('skills-container');
+    container.innerHTML = '';
+    
+    if (skills.length === 0) {
+        container.innerHTML = '<p style="color: #999; margin: 0;">No skills added yet. Add your first skill above!</p>';
+        return;
+    }
+    
+    skills.forEach((skill, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.innerHTML = `
+            ${skill}
+            <button type="button" class="tag-remove" onclick="removeSkill(${index})">×</button>
+        `;
+        container.appendChild(tag);
+    });
+}
+
+function updateSkillsField() {
+    const field = document.getElementById('skills-field');
+    field.value = skills.join(', ');
+}
+
+// Competences Management
+function addCompetence() {
+    const input = document.getElementById('competence-input');
+    const competence = input.value.trim();
+    
+    if (competence && !competences.includes(competence)) {
+        competences.push(competence);
+        renderCompetences();
+        input.value = '';
+        updateCompetencesField();
+    }
+}
+
+function removeCompetence(index) {
+    competences.splice(index, 1);
+    renderCompetences();
+    updateCompetencesField();
+}
+
+function renderCompetences() {
+    const container = document.getElementById('competences-container');
+    container.innerHTML = '';
+    
+    if (competences.length === 0) {
+        container.innerHTML = '<p style="color: #999; margin: 0;">No competencies added yet. Add your first competency above!</p>';
+        return;
+    }
+    
+    competences.forEach((competence, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.innerHTML = `
+            ${competence}
+            <button type="button" class="tag-remove" onclick="removeCompetence(${index})">×</button>
+        `;
+        container.appendChild(tag);
+    });
+}
+
+function updateCompetencesField() {
+    const field = document.getElementById('competences-field');
+    field.value = competences.join(', ');
+}
+
+// Experiences Management
+function addExperience(data = {}) {
+    const container = document.getElementById('experiences-container');
+    const index = container.children.length;
+    
+    const item = document.createElement('div');
+    item.className = 'dynamic-item';
+    item.dataset.index = index;
+    item.innerHTML = `
+        <div class="dynamic-item-header">
+            <span class="dynamic-item-title">Experience #${index + 1}</span>
+            <button type="button" class="btn-remove-item" onclick="removeExperience(this)">🗑️ Remove</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Job Title</label>
+            <input type="text" class="form-control-modern exp-title" value="${data.title || ''}" placeholder="e.g., Web Developer">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Company</label>
+            <input type="text" class="form-control-modern exp-company" value="${data.company || ''}" placeholder="e.g., Tech Corp">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-control-modern exp-description" rows="3" placeholder="Describe your responsibilities and achievements...">${data.description || ''}</textarea>
+        </div>
+    `;
+    
+    container.appendChild(item);
+    
+    // Add event listeners
+    item.querySelectorAll('input, textarea').forEach(el => {
+        el.addEventListener('input', updateExperiencesField);
+    });
+}
+
+function removeExperience(button) {
+    button.closest('.dynamic-item').remove();
+    updateExperiencesField();
+    
+    // Renumber remaining items
+    document.querySelectorAll('#experiences-container .dynamic-item').forEach((item, index) => {
+        item.querySelector('.dynamic-item-title').textContent = `Experience #${index + 1}`;
+    });
+}
+
+function updateExperiencesField() {
+    const items = document.querySelectorAll('#experiences-container .dynamic-item');
+    experiences = [];
+    
+    items.forEach(item => {
+        const title = item.querySelector('.exp-title').value.trim();
+        const company = item.querySelector('.exp-company').value.trim();
+        const description = item.querySelector('.exp-description').value.trim();
+        
+        if (title || company || description) {
+            experiences.push({ title, company, description });
+        }
+    });
+    
+    const field = document.getElementById('experiences-field');
+    field.value = JSON.stringify(experiences);
+}
+
+// Formations Management
+function addFormation(data = {}) {
+    const container = document.getElementById('formations-container');
+    const index = container.children.length;
+    
+    const item = document.createElement('div');
+    item.className = 'dynamic-item';
+    item.dataset.index = index;
+    item.innerHTML = `
+        <div class="dynamic-item-header">
+            <span class="dynamic-item-title">Education #${index + 1}</span>
+            <button type="button" class="btn-remove-item" onclick="removeFormation(this)">🗑️ Remove</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Degree / Certification</label>
+            <input type="text" class="form-control-modern form-degree" value="${data.degree || ''}" placeholder="e.g., Bachelor in Computer Science">
+        </div>
+        <div class="form-group">
+            <label class="form-label">School / Institution</label>
+            <input type="text" class="form-control-modern form-school" value="${data.school || ''}" placeholder="e.g., University of Tunis">
+        </div>
+    `;
+    
+    container.appendChild(item);
+    
+    // Add event listeners
+    item.querySelectorAll('input').forEach(el => {
+        el.addEventListener('input', updateFormationsField);
+    });
+}
+
+function removeFormation(button) {
+    button.closest('.dynamic-item').remove();
+    updateFormationsField();
+    
+    // Renumber remaining items
+    document.querySelectorAll('#formations-container .dynamic-item').forEach((item, index) => {
+        item.querySelector('.dynamic-item-title').textContent = `Education #${index + 1}`;
+    });
+}
+
+function updateFormationsField() {
+    const items = document.querySelectorAll('#formations-container .dynamic-item');
+    formations = [];
+    
+    items.forEach(item => {
+        const degree = item.querySelector('.form-degree').value.trim();
+        const school = item.querySelector('.form-school').value.trim();
+        
+        if (degree || school) {
+            formations.push({ degree, school });
+        }
+    });
+    
+    const field = document.getElementById('formations-field');
+    field.value = JSON.stringify(formations);
+}
+
+// Form Submission
+document.getElementById('profile-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const saveBtn = document.getElementById('save-btn');
+    const originalText = saveBtn.innerHTML;
+    
+    // Update hidden fields before submission
+    updateSkillsField();
+    updateCompetencesField();
+    updateExperiencesField();
+    updateFormationsField();
+    
+    // Disable button and show loading
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = 'Saving... <span class="loading-spinner"></span>';
+    
+    const formData = new FormData(this);
+    
+    fetch('{{ path('student_profile_edit') }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            
+            // Redirect to profile page after 1 second
+            setTimeout(() => {
+                window.location.href = '{{ path('student_profile') }}';
+            }, 1000);
+        } else {
+            showAlert(data.message || 'An error occurred', 'error');
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalText;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving your profile', 'error');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+    });
+});
+
+function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alertContainer.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.style.animation = 'slideDown 0.3s ease reverse';
+        setTimeout(() => alert.remove(), 300);
+    }, 5000);
+}
+
+// Profile photo live preview
+function previewPhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+
+    // Show filename
+    const nameEl = document.getElementById('photo-name');
+    if (nameEl) nameEl.textContent = '📎 ' + file.name;
+
+    // Show image preview
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        // Hide initials fallback if present
+        const initials = document.getElementById('photo-initials-preview');
+        if (initials) initials.style.display = 'none';
+
+        const preview = document.getElementById('photo-preview');
+        if (preview) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        }
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+
+{% endblock %}

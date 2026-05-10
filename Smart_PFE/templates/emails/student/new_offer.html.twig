@@ -1,0 +1,71 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block title %}New Internship Opportunity{% endblock %}
+
+{% block content %}
+    <h1 style="color: #a12c2f; margin: 0 0 20px 0; font-size: 24px; font-weight: 600;">
+        🎓 New Internship Opportunity Available!
+    </h1>
+
+    <p style="margin: 0 0 20px 0; color: #333; line-height: 1.6;">
+        Hello {{ student.name }},
+    </p>
+
+    <p style="margin: 0 0 20px 0; color: #333; line-height: 1.6;">
+        Great news! A new internship opportunity has just been posted by <strong>{{ establishment.name }}</strong>.
+    </p>
+
+    <div style="background: #f8f9fa; border-left: 4px solid #a12c2f; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <h2 style="color: #a12c2f; margin: 0 0 15px 0; font-size: 20px; font-weight: 600;">
+            {{ offer.title }}
+        </h2>
+        
+        <div style="margin-bottom: 12px;">
+            <strong style="color: #666;">Company:</strong>
+            <span style="color: #333;">{{ establishment.name }}</span>
+        </div>
+
+        {% if offer.description %}
+        <div style="margin-bottom: 12px;">
+            <strong style="color: #666;">Description:</strong>
+            <p style="color: #333; margin: 5px 0 0 0; line-height: 1.6;">
+                {{ offer.description|length > 200 ? offer.description|slice(0, 200) ~ '...' : offer.description }}
+            </p>
+        </div>
+        {% endif %}
+
+        {% if offer.requiredSkills %}
+        <div style="margin-bottom: 12px;">
+            <strong style="color: #666;">Required Skills:</strong>
+            <p style="color: #333; margin: 5px 0 0 0;">{{ offer.requiredSkills }}</p>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 12px;">
+            <strong style="color: #666;">Available Positions:</strong>
+            <span style="color: #333;">{{ offer.maxCandidates }}</span>
+        </div>
+
+        {% if offer.deadline %}
+        <div style="margin-bottom: 12px;">
+            <strong style="color: #666;">Application Deadline:</strong>
+            <span style="color: #a12c2f; font-weight: 600;">{{ offer.deadline|date('d/m/Y') }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <p style="margin: 20px 0; color: #333; line-height: 1.6;">
+        Don't miss this opportunity! Apply now to secure your spot.
+    </p>
+
+    <div style="text-align: center; margin: 30px 0;">
+        <a href="{{ url('student_offer_show', {id: offer.id}) }}" 
+           style="display: inline-block; background: #a12c2f; color: white; padding: 14px 32px; text-decoration: none; border-radius: 23px; font-weight: 600; font-size: 16px;">
+            View Offer & Apply
+        </a>
+    </div>
+
+    <p style="margin: 20px 0 0 0; color: #666; font-size: 14px; line-height: 1.6;">
+        <strong>Quick Tip:</strong> Make sure your profile is complete and your CV is up to date before applying!
+    </p>
+{% endblock %}

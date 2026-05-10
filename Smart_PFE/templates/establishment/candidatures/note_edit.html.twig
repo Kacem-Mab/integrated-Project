@@ -1,0 +1,321 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Edit Note - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Note Management</h6>
+          <h2>Edit Note</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('establishment_candidature_decision', { id: candidature.id }) }}">← Back to Candidature</a>
+            </div>
+          </div>
+          
+          <!-- Edit Note Form -->
+          <div class="apply-form" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              ✏️ Edit Your Note
+            </h3>
+            <p style="color: #999; font-size: 14px; margin-bottom: 30px;">
+              Editing note for: <strong>{{ candidature.student.name }}</strong> - {{ candidature.offer.title }}
+            </p>
+            
+            <!-- Error Alert Box (hidden by default) -->
+            <div id="noteErrorAlert" style="display: none; background: #fee; border: 2px solid #a12c2f; border-radius: 10px; padding: 15px 20px; margin-bottom: 20px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 24px;">⚠️</span>
+                <div>
+                  <div style="font-weight: 700; color: #a12c2f; font-size: 15px; margin-bottom: 5px;">Validation Error</div>
+                  <div id="noteErrorMessage" style="color: #666; font-size: 14px;"></div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Server-side validation errors (displayed in red) -->
+            <div id="serverErrors" style="display: none; margin-bottom: 20px;">
+              <div style="background: #fee; border-left: 4px solid #a12c2f; padding: 15px; border-radius: 8px;">
+                <div style="font-weight: 700; color: #a12c2f; font-size: 14px; margin-bottom: 8px;">
+                  ❌ Please correct the following errors:
+                </div>
+                <ul id="serverErrorsList" style="margin: 0; padding-left: 20px; color: #a12c2f; font-size: 14px;">
+                </ul>
+              </div>
+            </div>
+            
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'editNoteForm'}}) }}
+                <div class="row">
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.content, null, { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.content, { attr: { class: 'form-control', id: 'editNoteContent' } }) }}
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                <div id="charCounter" style="font-size: 13px; color: #999;">
+                                    <span id="charCount">0</span> / 2000 characters
+                                    <span id="charStatus" style="margin-left: 10px; font-weight: 600;"></span>
+                                </div>
+                                <div id="validationMessage" style="font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 8px;"></div>
+                            </div>
+                            <!-- Inline error message (shown in red below the field) -->
+                            <div id="contentError" style="display: none; color: #a12c2f; font-size: 14px; margin-top: 8px; font-weight: 600;">
+                                <span id="contentErrorText"></span>
+                            </div>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.content) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.rating, null, { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.rating, { attr: { class: 'form-control' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">💡 Optional: Rate this candidature from 1 to 5 stars</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.rating) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12" style="margin-top: 30px; display: flex; gap: 15px;">
+                        <div class="main-button-red">
+                            <button type="submit" id="submitEditBtn" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                ✓ Save Changes
+                            </button>
+                        </div>
+                        <div class="main-button-yellow">
+                            <a href="{{ path('establishment_candidature_decision', { id: candidature.id }) }}">← Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            {{ form_end(form) }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+// Use both DOMContentLoaded and window.onload to ensure script runs
+(function() {
+    function initEditNoteValidation() {
+        const noteContent = document.getElementById('editNoteContent');
+        const charCount = document.getElementById('charCount');
+        const charStatus = document.getElementById('charStatus');
+        const validationMessage = document.getElementById('validationMessage');
+        const submitBtn = document.getElementById('submitEditBtn');
+        const errorAlert = document.getElementById('noteErrorAlert');
+        const errorMessage = document.getElementById('noteErrorMessage');
+        const contentError = document.getElementById('contentError');
+        const contentErrorText = document.getElementById('contentErrorText');
+        const serverErrors = document.getElementById('serverErrors');
+        
+        // Debug: Log to console
+        console.log('Edit note validation script loaded');
+        console.log('noteContent:', noteContent);
+        console.log('submitBtn:', submitBtn);
+        
+        if (!noteContent || !submitBtn) {
+            console.error('Required elements not found!');
+            return;
+        }
+        
+        const MIN_CHARS = 10;
+        const MAX_CHARS = 2000;
+        
+        // Mark as initialized
+        window.editNoteValidationInitialized = true;
+        console.log('Edit note validation initialized successfully');
+        
+    
+    function hideError() {
+        console.log('hideError called');
+        if (errorAlert) {
+            errorAlert.style.display = 'none';
+        }
+        if (contentError) {
+            contentError.style.display = 'none';
+        }
+        if (serverErrors) {
+            serverErrors.style.display = 'none';
+        }
+    }
+    
+    function showError(message) {
+        console.log('showError called with:', message);
+        if (errorAlert && errorMessage) {
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'block';
+            errorAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+    
+    function showInlineError(message) {
+        console.log('showInlineError called with:', message);
+        if (contentError && contentErrorText) {
+            contentErrorText.textContent = '❌ ' + message;
+            contentError.style.display = 'block';
+            noteContent.style.borderColor = '#a12c2f';
+            noteContent.style.borderWidth = '2px';
+        }
+    }
+    
+    function hideInlineError() {
+        if (contentError) {
+            contentError.style.display = 'none';
+            noteContent.style.borderColor = '';
+            noteContent.style.borderWidth = '';
+        }
+    }
+    
+    function updateCharCount() {
+        const length = noteContent.value.length;
+        charCount.textContent = length;
+        
+        // Hide errors when user types
+        hideError();
+        hideInlineError();
+        
+        // Update status and validation
+        if (length === 0) {
+            charStatus.textContent = '';
+            charStatus.style.color = '#999';
+            validationMessage.textContent = '';
+            validationMessage.style.backgroundColor = 'transparent';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else if (length < MIN_CHARS) {
+            charStatus.textContent = `(${MIN_CHARS - length} more needed)`;
+            charStatus.style.color = '#fd7e14';
+            validationMessage.textContent = '⚠️ Too short';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#fd7e14';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else if (length > MAX_CHARS) {
+            charStatus.textContent = `(${length - MAX_CHARS} too many)`;
+            charStatus.style.color = '#a12c2f';
+            validationMessage.textContent = '❌ Too long';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#a12c2f';
+            submitBtn.disabled = true;
+            submitBtn.parentElement.style.opacity = '0.5';
+            submitBtn.parentElement.style.cursor = 'not-allowed';
+        } else {
+            charStatus.textContent = '✓ Valid';
+            charStatus.style.color = '#28a745';
+            validationMessage.textContent = '✓ Ready to save';
+            validationMessage.style.color = 'white';
+            validationMessage.style.backgroundColor = '#28a745';
+            submitBtn.disabled = false;
+            submitBtn.parentElement.style.opacity = '1';
+            submitBtn.parentElement.style.cursor = 'pointer';
+        }
+        
+        // Update character counter color
+        if (length > MAX_CHARS) {
+            charCount.style.color = '#a12c2f';
+            charCount.style.fontWeight = '700';
+        } else if (length > MAX_CHARS * 0.9) {
+            charCount.style.color = '#fd7e14';
+            charCount.style.fontWeight = '600';
+        } else {
+            charCount.style.color = '#667eea';
+            charCount.style.fontWeight = '600';
+        }
+    }
+    
+    // Listen to input events
+    noteContent.addEventListener('input', updateCharCount);
+    noteContent.addEventListener('paste', function() {
+        setTimeout(updateCharCount, 10);
+    });
+    
+    // Initial check
+    updateCharCount();
+    
+    // Show error when clicking on disabled button
+    submitBtn.addEventListener('click', function(e) {
+        console.log('Submit button clicked, disabled:', submitBtn.disabled);
+        const length = noteContent.value.length;
+        console.log('Content length:', length);
+        if (submitBtn.disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (length === 0) {
+                showInlineError('Please enter a note. The field cannot be empty.');
+                showError('Please enter a note. The field cannot be empty.');
+            } else if (length < MIN_CHARS) {
+                showInlineError(`Your note must be at least ${MIN_CHARS} characters. You have ${length} character${length > 1 ? 's' : ''}.`);
+                showError(`Your note is too short. Please enter at least ${MIN_CHARS} characters. You currently have ${length} character${length > 1 ? 's' : ''}.`);
+            } else if (length > MAX_CHARS) {
+                showInlineError(`Your note is too long. Maximum ${MAX_CHARS} characters. You have ${length} characters (${length - MAX_CHARS} too many).`);
+                showError(`Your note is too long. Please limit your note to ${MAX_CHARS} characters. You currently have ${length} characters (${length - MAX_CHARS} too many).`);
+            }
+            noteContent.focus();
+            return false;
+        }
+    });
+    
+    // Form submission validation (backup)
+    const form = document.getElementById('editNoteForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const length = noteContent.value.length;
+            if (length === 0) {
+                e.preventDefault();
+                showInlineError('Please enter a note. The field cannot be empty.');
+                showError('Please enter a note. The field cannot be empty.');
+                noteContent.focus();
+            } else if (length < MIN_CHARS) {
+                e.preventDefault();
+                showInlineError(`Your note must be at least ${MIN_CHARS} characters. You have ${length} character${length > 1 ? 's' : ''}.`);
+                showError(`Your note is too short. Please enter at least ${MIN_CHARS} characters. You currently have ${length} character${length > 1 ? 's' : ''}.`);
+                noteContent.focus();
+            } else if (length > MAX_CHARS) {
+                e.preventDefault();
+                showInlineError(`Your note is too long. Maximum ${MAX_CHARS} characters. You have ${length} characters (${length - MAX_CHARS} too many).`);
+                showError(`Your note is too long. Please limit your note to ${MAX_CHARS} characters. You currently have ${length} characters (${length - MAX_CHARS} too many).`);
+                noteContent.focus();
+            }
+        });
+    }
+}
+    
+    // Try to initialize immediately if DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditNoteValidation);
+    } else {
+        // DOM is already ready
+        initEditNoteValidation();
+    }
+    
+    // Fallback: also try on window load
+    window.addEventListener('load', function() {
+        if (!window.editNoteValidationInitialized) {
+            initEditNoteValidation();
+        }
+    });
+})();
+</script>
+
+{% endblock %}

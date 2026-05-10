@@ -1,0 +1,386 @@
+{% extends 'student/base_student.html.twig' %}
+
+{% block title %}Dashboard - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Main Banner with Video Background */
+    .main-banner {
+        position: relative;
+        max-height: 100%;
+        overflow: hidden;
+        margin-bottom: -7px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+        min-height: 600px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .main-banner .caption {
+        position: relative;
+        z-index: 2;
+        padding: 100px 0 50px;
+    }
+    
+    .main-banner .caption h6 {
+        margin-top: 0px;
+        font-size: 15px;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 1px;
+    }
+    
+    .main-banner .caption h2 {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        font-size: 48px;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 1px;
+    }
+    
+    .main-banner .caption p {
+        color: #fff;
+        font-size: 16px;
+        max-width: 570px;
+        margin-bottom: 30px;
+    }
+    
+    /* Dashboard custom styles */
+    .stats-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 100px 0 60px;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+    
+    .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #1f272b;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        font-size: 1rem;
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .project-section {
+        background-image: url({{ asset('edu-meeting-assets/images/meetings-bg.jpg') }});
+        background-position: center center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        background-size: cover;
+        padding: 80px 0;
+    }
+    
+    .project-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .project-card h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1f272b;
+        margin-bottom: 15px;
+    }
+    
+    .project-card p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .progress-bar-custom {
+        height: 10px;
+        background: rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 10px;
+    }
+    
+    .progress-fill-custom {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 10px;
+        transition: width 1s ease-out;
+    }
+    
+    .task-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .task-card:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .task-checkbox {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid #667eea;
+        flex-shrink: 0;
+    }
+    
+    .task-content {
+        flex: 1;
+    }
+    
+    .task-title {
+        font-weight: 600;
+        color: #1f272b;
+        margin-bottom: 5px;
+    }
+    
+    .task-due {
+        font-size: 0.85rem;
+        color: #999;
+    }
+    
+    .main-button-gradient {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 22px;
+        font-weight: 600;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .main-button-gradient:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        color: white;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    <!-- Main Banner -->
+    <section class="main-banner">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="caption">
+                        <h6>HELLO STUDENTS</h6>
+                        <h2>BIENVENUE SUR SMART PFE</h2>
+                        <p>Bienvenue {{ student.name }} sur votre tableau de bord Smart PFE. Gérez vos projets, tâches, sprints et réunions en toute simplicité.</p>
+                        <div class="main-button-red">
+                            <a href="{{ path('project_index') }}">Voir mes projets</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section (Stats Cards) -->
+    <section class="services" style="margin-top: -135px; position: relative; z-index: 10;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="owl-service-item owl-carousel" style="display: flex; gap: 30px; flex-wrap: wrap;">
+                        <div class="item" style="flex: 1; min-width: 250px;">
+                            <div class="icon">
+                                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="" style="max-width: 60px;">
+                            </div>
+                            <div class="down-content">
+                                <h4 style="font-size: 48px; font-weight: 800; color: #fff; margin: 20px 0 10px;">{{ stats.totalTasks }}</h4>
+                                <p style="color: #fff; font-size: 16px; font-weight: 600;">Tâches en cours</p>
+                            </div>
+                        </div>
+                        <div class="item" style="flex: 1; min-width: 250px;">
+                            <div class="icon">
+                                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="" style="max-width: 60px;">
+                            </div>
+                            <div class="down-content">
+                                <h4 style="font-size: 48px; font-weight: 800; color: #fff; margin: 20px 0 10px;">{{ stats.completedTasks }}</h4>
+                                <p style="color: #fff; font-size: 16px; font-weight: 600;">Tâches terminées</p>
+                            </div>
+                        </div>
+                        <div class="item" style="flex: 1; min-width: 250px;">
+                            <div class="icon">
+                                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="" style="max-width: 60px;">
+                            </div>
+                            <div class="down-content">
+                                <h4 style="font-size: 48px; font-weight: 800; color: #fff; margin: 20px 0 10px;">{{ stats.upcomingMeetings }}</h4>
+                                <p style="color: #fff; font-size: 16px; font-weight: 600;">Réunions à venir</p>
+                            </div>
+                        </div>
+                        <div class="item" style="flex: 1; min-width: 250px;">
+                            <div class="icon">
+                                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="" style="max-width: 60px;">
+                            </div>
+                            <div class="down-content">
+                                <h4 style="font-size: 48px; font-weight: 800; color: #fff; margin: 20px 0 10px;">{{ stats.daysRemaining }}</h4>
+                                <p style="color: #fff; font-size: 16px; font-weight: 600;">Jours restants</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Section -->
+    <section class="project-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="project-card">
+                        <div class="section-heading" style="border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 30px;">
+                            <h2 style="font-size: 22px; font-weight: 700; color: #1f272b; text-transform: uppercase;">Projects</h2>
+                        </div>
+                        
+                        {% if project %}
+                        <h3>{{ project.title }}</h3>
+                        <p><strong>Encadrant:</strong> {{ project.supervisor ? project.supervisor.name : 'Non assigné' }}</p>
+                        <p>{{ project.description|slice(0, 200) }}...</p>
+                        
+                        <div style="margin-top: 30px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="font-weight: 600; color: #1f272b;">Progression du projet</span>
+                                <span style="font-weight: 700; color: #667eea;">{{ project.completionPercentage }}%</span>
+                            </div>
+                            <div class="progress-bar-custom">
+                                <div class="progress-fill-custom" style="width: {{ project.completionPercentage }}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <a href="{{ path('project_show', {id: project.id}) }}" class="main-button-gradient">
+                                Voir les détails
+                            </a>
+                        </div>
+                        {% else %}
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <p style="color: #999; margin-bottom: 20px;">Vous n'avez pas encore de projet assigné</p>
+                            <a href="{{ path('student_offers') }}" class="main-button-gradient">
+                                Parcourir les offres
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="project-card">
+                        <div class="section-heading" style="border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 30px;">
+                            <h2 style="font-size: 22px; font-weight: 700; color: #1f272b; text-transform: uppercase;">Mes Tâches</h2>
+                        </div>
+                        
+                        {% for task in myTasks %}
+                        <div class="task-card">
+                            <div class="task-checkbox"></div>
+                            <div class="task-content">
+                                <div class="task-title">{{ task.title }}</div>
+                                <div class="task-due">📅 {{ task.dueDate|date('d/m/Y') }}</div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="text-align: center; color: #999; padding: 20px;">Aucune tâche pour le moment</p>
+                        {% endfor %}
+                        
+                        <a href="{{ path('student_tasks') }}" class="main-button-gradient" style="width: 100%; text-align: center; margin-top: 20px; display: block;">
+                            Voir toutes les tâches
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upcoming Meetings -->
+            <div class="row" style="margin-top: 30px;">
+                <div class="col-lg-12">
+                    <div class="project-card">
+                        <div class="section-heading" style="border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 30px;">
+                            <h2 style="font-size: 22px; font-weight: 700; color: #1f272b; text-transform: uppercase;">Réunions à venir</h2>
+                        </div>
+                        
+                        <div class="row">
+                            {% for meeting in upcomingMeetings %}
+                            <div class="col-lg-4 col-md-6">
+                                <div class="meeting-item">
+                                    <div class="thumb">
+                                        <div class="price">
+                                            <span>{{ meeting.duration }} min</span>
+                                        </div>
+                                        <a href="{{ path('meeting_show', {id: meeting.id}) }}">
+                                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); height: 150px; display: flex; align-items: center; justify-content: center; border-radius: 20px 20px 0 0;">
+                                                <span style="font-size: 3rem; color: white;">📅</span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="down-content">
+                                        <div class="date">
+                                            <h6>{{ meeting.meetingDate|date('M') }} <span>{{ meeting.meetingDate|date('d') }}</span></h6>
+                                        </div>
+                                        <a href="{{ path('meeting_show', {id: meeting.id}) }}">
+                                            <h4>{{ meeting.title }}</h4>
+                                        </a>
+                                        <p>🕐 {{ meeting.meetingDate|date('H:i') }}<br>📍 {{ meeting.location }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="col-lg-12">
+                                <p style="text-align: center; color: #999; padding: 40px;">Aucune réunion prévue</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 30px;">
+                            <a href="{{ path('meeting_index') }}" class="main-button-gradient">
+                                Voir toutes les réunions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer" style="margin-top: 80px;">
+            <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+        </div>
+    </section>
+{% endblock %}

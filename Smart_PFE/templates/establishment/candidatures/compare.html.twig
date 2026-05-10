@@ -1,0 +1,341 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Compare Candidatures - {{ offer.title }} - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Candidature Comparison</h6>
+          <h2>{{ offer.title }}</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('establishment_offer_show', { id: offer.id }) }}">← Back to Offer</a>
+            </div>
+          </div>
+          
+          <!-- Comparison Table -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px; overflow-x: auto;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #a12c2f;">
+              🔄 Comparing {{ candidatures|length }} Candidatures
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 200px repeat({{ candidatures|length }}, 1fr); gap: 20px; min-width: 800px;">
+              
+              <!-- Header Row -->
+              <div style="font-weight: 700; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                Criteria
+              </div>
+              {% for c in candidatures %}
+              <div style="background: linear-gradient(135deg, #a12c2f, #c93a3e); color: white; padding: 30px 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(161, 44, 47, 0.3);">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; color: #a12c2f; font-size: 24px; font-weight: 700; margin: 0 auto 15px;">
+                  {{ c.student.name|slice(0, 1)|upper }}
+                </div>
+                <div style="font-weight: 700; font-size: 16px; margin-bottom: 5px;">
+                  {{ c.student.name }}
+                </div>
+                <div style="font-size: 12px; opacity: 0.9;">
+                  {{ c.student.email }}
+                </div>
+              </div>
+              {% endfor %}
+              
+              <!-- Matching Score Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                🎯 AI Matching Score
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: {{ c.matchingScore ? c.matchingScore.matchLevelColor : '#e0e0e0' }}10; border-radius: 10px; text-align: center; border: 2px solid {{ c.matchingScore ? c.matchingScore.matchLevelColor : '#e0e0e0' }};">
+                {% if c.matchingScore %}
+                <div style="font-size: 36px; font-weight: 700; color: {{ c.matchingScore.matchLevelColor }}; margin-bottom: 10px;">
+                  {{ c.matchingScore.score }}%
+                </div>
+                <div style="font-size: 14px; font-weight: 600; color: {{ c.matchingScore.matchLevelColor }};">
+                  {{ c.matchingScore.matchLevelIcon }} {{ c.matchingScore.matchLevelLabel }}
+                </div>
+                {% else %}
+                <div style="color: #999; font-size: 14px;">No score</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              
+              <!-- Skills Score Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                ⭐ Skills Match
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; border: 2px solid #e0e0e0;">
+                {% if c.matchingScore and c.matchingScore.skillsScore %}
+                <div style="font-size: 28px; font-weight: 700; color: #667eea; margin-bottom: 5px;">
+                  {{ c.matchingScore.skillsScore }}%
+                </div>
+                <div style="font-size: 12px; color: #999;">Skills Score</div>
+                {% else %}
+                <div style="color: #999; font-size: 14px;">—</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              
+              <!-- Matched Skills Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                ✓ Matched Skills
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: rgba(40, 167, 69, 0.05); border-radius: 10px; border: 2px solid rgba(40, 167, 69, 0.2);">
+                {% if c.matchingScore and c.matchingScore.matchedSkills|length > 0 %}
+                <div style="font-size: 20px; font-weight: 700; color: #28a745; margin-bottom: 10px;">
+                  {{ c.matchingScore.matchedSkills|length }}
+                </div>
+                <div style="font-size: 13px; color: #666; line-height: 1.6;">
+                  {% for skill in c.matchingScore.matchedSkills|slice(0, 5) %}
+                    <span style="display: inline-block; background: #28a745; color: white; padding: 4px 10px; border-radius: 12px; margin: 2px; font-size: 11px;">{{ skill }}</span>
+                  {% endfor %}
+                  {% if c.matchingScore.matchedSkills|length > 5 %}
+                    <div style="margin-top: 8px; color: #999; font-size: 11px;">+{{ c.matchingScore.matchedSkills|length - 5 }} more</div>
+                  {% endif %}
+                </div>
+                {% else %}
+                <div style="color: #999; font-size: 14px;">No matched skills</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              
+              <!-- Missing Skills Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                ✗ Missing Skills
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: rgba(220, 53, 69, 0.05); border-radius: 10px; border: 2px solid rgba(220, 53, 69, 0.2);">
+                {% if c.matchingScore and c.matchingScore.missingSkills|length > 0 %}
+                <div style="font-size: 20px; font-weight: 700; color: #dc3545; margin-bottom: 10px;">
+                  {{ c.matchingScore.missingSkills|length }}
+                </div>
+                <div style="font-size: 13px; color: #666; line-height: 1.6;">
+                  {% for skill in c.matchingScore.missingSkills|slice(0, 5) %}
+                    <span style="display: inline-block; background: #dc3545; color: white; padding: 4px 10px; border-radius: 12px; margin: 2px; font-size: 11px;">{{ skill }}</span>
+                  {% endfor %}
+                  {% if c.matchingScore.missingSkills|length > 5 %}
+                    <div style="margin-top: 8px; color: #999; font-size: 11px;">+{{ c.matchingScore.missingSkills|length - 5 }} more</div>
+                  {% endif %}
+                </div>
+                {% else %}
+                <div style="color: #28a745; font-size: 14px; font-weight: 600;">All skills matched!</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+
+              <!-- Application Date Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                📅 Application Date
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; border: 2px solid #e0e0e0;">
+                <div style="font-size: 16px; font-weight: 600; color: #1f272b;">
+                  {{ c.createdAt|date('d/m/Y') }}
+                </div>
+                <div style="font-size: 12px; color: #999; margin-top: 5px;">
+                  {{ c.createdAt|date('H:i') }}
+                </div>
+              </div>
+              {% endfor %}
+              
+              <!-- Status Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                🏷️ Status
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; border: 2px solid #e0e0e0;">
+                <span style="background: {% if c.status.value == 'accepted' %}#28a745{% elseif c.status.value == 'rejected' %}#a12c2f{% else %}#f5a425{% endif %}; color: white; padding: 8px 20px; border-radius: 50px; font-weight: 600; font-size: 13px; display: inline-block; text-transform: uppercase;">
+                  {{ c.status.value }}
+                </span>
+              </div>
+              {% endfor %}
+              
+              <!-- CV & Portfolio Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                📄 Documents
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; border: 2px solid #e0e0e0;">
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  {% if c.cvPath %}
+                  <a href="{{ asset(c.cvPath) }}" target="_blank" rel="noopener" style="background: #667eea; color: white; padding: 10px 15px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 13px; transition: all 0.3s;">
+                    📄 View CV
+                  </a>
+                  {% else %}
+                  <div style="color: #999; font-size: 13px;">No CV</div>
+                  {% endif %}
+                  
+                  {% if c.portfolioUrl %}
+                  <a href="{{ c.portfolioUrl }}" target="_blank" rel="noopener" style="background: #f5a425; color: white; padding: 10px 15px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 13px; transition: all 0.3s;">
+                    🔗 Portfolio
+                  </a>
+                  {% else %}
+                  <div style="color: #999; font-size: 13px;">No Portfolio</div>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+              
+              <!-- Actions Row -->
+              <div style="font-weight: 600; color: #1f272b; padding: 20px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center;">
+                ⚡ Actions
+              </div>
+              {% for c in candidatures %}
+              <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; border: 2px solid #e0e0e0;">
+                <div class="main-button-red" style="width: 100%;">
+                  <a href="{{ path('establishment_candidature_decision', { id: c.id }) }}" style="display: block; text-align: center; font-size: 13px;">
+                    {% if c.status.value == 'pending' %}✓ Review{% else %}👁️ View Details{% endif %}
+                  </a>
+                </div>
+              </div>
+              {% endfor %}
+              
+            </div>
+          </div>
+          
+          <!-- Student Profile Comparison -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #667eea;">
+              👤 Student Profiles
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat({{ candidatures|length }}, 1fr); gap: 30px;">
+              {% for c in candidatures %}
+              <div style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05)); border-radius: 15px; padding: 30px; border: 2px solid rgba(102, 126, 234, 0.2);">
+                <div style="text-align: center; margin-bottom: 20px;">
+                  <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 700; margin: 0 auto 15px;">
+                    {{ c.student.name|slice(0, 1)|upper }}
+                  </div>
+                  <div style="font-weight: 700; color: #1f272b; font-size: 18px; margin-bottom: 5px;">
+                    {{ c.student.name }}
+                  </div>
+                  <div style="color: #999; font-size: 13px;">
+                    {{ c.student.email }}
+                  </div>
+                </div>
+                
+                {# Bio #}
+                {% if c.student.bio %}
+                <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 10px;">
+                  <div style="font-weight: 600; color: #667eea; font-size: 12px; margin-bottom: 8px; text-transform: uppercase;">📝 Bio</div>
+                  <div style="font-size: 13px; color: #666; line-height: 1.6;">
+                    {{ c.student.bio|length > 150 ? c.student.bio|slice(0, 150) ~ '...' : c.student.bio }}
+                  </div>
+                </div>
+                {% endif %}
+                
+                {# Skills #}
+                {% if c.student.skills and c.student.skills|length > 0 %}
+                <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 10px;">
+                  <div style="font-weight: 600; color: #667eea; font-size: 12px; margin-bottom: 8px; text-transform: uppercase;">⭐ Skills</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    {% for skill in c.student.skills|slice(0, 8) %}
+                      <span style="background: #667eea; color: white; padding: 5px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">{{ skill }}</span>
+                    {% endfor %}
+                    {% if c.student.skills|length > 8 %}
+                      <span style="color: #999; font-size: 11px; padding: 5px;">+{{ c.student.skills|length - 8 }} more</span>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endif %}
+                
+                {# Experience #}
+                {% if c.student.experiences and c.student.experiences|length > 0 %}
+                <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 10px;">
+                  <div style="font-weight: 600; color: #667eea; font-size: 12px; margin-bottom: 8px; text-transform: uppercase;">💼 Experience</div>
+                  {% for exp in c.student.experiences|slice(0, 2) %}
+                  <div style="margin-bottom: 10px; padding-bottom: 10px; {% if not loop.last %}border-bottom: 1px solid #e0e0e0;{% endif %}">
+                    <div style="font-weight: 600; color: #1f272b; font-size: 13px;">{{ exp.title }}</div>
+                    <div style="color: #999; font-size: 11px; margin-top: 2px;">{{ exp.company }}{% if exp.duration is defined and exp.duration %} • {{ exp.duration }}{% endif %}</div>
+                  </div>
+                  {% endfor %}
+                  {% if c.student.experiences|length > 2 %}
+                    <div style="color: #999; font-size: 11px; margin-top: 5px;">+{{ c.student.experiences|length - 2 }} more</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+                
+                {# Education #}
+                {% if c.student.formations and c.student.formations|length > 0 %}
+                <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 10px;">
+                  <div style="font-weight: 600; color: #667eea; font-size: 12px; margin-bottom: 8px; text-transform: uppercase;">🎓 Education</div>
+                  {% for formation in c.student.formations|slice(0, 2) %}
+                  <div style="margin-bottom: 10px; padding-bottom: 10px; {% if not loop.last %}border-bottom: 1px solid #e0e0e0;{% endif %}">
+                    <div style="font-weight: 600; color: #1f272b; font-size: 13px;">{{ formation.degree }}</div>
+                    <div style="color: #999; font-size: 11px; margin-top: 2px;">
+                      {% if formation.school is defined %}{{ formation.school }}{% elseif formation.institution is defined %}{{ formation.institution }}{% endif %}
+                      {% if formation.year is defined and formation.year %} • {{ formation.year }}{% endif %}
+                    </div>
+                  </div>
+                  {% endfor %}
+                  {% if c.student.formations|length > 2 %}
+                    <div style="color: #999; font-size: 11px; margin-top: 5px;">+{{ c.student.formations|length - 2 }} more</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if not c.student.bio and not c.student.skills and not c.student.experiences and not c.student.formations %}
+                  <div style="text-align: center; padding: 30px; color: #999;">
+                    <div style="font-size: 3rem; margin-bottom: 10px; opacity: 0.3;">👤</div>
+                    <div style="font-size: 14px;">No profile information</div>
+                  </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <!-- Motivation Letters -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #f5a425;">
+              💌 Motivation Letters
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat({{ candidatures|length }}, 1fr); gap: 30px;">
+              {% for c in candidatures %}
+              <div style="background: linear-gradient(135deg, rgba(245, 164, 37, 0.05), rgba(255, 230, 109, 0.05)); border-radius: 15px; padding: 30px; border: 2px solid rgba(245, 164, 37, 0.2);">
+                <div style="font-weight: 700; color: #1f272b; font-size: 16px; margin-bottom: 15px; text-align: center;">
+                  {{ c.student.name }}
+                </div>
+                {% if c.motivationLetter %}
+                <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 14px; max-height: 300px; overflow-y: auto; padding: 15px; background: white; border-radius: 10px;">
+                  {{ c.motivationLetter }}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: #999;">
+                  <div style="font-size: 2rem; margin-bottom: 10px; opacity: 0.3;">📝</div>
+                  <div style="font-size: 14px;">No motivation letter</div>
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <!-- Back Button -->
+          <div style="margin-bottom: 40px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('establishment_offer_show', { id: offer.id }) }}">← Back to Offer</a>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+{% endblock %}

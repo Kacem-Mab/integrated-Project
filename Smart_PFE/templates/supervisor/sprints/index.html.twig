@@ -1,0 +1,2117 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}My Sprints - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9998;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 9999;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s ease;
+}
+
+.modal-container.large {
+    max-width: 1200px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h3 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f272b;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.modern-form-control {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.modern-form-control:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.modern-form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+textarea.modern-form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    animation: slideDown 0.3s ease;
+}
+
+.alert-success {
+    background: #06D6A0;
+    color: white;
+}
+
+.alert-error {
+    background: #FF6B6B;
+    color: white;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.sprint-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sprint-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15) !important;
+}
+
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+}
+
+.field-error {
+    color: #FF6B6B;
+    font-size: 0.875rem;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 107, 107, 0.1);
+    border-radius: 8px;
+    border-left: 3px solid #FF6B6B;
+}
+
+.modern-form-control.error {
+    border-color: #FF6B6B;
+    background: rgba(255, 107, 107, 0.05);
+}
+
+.modern-form-control.error:focus {
+    border-color: #FF6B6B;
+    box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Agile Management</h6>
+              <h2>All Sprints</h2>
+              <p>Supervise and manage all sprints from your projects. Track progress and help your students achieve their goals.</p>
+              <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                  <div class="main-button-red">
+                      <div class="scroll-to-section"><a href="#sprints">View sprints</a></div>
+                  </div>
+                  {% if projects|length > 0 %}
+                  <div class="main-button-yellow">
+                      <a href="javascript:void(0)" onclick="openProjectSelectionModal()" style="padding: 15px 40px; white-space: nowrap;">➕ Create Sprint</a>
+                  </div>
+                  <div class="main-button-yellow">
+                      <a href="{{ path('supervisor_sprint_export_pdf') }}" style="padding: 15px 40px; white-space: nowrap;">📄 Export to PDF</a>
+                  </div>
+                  {% endif %}
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="sprints">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <!-- Alert Container -->
+          <div id="alert-container"></div>
+          
+          {% for message in app.flashes('supervisor_sprint_success') %}
+            <div class="alert alert-success">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          {% for message in app.flashes('supervisor_sprint_error') %}
+            <div class="alert alert-error">
+                ✗ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            {% if projects|length > 0 %}
+            <button onclick="openProjectSelectionModal()" class="main-button-red" style="display: inline-block; border: none; cursor: pointer;">
+                ➕ Create Sprint
+            </button>
+            {% endif %}
+          </div>
+          
+          <div class="row">
+            <div class="col-lg-12">
+              
+              <!-- Sprints Grid -->
+              <div class="row" id="sprints-container">
+                {% if sprints|length > 0 %}
+                    {% for sprint in sprints %}
+                    {% include 'supervisor/sprints/_sprint_card.html.twig' with {'sprint': sprint} %}
+                    {% endfor %}
+                {% else %}
+                    <div class="col-lg-12">
+                        <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                            <h3 style="color: #999; margin-bottom: 20px;">No sprints found</h3>
+                            <p style="color: #999; margin-bottom: 30px;">
+                                {% if projects|length > 0 %}
+                                    Create your first sprint to start supervising agile management!
+                                {% else %}
+                                    You don't have any supervised projects yet.
+                                {% endif %}
+                            </p>
+                            {% if projects|length > 0 %}
+                            <button onclick="openProjectSelectionModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                                ➕ Create Sprint
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+
+<!-- Project Selection Modal -->
+<div class="modal-container" id="project-selection-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+        <h3>Select Project</h3>
+        <button class="modal-close" onclick="event.stopPropagation(); closeModal();" type="button">&times;</button>
+    </div>
+    <div style="margin-bottom: 20px;">
+        <p style="color: #666;">Select the project for which you want to create a sprint:</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% for project in projects %}
+        <div onclick="selectProject({{ project.id }}, '{{ project.title|e('js') }}')" 
+             style="padding: 20px; background: #f8f9fa; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.borderColor='#a12c2f'; this.style.background='#fff';"
+             onmouseout="this.style.borderColor='transparent'; this.style.background='#f8f9fa';">
+            <h5 style="margin: 0 0 5px 0; color: #1a1a1a; font-weight: 600;">{{ project.title }}</h5>
+            <small style="color: #999;">Student: {{ project.owner.name }} | Type: {{ project.projectType ? project.projectType.value : 'N/A' }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Create/Edit Sprint Modal -->
+<div class="modal-container" id="sprint-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+        <div>
+            <h3 id="modal-title">Create Sprint</h3>
+            <small id="selected-project-name" style="color: #999;"></small>
+        </div>
+        <button class="modal-close" onclick="event.stopPropagation(); closeModal();" type="button">&times;</button>
+    </div>
+    <form id="sprint-form">
+        <input type="hidden" id="sprint-id" name="sprint_id">
+        <input type="hidden" id="project-id" name="project_id">
+        
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="sprint-name">Sprint Name</label>
+            <input type="text" id="sprint-name" name="sprint[name]" class="modern-form-control" 
+                   placeholder="Ex: Sprint 1 - Core Features Development" required>
+            <div class="field-error" id="error-name" style="display: none;"></div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="sprint-goal">Sprint Goal</label>
+            <textarea id="sprint-goal" name="sprint[goal]" class="modern-form-control" 
+                      placeholder="Describe the main goal of this sprint..."></textarea>
+            <div class="field-error" id="error-goal" style="display: none;"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="sprint-start-date">Start Date</label>
+                    <input type="date" id="sprint-start-date" name="sprint[startDate]" class="modern-form-control" required>
+                    <div class="field-error" id="error-startDate" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="sprint-end-date">End Date</label>
+                    <input type="date" id="sprint-end-date" name="sprint[endDate]" class="modern-form-control" required>
+                    <div class="field-error" id="error-endDate" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations Section -->
+        <div id="ai-recommendations-section" style="display: none; margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); border-radius: 15px; border: 2px solid rgba(102, 126, 234, 0.3);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                <span style="font-size: 1.5rem;">🤖</span>
+                <h4 style="margin: 0; color: #667eea; font-size: 1.1rem; font-weight: 700;">AI-Powered Student Recommendations</h4>
+            </div>
+            
+            <div id="ai-loading" style="text-align: center; padding: 20px; display: none;">
+                <div class="loading-spinner" style="width: 30px; height: 30px; border-width: 3px; border-color: #667eea; border-top-color: transparent; margin: 0 auto 10px;"></div>
+                <p style="color: #667eea; font-size: 0.9rem; margin: 0;">Analyzing sprint description...</p>
+            </div>
+            
+            <div id="ai-results" style="display: none;">
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">Based on the sprint description, here are the recommended students:</p>
+                <div id="ai-recommendations-list"></div>
+                
+                <div style="margin-top: 15px; padding: 12px; background: rgba(255, 255, 255, 0.7); border-radius: 10px;">
+                    <label class="modern-form-label" style="margin-bottom: 10px;">Assignment Decision</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" onclick="acceptAIRecommendation()" class="main-button-red" style="flex: 1; min-width: 150px; border: none; cursor: pointer; font-size: 0.9rem; padding: 10px 20px;">
+                            ✓ Accept AI Suggestion
+                        </button>
+                        <button type="button" onclick="makeTeamSprint()" class="main-button-yellow" style="flex: 1; min-width: 150px; border: none; cursor: pointer; font-size: 0.9rem; padding: 10px 20px;">
+                            👥 Make Team Sprint
+                        </button>
+                    </div>
+                    <input type="hidden" id="assigned-student-id" name="assigned_student_id" value="">
+                    <p style="color: #999; font-size: 0.85rem; margin: 10px 0 0 0;">
+                        <strong>Team Sprint:</strong> All team members can work on this sprint
+                    </p>
+                </div>
+            </div>
+            
+            <div id="ai-no-results" style="display: none; text-align: center; padding: 15px;">
+                <p style="color: #999; margin: 0;">No specific skills detected. This will be a team sprint accessible to all members.</p>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="button" id="analyze-btn" onclick="analyzeSprintDescription()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer; display: none;">
+                🤖 <span id="analyze-text">Get AI Recommendations</span>
+            </button>
+            <button type="submit" id="submit-btn" class="main-button-red" style="flex: 1; border: none; cursor: pointer;">
+                ✓ <span id="submit-text">Create Sprint</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- View Sprint Details Modal -->
+<div class="modal-container large" id="view-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+        <h3 id="view-modal-title">Sprint Details</h3>
+        <button class="modal-close" onclick="event.stopPropagation(); closeModal();" type="button">&times;</button>
+    </div>
+    <div id="view-modal-content">
+        <!-- Content will be loaded dynamically -->
+    </div>
+</div>
+
+<!-- AI Recommendations Modal -->
+<div class="modal-container" id="recommendations-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+        <h3>🤖 AI-Powered Student Recommendations</h3>
+        <button class="modal-close" onclick="event.stopPropagation(); closeModal();" type="button">&times;</button>
+    </div>
+    <div id="recommendations-content">
+        <!-- Content will be loaded dynamically -->
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-container" id="task-modal">
+    <div class="modal-header">
+        <h3>Add Task to Sprint</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="task-form" novalidate>
+        <input type="hidden" id="task-sprint-id" name="task_sprint_id">
+        <input type="hidden" id="task-project-id" name="task_project_id">
+        
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-title">Task Title</label>
+            <input type="text" id="task-title" name="task[title]" class="modern-form-control" 
+                   placeholder="Ex: Implement login functionality">
+            <div class="field-error" id="error-task-title" style="display: none;"></div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="modern-form-label" for="task-description">Description</label>
+            <textarea id="task-description" name="task[description]" class="modern-form-control" 
+                      placeholder="Describe the task in detail..."></textarea>
+            <div class="field-error" id="error-task-description" style="display: none;"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-story-points">Story Points</label>
+                    <input type="number" id="task-story-points" name="task[storyPoints]" class="modern-form-control" 
+                           min="1" max="5" required
+                           placeholder="1-5">
+                    <div class="field-error" id="error-task-storyPoints" style="display: none;"></div>
+                    <small style="color: #999; font-size: 0.85rem; display: block; margin-top: 5px;">Between 1 and 5 (required)</small>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div style="margin-bottom: 25px;">
+                    <label class="modern-form-label" for="task-priority">Priority</label>
+                    <select id="task-priority" name="task[priority]" class="modern-form-control">
+                        <option value="">Select priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <div class="field-error" id="error-task-priority" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="submit" id="task-submit-btn" class="main-button-red" style="flex: 1; border: none; cursor: pointer;">
+                ✓ <span id="task-submit-text">Add Task</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="main-button-yellow" style="flex: 1; border: none; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+
+<script>
+// Generate CSRF tokens for each sprint start/close action
+const sprintActionTokens = {};
+{% for sprint in sprints %}
+sprintActionTokens['start_{{ sprint.id }}'] = '{{ csrf_token('start' ~ sprint.id) }}';
+sprintActionTokens['close_{{ sprint.id }}'] = '{{ csrf_token('close' ~ sprint.id) }}';
+{% endfor %}
+
+// Generate CSRF tokens for delete actions
+const sprintDeleteTokens = {};
+{% for sprint in sprints %}
+sprintDeleteTokens[{{ sprint.id }}] = '{{ csrf_token('delete' ~ sprint.id) }}';
+{% endfor %}
+
+let selectedProjectId = null;
+let selectedProjectName = '';
+
+function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = (type === 'success' ? '✓ ' : '✗ ') + message;
+    alertContainer.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.style.animation = 'slideDown 0.3s ease reverse';
+        setTimeout(() => alert.remove(), 300);
+    }, 5000);
+}
+
+function openProjectSelectionModal() {
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('project-selection-modal').style.display = 'block';
+}
+
+function selectProject(projectId, projectName) {
+    selectedProjectId = projectId;
+    selectedProjectName = projectName;
+    
+    // Close project selection modal
+    document.getElementById('project-selection-modal').style.display = 'none';
+    
+    // Open create sprint modal
+    openCreateModal();
+}
+
+function openCreateModal() {
+    document.getElementById('modal-title').textContent = 'Create Sprint';
+    document.getElementById('submit-text').textContent = 'Create Sprint';
+    document.getElementById('sprint-form').reset();
+    document.getElementById('sprint-id').value = '';
+    document.getElementById('project-id').value = selectedProjectId || '';
+    document.getElementById('selected-project-name').textContent = selectedProjectName ? 'Project: ' + selectedProjectName : '';
+    clearFormErrors();
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('sprint-modal').style.display = 'block';
+}
+
+function clearFormErrors() {
+    // Clear all error messages
+    document.querySelectorAll('.field-error').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    // Remove error class from inputs
+    document.querySelectorAll('.modern-form-control').forEach(input => {
+        input.classList.remove('error');
+    });
+    
+    // Remove form-level alert if exists
+    const formAlert = document.querySelector('.form-alert-error');
+    if (formAlert) {
+        formAlert.remove();
+    }
+}
+
+function displayFieldErrors(errors) {
+    clearFormErrors();
+    
+    // Map of error keywords to field names
+    const errorFieldMap = {
+        'name': ['sprint name', 'name is required', 'name must be', 'name cannot', 'name contains'],
+        'goal': ['sprint goal', 'goal cannot'],
+        'startDate': ['start date', 'start date is required', 'start date cannot', 'start date must'],
+        'endDate': ['end date', 'end date is required', 'end date cannot', 'end date must', 'after start date', 'sprint must be', 'sprint cannot be longer', 'overlap', 'overlapping', 'dates overlap']
+    };
+    
+    // If errors is a string, convert to array
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    // Display each error in the appropriate field
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        // Find which field this error belongs to
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-${field}`);
+                const inputField = document.getElementById(`sprint-${field === 'startDate' ? 'start-date' : field === 'endDate' ? 'end-date' : field}`);
+                
+                if (errorDiv) {
+                    if (errorDiv.textContent) {
+                        errorDiv.textContent += ' ' + error;
+                    } else {
+                        errorDiv.textContent = error;
+                    }
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('error');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        // If no specific field found, display at top of form (not as page alert)
+        if (!fieldFound) {
+            // Create a general error message at the top of the form
+            const formElement = document.getElementById('sprint-form');
+            const existingAlert = formElement.querySelector('.form-alert-error');
+            
+            if (!existingAlert) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-error form-alert-error';
+                alertDiv.style.marginBottom = '20px';
+                alertDiv.textContent = '✗ ' + error;
+                formElement.insertBefore(alertDiv, formElement.firstChild);
+            } else {
+                existingAlert.textContent += ' ' + error;
+            }
+        }
+    });
+}
+
+function openEditModal(sprintId) {
+    document.getElementById('modal-title').textContent = 'Edit Sprint';
+    document.getElementById('submit-text').textContent = 'Update Sprint';
+    clearFormErrors();
+    
+    // Fetch sprint data
+    fetch(`/supervisor/sprints/${sprintId}/edit`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('sprint-id').value = data.sprint.id;
+            document.getElementById('sprint-name').value = data.sprint.name;
+            document.getElementById('sprint-goal').value = data.sprint.goal || '';
+            document.getElementById('sprint-start-date').value = data.sprint.startDate;
+            document.getElementById('sprint-end-date').value = data.sprint.endDate;
+            
+            document.getElementById('modal-overlay').style.display = 'block';
+            document.getElementById('sprint-modal').style.display = 'block';
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Failed to load sprint data', 'error');
+    });
+}
+
+function openViewModal(sprintId) {
+    document.getElementById('view-modal-content').innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading-spinner" style="width: 40px; height: 40px; border-width: 4px; border-color: #a12c2f; border-top-color: transparent; margin: 0 auto;"></div></div>';
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('view-modal').style.display = 'block';
+    
+    // Fetch sprint details
+    fetch(`/supervisor/sprints/${sprintId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            renderSprintDetails(data);
+        } else {
+            document.getElementById('view-modal-content').innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('view-modal-content').innerHTML = '<div class="alert alert-error">Failed to load sprint details</div>';
+    });
+}
+
+function renderSprintDetails(data) {
+    const sprint = data.sprint;
+    const stats = data.statistics;
+    const tasks = data.tasks;
+    
+    // Build action buttons based on sprint status
+    let actionButtons = '';
+    if (sprint.status === 'planned') {
+        actionButtons = `
+            <button onclick="showRecommendationsForSprint(${sprint.id});" class="main-button-red" style="display: inline-block; border: none; cursor: pointer;">
+                🤖 View AI Recommendations
+            </button>
+            <button onclick="openEditModal(${sprint.id});" class="main-button-yellow" style="display: inline-block; border: none; cursor: pointer;">
+                ✏️ Edit
+            </button>
+            <button onclick="startSprint(${sprint.id});" class="main-button-yellow" style="display: inline-block; border: none; cursor: pointer;">
+                ▶️ Start
+            </button>
+            <button onclick="deleteSprint(${sprint.id});" style="background: linear-gradient(135deg, #FF6B6B, #FFE66D); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-weight: 600; cursor: pointer;">
+                🗑️ Delete
+            </button>
+        `;
+    } else if (sprint.status === 'active') {
+        actionButtons = `
+            <button onclick="showRecommendationsForSprint(${sprint.id});" class="main-button-red" style="display: inline-block; border: none; cursor: pointer;">
+                🤖 View AI Recommendations
+            </button>
+            <button onclick="closeSprint(${sprint.id});" class="main-button-yellow" style="display: inline-block; border: none; cursor: pointer;">
+                ⏹️ Close
+            </button>
+            <button onclick="deleteSprint(${sprint.id});" style="background: linear-gradient(135deg, #FF6B6B, #FFE66D); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-weight: 600; cursor: pointer;">
+                🗑️ Delete
+            </button>
+        `;
+    } else if (sprint.status === 'closed') {
+        // No action buttons for closed sprints
+        actionButtons = '';
+    }
+    
+    let html = `
+        <div class="row">
+            <div class="col-lg-8">
+                <div style="margin-bottom: 25px;">
+                    <span style="background: ${getStatusGradient(sprint.status)}; color: white; padding: 10px 25px; border-radius: 50px; font-weight: 600; font-size: 0.85rem;">
+                        ${sprint.status.toUpperCase()}
+                    </span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">🎯 Goal:</strong>
+                    <p style="margin-top: 10px; color: #666; line-height: 1.8;">${sprint.goal || 'No goal defined'}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #667eea; font-size: 1rem;">📅 Duration:</strong>
+                    <p style="margin-top: 10px; color: #666;">${sprint.startDate} - ${sprint.endDate}</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #667eea;">${stats.totalTasks}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">TOTAL TASKS</div>
+                </div>
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #06D6A0;">${stats.completedTasks}</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">COMPLETED</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #a12c2f;">${stats.completionPercentage}%</div>
+                    <div style="font-size: 0.85rem; color: #999; font-weight: 600;">PROGRESS</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+            <h4 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 20px;">Tasks (${tasks.length})</h4>
+            ${tasks.length > 0 ? renderTasks(tasks) : '<p style="color: #999; text-align: center; padding: 20px;">No tasks in this sprint</p>'}
+        </div>
+        
+        ${actionButtons ? `
+        <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            ${actionButtons}
+        </div>
+        ` : ''}
+    `;
+    
+    document.getElementById('view-modal-content').innerHTML = html;
+}
+
+function renderTasks(tasks) {
+    return tasks.map(task => `
+        <div style="background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h5 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 10px;">${task.title}</h5>
+                    ${task.description ? `<p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">${task.description}</p>` : ''}
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; font-size: 0.85rem; color: #999;">
+                        ${task.priority ? `<span>🔥 ${task.priority.toUpperCase()}</span>` : ''}
+                        ${task.storyPoints ? `<span>⭐ ${task.storyPoints} points</span>` : ''}
+                        ${task.assignedTo ? `<span>👤 ${task.assignedTo}</span>` : ''}
+                    </div>
+                </div>
+                <span style="background: ${getTaskStatusColor(task.status)}; color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">
+                    ${task.status.replace('_', ' ').toUpperCase()}
+                </span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function getStatusGradient(status) {
+    switch(status) {
+        case 'active': return 'linear-gradient(135deg, #06D6A0, #4ECDC4)';
+        case 'closed': return 'linear-gradient(135deg, #999, #666)';
+        default: return 'linear-gradient(135deg, #667eea, #764ba2)';
+    }
+}
+
+function getTaskStatusColor(status) {
+    switch(status) {
+        case 'done': return '#06D6A0';
+        case 'in_progress': return '#F5A425';
+        case 'blocked': return '#FF6B6B';
+        default: return '#999';
+    }
+}
+
+function closeModal() {
+    const modalOverlay = document.getElementById('modal-overlay');
+    const sprintModal = document.getElementById('sprint-modal');
+    const viewModal = document.getElementById('view-modal');
+    const taskModal = document.getElementById('task-modal');
+    const projectSelectionModal = document.getElementById('project-selection-modal');
+    const recommendationsModal = document.getElementById('recommendations-modal');
+    
+    if (modalOverlay) modalOverlay.style.display = 'none';
+    if (sprintModal) sprintModal.style.display = 'none';
+    if (viewModal) viewModal.style.display = 'none';
+    if (taskModal) taskModal.style.display = 'none';
+    if (projectSelectionModal) projectSelectionModal.style.display = 'none';
+    if (recommendationsModal) recommendationsModal.style.display = 'none';
+}
+
+// AI Recommendation Functions
+let aiRecommendations = [];
+let selectedStudentId = null;
+
+function analyzeSprintDescription() {
+    const goal = document.getElementById('sprint-goal').value.trim();
+    const name = document.getElementById('sprint-name').value.trim();
+    const projectId = document.getElementById('project-id').value;
+    
+    if (!goal && !name) {
+        showAlert('Please enter a sprint name or goal to get AI recommendations', 'error');
+        return;
+    }
+    
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const analyzeText = document.getElementById('analyze-text');
+    const originalText = analyzeText.textContent;
+    
+    // Show loading state
+    document.getElementById('ai-recommendations-section').style.display = 'block';
+    document.getElementById('ai-loading').style.display = 'block';
+    document.getElementById('ai-results').style.display = 'none';
+    document.getElementById('ai-no-results').style.display = 'none';
+    
+    analyzeBtn.classList.add('btn-loading');
+    analyzeBtn.disabled = true;
+    analyzeText.textContent = 'Analyzing...';
+    
+    // Create a temporary sprint object for analysis
+    const sprintData = {
+        name: name,
+        goal: goal
+    };
+    
+    // Call the AI analysis endpoint
+    fetch(`/supervisor/sprints/analyze-description`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            projectId: projectId,
+            description: goal || name
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.recommendations && data.recommendations.length > 0) {
+            aiRecommendations = data.recommendations;
+            displayAIRecommendations(data.recommendations);
+            document.getElementById('ai-loading').style.display = 'none';
+            document.getElementById('ai-results').style.display = 'block';
+            
+            // Change submit button text to remind supervisor to make a decision
+            document.getElementById('submit-text').textContent = 'Review AI Recommendations First';
+            document.getElementById('submit-btn').style.opacity = '0.6';
+        } else {
+            // No recommendations - show manual selection with all team members
+            document.getElementById('ai-loading').style.display = 'none';
+            document.getElementById('ai-no-results').style.display = 'block';
+            
+            // Fetch team members for manual selection
+            fetch(`/supervisor/sprints/project/${projectId}/members`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(membersData => {
+                if (membersData.success && membersData.members && membersData.members.length > 0) {
+                    // Show manual selection UI with team members
+                    document.getElementById('ai-no-results').innerHTML = `
+                        <div style="padding: 20px; background: rgba(255, 193, 7, 0.1); border-radius: 12px; border: 2px solid #FFC107;">
+                            <div style="text-align: center; margin-bottom: 15px;">
+                                <div style="font-size: 1.5rem; margin-bottom: 10px;">⚠️</div>
+                                <h4 style="color: #F5A425; margin: 0 0 10px 0; font-weight: 700;">No Specific Skills Detected</h4>
+                                <p style="color: #666; margin: 0 0 15px 0; font-size: 0.9rem;">
+                                    The AI couldn't identify specific skills in the sprint description.<br>
+                                    You can manually assign this sprint or make it a team sprint.
+                                </p>
+                            </div>
+                            
+                            <div style="margin-top: 15px;">
+                                <label class="modern-form-label" style="margin-bottom: 10px;">Manual Assignment</label>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    ${membersData.members.map(member => `
+                                        <div onclick="selectStudent(${member.id}, '${member.name.replace(/'/g, "\\'")}')" 
+                                             style="padding: 15px; background: white; border-radius: 10px; cursor: pointer; border: 2px solid #e5e7eb; transition: all 0.3s ease;"
+                                             onmouseover="this.style.borderColor='#667eea'; this.style.background='#f8f9fa';"
+                                             onmouseout="this.style.borderColor='#e5e7eb'; this.style.background='white';">
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <span style="font-size: 1.2rem;">👤</span>
+                                                <div>
+                                                    <h5 style="margin: 0; color: #1a1a1a; font-weight: 600; font-size: 0.95rem;">${member.name}</h5>
+                                                    <p style="color: #666; font-size: 0.8rem; margin: 0;">${member.email}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                    
+                                    <div onclick="makeTeamSprint()" 
+                                         style="padding: 15px; background: rgba(6, 214, 160, 0.1); border-radius: 10px; cursor: pointer; border: 2px solid #06D6A0; transition: all 0.3s ease;"
+                                         onmouseover="this.style.background='rgba(6, 214, 160, 0.2)';"
+                                         onmouseout="this.style.background='rgba(6, 214, 160, 0.1)';">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <span style="font-size: 1.2rem;">👥</span>
+                                            <div>
+                                                <h5 style="margin: 0; color: #06D6A0; font-weight: 700; font-size: 0.95rem;">Entire Team</h5>
+                                                <p style="color: #666; font-size: 0.8rem; margin: 0;">All team members can work on this sprint</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // No team members found - default to team sprint
+                    document.getElementById('ai-no-results').innerHTML = `
+                        <div style="text-align: center; padding: 20px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; border: 2px solid #06D6A0;">
+                            <div style="font-size: 2rem; margin-bottom: 10px;">👥</div>
+                            <h4 style="color: #06D6A0; margin: 0 0 10px 0; font-weight: 700;">Team Sprint</h4>
+                            <p style="color: #666; margin: 0; font-size: 0.9rem;">
+                                No specific skills detected in the sprint description.<br>
+                                This sprint will be assigned to the entire team.
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('assigned-student-id').value = '';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching team members:', error);
+                // Default to team sprint on error
+                document.getElementById('ai-no-results').innerHTML = `
+                    <div style="text-align: center; padding: 20px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; border: 2px solid #06D6A0;">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">👥</div>
+                        <h4 style="color: #06D6A0; margin: 0 0 10px 0; font-weight: 700;">Team Sprint</h4>
+                        <p style="color: #666; margin: 0; font-size: 0.9rem;">
+                            No specific skills detected in the sprint description.<br>
+                            This sprint will be assigned to the entire team.
+                        </p>
+                    </div>
+                `;
+                document.getElementById('assigned-student-id').value = '';
+            });
+            
+            selectedStudentId = null;
+            
+            // Change submit button text
+            document.getElementById('submit-text').textContent = 'Create Sprint';
+            document.getElementById('submit-btn').style.opacity = '1';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('ai-loading').style.display = 'none';
+        document.getElementById('ai-no-results').style.display = 'block';
+        document.getElementById('assigned-student-id').value = ''; // Empty means team sprint
+        
+        // Update the no-results message
+        document.getElementById('ai-no-results').innerHTML = `
+            <div style="text-align: center; padding: 20px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; border: 2px solid #06D6A0;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">👥</div>
+                <h4 style="color: #06D6A0; margin: 0 0 10px 0; font-weight: 700;">Team Sprint</h4>
+                <p style="color: #666; margin: 0; font-size: 0.9rem;">
+                    Could not analyze sprint description.<br>
+                    This sprint will automatically be assigned to the entire team.
+                </p>
+            </div>
+        `;
+        
+        // Change submit button text
+        document.getElementById('submit-text').textContent = 'Create Team Sprint';
+        document.getElementById('submit-btn').style.opacity = '1';
+    })
+    .finally(() => {
+        analyzeBtn.classList.remove('btn-loading');
+        analyzeBtn.disabled = false;
+        analyzeText.textContent = originalText;
+    });
+}
+
+function displayAIRecommendations(recommendations) {
+    const listContainer = document.getElementById('ai-recommendations-list');
+    listContainer.innerHTML = '';
+    
+    recommendations.slice(0, 3).forEach((rec, index) => {
+        const isTop = index === 0;
+        const card = document.createElement('div');
+        card.style.cssText = `
+            padding: 15px;
+            background: ${isTop ? 'linear-gradient(135deg, rgba(6, 214, 160, 0.15), rgba(78, 205, 196, 0.15))' : 'rgba(255, 255, 255, 0.7)'};
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid ${isTop ? '#06D6A0' : '#e5e7eb'};
+            cursor: pointer;
+            transition: all 0.3s ease;
+        `;
+        
+        card.onmouseover = function() {
+            this.style.borderColor = '#667eea';
+            this.style.transform = 'translateX(5px)';
+        };
+        card.onmouseout = function() {
+            this.style.borderColor = isTop ? '#06D6A0' : '#e5e7eb';
+            this.style.transform = 'translateX(0)';
+        };
+        
+        card.onclick = function() {
+            selectStudent(rec.user.id, rec.user.name);
+        };
+        
+        card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        ${isTop ? '<span style="background: #06D6A0; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">TOP MATCH</span>' : ''}
+                        <h5 style="margin: 0; color: #1a1a1a; font-weight: 600; font-size: 1rem;">${rec.user.name}</h5>
+                    </div>
+                    <p style="color: #666; font-size: 0.85rem; margin: 0 0 8px 0;">${rec.user.email}</p>
+                    ${rec.matchedSkills && rec.matchedSkills.length > 0 ? `
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                            ${rec.matchedSkills.slice(0, 5).map(skill => `
+                                <span style="background: rgba(102, 126, 234, 0.15); color: #667eea; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: 600;">
+                                    ${skill}
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    <p style="color: #999; font-size: 0.8rem; margin: 0; font-style: italic;">${rec.reason}</p>
+                </div>
+                <div style="text-align: center; min-width: 60px;">
+                    <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;">${Math.round(rec.score)}%</div>
+                    <div style="font-size: 0.7rem; color: #999; font-weight: 600;">MATCH</div>
+                </div>
+            </div>
+        `;
+        
+        listContainer.appendChild(card);
+    });
+    
+    // Auto-select top recommendation
+    if (recommendations.length > 0) {
+        selectStudent(recommendations[0].user.id, recommendations[0].user.name);
+    }
+}
+
+function selectStudent(userId, userName) {
+    selectedStudentId = userId;
+    document.getElementById('assigned-student-id').value = userId;
+    
+    // Update visual selection
+    const cards = document.querySelectorAll('#ai-recommendations-list > div');
+    cards.forEach(card => {
+        card.style.borderColor = '#e5e7eb';
+        card.style.background = 'rgba(255, 255, 255, 0.7)';
+    });
+    
+    // Highlight selected card
+    const selectedCard = Array.from(cards).find(card => card.textContent.includes(userName));
+    if (selectedCard) {
+        selectedCard.style.borderColor = '#667eea';
+        selectedCard.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15))';
+    }
+    
+    // Change submit button to show ready to create
+    document.getElementById('submit-text').textContent = 'Create Sprint with Assignment';
+    document.getElementById('submit-btn').style.opacity = '1';
+    
+    showAlert(`Selected: ${userName}. Click "Accept AI Suggestion" or "Create Sprint" to proceed.`, 'success');
+}
+
+function acceptAIRecommendation() {
+    if (!selectedStudentId) {
+        showAlert('Please select a student first', 'error');
+        return;
+    }
+    
+    // Change submit button to show ready to create
+    document.getElementById('submit-text').textContent = 'Create Sprint with Assignment';
+    document.getElementById('submit-btn').style.opacity = '1';
+    
+    showAlert('AI recommendation accepted. Click "Create Sprint" to proceed.', 'success');
+}
+
+function makeTeamSprint() {
+    selectedStudentId = null;
+    document.getElementById('assigned-student-id').value = 'team'; // Set to 'team' to indicate decision was made
+    
+    // Clear visual selection
+    const cards = document.querySelectorAll('#ai-recommendations-list > div');
+    cards.forEach(card => {
+        card.style.borderColor = '#e5e7eb';
+        card.style.background = 'rgba(255, 255, 255, 0.7)';
+    });
+    
+    // Change submit button to show ready to create
+    document.getElementById('submit-text').textContent = 'Create Team Sprint';
+    document.getElementById('submit-btn').style.opacity = '1';
+    
+    showAlert('Sprint will be accessible to all team members. Click "Create Sprint" to proceed.', 'success');
+}
+
+// Auto-trigger AI analysis when goal is entered
+let analysisDebounceTimer;
+let lastAnalyzedGoal = '';
+
+document.getElementById('sprint-goal').addEventListener('input', function() {
+    const goal = this.value.trim();
+    
+    // Clear previous timer
+    clearTimeout(analysisDebounceTimer);
+    
+    // Hide analyze button since we're doing it automatically
+    document.getElementById('analyze-btn').style.display = 'none';
+    
+    // If goal is too short, hide AI section
+    if (goal.length < 3) {
+        document.getElementById('ai-recommendations-section').style.display = 'none';
+        return;
+    }
+    
+    // Don't re-analyze if text hasn't changed
+    if (goal === lastAnalyzedGoal) {
+        return;
+    }
+    
+    // Show AI section with loading state
+    document.getElementById('ai-recommendations-section').style.display = 'block';
+    document.getElementById('ai-loading').style.display = 'block';
+    document.getElementById('ai-results').style.display = 'none';
+    document.getElementById('ai-no-results').style.display = 'none';
+    
+    // Debounce API call (wait 500ms after user stops typing)
+    analysisDebounceTimer = setTimeout(() => {
+        lastAnalyzedGoal = goal;
+        analyzeSprintDescription();
+    }, 500);
+});
+
+// Handle form submission
+document.getElementById('sprint-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    console.log('=== FORM SUBMISSION STARTED ===');
+    
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const originalText = submitText.textContent;
+    
+    // Check if this is a new sprint (not edit) and AI recommendations haven't been reviewed
+    const sprintId = document.getElementById('sprint-id').value;
+    const goal = document.getElementById('sprint-goal').value.trim();
+    const aiSectionVisible = document.getElementById('ai-recommendations-section').style.display !== 'none';
+    const aiResultsVisible = document.getElementById('ai-results').style.display !== 'none';
+    const aiNoResultsVisible = document.getElementById('ai-no-results').style.display !== 'none';
+    
+    // If creating new sprint with a goal and AI hasn't been consulted yet
+    if (!sprintId && goal.length > 10 && !aiSectionVisible) {
+        // Show alert asking supervisor to get AI recommendations first
+        showAlert('Please click "Get AI Recommendations" to see AI suggestions before creating the sprint, or proceed to create a team sprint.', 'error');
+        return;
+    }
+    
+    // If AI recommendations are shown but supervisor hasn't made a decision
+    if (aiSectionVisible && aiResultsVisible) {
+        const assignedStudentId = document.getElementById('assigned-student-id').value;
+        if (!assignedStudentId) {
+            showAlert('Please either accept an AI recommendation or click "Make Team Sprint" before creating the sprint.', 'error');
+            return;
+        }
+    }
+    
+    // Clear previous errors
+    clearFormErrors();
+    
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Processing...';
+    
+    const formData = new FormData(this);
+    
+    // If 'team' was selected, don't send assigned_student_id
+    const assignedStudentId = document.getElementById('assigned-student-id').value;
+    if (assignedStudentId === 'team') {
+        formData.delete('assigned_student_id');
+    }
+    
+    const projectId = document.getElementById('project-id').value;
+    const url = sprintId ? `/supervisor/sprints/${sprintId}/edit` : `/supervisor/sprints/project/${projectId}/create`;
+    
+    console.log('Sprint ID:', sprintId);
+    console.log('Project ID:', projectId);
+    console.log('URL:', url);
+    console.log('Is Edit:', !!sprintId);
+    
+    let isReloading = false; // Track if we're reloading to prevent error message
+    
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('Response received:', response.status, response.statusText);
+        console.log('Response OK:', response.ok);
+        // Parse JSON regardless of status code
+        return response.json().then(data => ({
+            status: response.status,
+            ok: response.ok,
+            data: data
+        }));
+    })
+    .then(result => {
+        console.log('=== RESPONSE DATA ===');
+        console.log('Full result:', result);
+        console.log('Status:', result.status);
+        console.log('data.success:', result.data.success);
+        console.log('data.success type:', typeof result.data.success);
+        console.log('data.message:', result.data.message);
+        
+        const data = result.data;
+        
+        if (data.success) {
+            console.log('✓ SUCCESS BRANCH ENTERED');
+            isReloading = true; // Set flag before showing alert
+            console.log('Showing alert...');
+            showAlert(data.message, 'success');
+            
+            // Show AI recommendations if available
+            if (data.assignment && data.assignment.success && data.assignment.recommendations) {
+                console.log('AI Assignment available, showing recommendations...');
+                showAIRecommendationsAfterCreate(data.assignment);
+            } else {
+                console.log('Closing modal...');
+                closeModal();
+                
+                console.log('Setting timeout for reload...');
+                // Reload the page to show updated sprint list
+                setTimeout(() => {
+                    console.log('⟳ RELOADING PAGE NOW');
+                    window.location.reload();
+                }, 1000);
+                console.log('Timeout set, waiting 1 second...');
+            }
+        } else {
+            console.log('✗ ERROR BRANCH ENTERED');
+            console.log('Errors:', data.errors);
+            // Display errors in form fields
+            if (data.errors && Array.isArray(data.errors)) {
+                displayFieldErrors(data.errors);
+            } else if (data.message) {
+                displayFieldErrors([data.message]);
+            }
+            
+            // Re-enable button on error
+            submitBtn.classList.remove('btn-loading');
+            submitBtn.disabled = false;
+            submitText.textContent = originalText;
+        }
+    })
+    .catch(error => {
+        console.error('=== CATCH BLOCK ===');
+        console.error('Error:', error);
+        console.error('isReloading:', isReloading);
+        
+        // Only show error alert if we're NOT reloading
+        if (!isReloading) {
+            showAlert('An error occurred. Please try again.', 'error');
+            
+            // Re-enable button on error
+            submitBtn.classList.remove('btn-loading');
+            submitBtn.disabled = false;
+            submitText.textContent = originalText;
+        } else {
+            console.log('Ignoring error because page is reloading');
+        }
+    });
+});
+
+function startSprint(sprintId) {
+    if (!confirm('Are you sure you want to start this sprint?')) return;
+    
+    performSprintAction(sprintId, 'start', 'Sprint started successfully!');
+}
+
+function closeSprint(sprintId) {
+    if (!confirm('Are you sure you want to close this sprint?')) return;
+    
+    performSprintAction(sprintId, 'close', 'Sprint closed successfully!');
+}
+
+function deleteSprint(sprintId) {
+    console.log('deleteSprint called with ID:', sprintId);
+    
+    if (!confirm('Are you sure you want to delete this sprint? All tasks will be moved to the backlog.')) {
+        console.log('Delete cancelled by user');
+        return;
+    }
+    
+    // Get the CSRF token for this specific sprint
+    const csrfToken = sprintDeleteTokens[sprintId];
+    console.log('CSRF token for sprint', sprintId, ':', csrfToken);
+    console.log('All tokens:', sprintDeleteTokens);
+    
+    if (!csrfToken) {
+        console.error('CSRF token not found for sprint', sprintId);
+        showAlert('Security token not found. Please refresh the page and try again.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+    
+    console.log('Sending delete request to:', `/supervisor/sprints/${sprintId}/delete`);
+    
+    fetch(`/supervisor/sprints/${sprintId}/delete`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('Delete response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Delete response data:', data);
+        if (data.success) {
+            showAlert(data.message, 'success');
+            
+            // Close modal if open
+            closeModal();
+            
+            // Remove sprint card from DOM
+            const sprintCard = document.querySelector(`[data-sprint-id="${sprintId}"]`);
+            console.log('Sprint card found:', sprintCard);
+            if (sprintCard) {
+                sprintCard.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => {
+                    sprintCard.remove();
+                    
+                    // Check if no sprints left
+                    const sprintsContainer = document.getElementById('sprints-container');
+                    if (sprintsContainer.children.length === 0) {
+                        sprintsContainer.innerHTML = `
+                            <div class="col-lg-12">
+                                <div style="background: white; border-radius: 20px; padding: 60px; text-align: center;">
+                                    <h3 style="color: #999; margin-bottom: 20px;">No sprints found</h3>
+                                    <p style="color: #999; margin-bottom: 30px;">
+                                        {% if projects|length > 0 %}
+                                            Create your first sprint to start supervising agile management!
+                                        {% else %}
+                                            You don't have any supervised projects yet.
+                                        {% endif %}
+                                    </p>
+                                    {% if projects|length > 0 %}
+                                    <button onclick="openProjectSelectionModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                                        ➕ Create Sprint
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }, 300);
+            } else {
+                console.warn('Sprint card not found in DOM, reloading page');
+                // If card not found, reload page to show updated list
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+function performSprintAction(sprintId, action, successMessage) {
+    const csrfToken = sprintActionTokens[`${action}_${sprintId}`];
+    
+    if (!csrfToken) {
+        console.error('CSRF token not found for action:', action, 'sprint:', sprintId);
+        showAlert('Security token not found. Please refresh the page and try again.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+    
+    fetch(`/supervisor/sprints/${sprintId}/${action}`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(successMessage, 'success');
+            
+            // Reload the page to show updated status
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// Real-time validation feedback
+document.getElementById('sprint-name').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-name');
+    const value = this.value.trim();
+    
+    if (value.length > 0 && value.length < 3) {
+        errorDiv.textContent = 'Sprint name must be at least 3 characters long.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else if (value.length > 100) {
+        errorDiv.textContent = 'Sprint name cannot be longer than 100 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('sprint-goal').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-goal');
+    const value = this.value.trim();
+    
+    if (value.length > 500) {
+        errorDiv.textContent = 'Sprint goal cannot be longer than 500 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('sprint-start-date').addEventListener('change', function() {
+    validateDateRange();
+});
+
+document.getElementById('sprint-end-date').addEventListener('change', function() {
+    validateDateRange();
+});
+
+function validateDateRange() {
+    const startDateInput = document.getElementById('sprint-start-date');
+    const endDateInput = document.getElementById('sprint-end-date');
+    const startErrorDiv = document.getElementById('error-startDate');
+    const endErrorDiv = document.getElementById('error-endDate');
+    
+    const startDate = new Date(startDateInput.value);
+    const endDate = new Date(endDateInput.value);
+    
+    // Clear previous errors
+    startErrorDiv.style.display = 'none';
+    endErrorDiv.style.display = 'none';
+    startDateInput.classList.remove('error');
+    endDateInput.classList.remove('error');
+    
+    if (startDateInput.value && endDateInput.value) {
+        // Check if end date is after start date
+        if (endDate <= startDate) {
+            endErrorDiv.textContent = 'End date must be after start date.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+        
+        // Check sprint duration
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 1) {
+            endErrorDiv.textContent = 'Sprint must be at least 1 day long.';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+        
+        if (diffDays > 180) {
+            endErrorDiv.textContent = 'Sprint cannot be longer than 6 months (180 days).';
+            endErrorDiv.style.display = 'block';
+            endDateInput.classList.add('error');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// AI Recommendations Functions
+function showAIRecommendationsAfterCreate(assignment) {
+    closeModal(); // Close the create modal first
+    
+    const recommendations = assignment.recommendations || [];
+    const assignedTo = assignment.assignedTo;
+    
+    let html = `
+        <div style="margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; color: white;">
+            <h4 style="margin: 0 0 10px 0; font-size: 1.2rem;">✓ Sprint Created Successfully!</h4>
+            <p style="margin: 0; opacity: 0.9;">AI has automatically assigned this sprint to the best-matched student.</p>
+        </div>
+        
+        <div style="margin-bottom: 25px; padding: 20px; background: #06D6A0; border-radius: 12px; color: white;">
+            <h4 style="margin: 0 0 10px 0; font-size: 1.1rem;">🎯 Assigned To:</h4>
+            <p style="margin: 0; font-size: 1.3rem; font-weight: 700;">${assignedTo.name}</p>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <p style="color: #666; font-size: 0.95rem;">
+                You can change this assignment or make it a team sprint where all members can work on it.
+            </p>
+        </div>
+        
+        <h4 style="margin-bottom: 20px; font-size: 1.1rem; font-weight: 700;">Top 3 Recommended Students:</h4>
+    `;
+    
+    if (recommendations.length > 0) {
+        recommendations.forEach((rec, index) => {
+            const isAssigned = rec.userId === assignedTo.id;
+            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉';
+            
+            html += `
+                <div style="background: ${isAssigned ? '#e8f5e9' : '#f8f9fa'}; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 2px solid ${isAssigned ? '#06D6A0' : 'transparent'};">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <div>
+                            <h5 style="margin: 0 0 5px 0; font-size: 1.1rem; font-weight: 600;">
+                                ${medal} ${rec.userName} ${isAssigned ? '<span style="color: #06D6A0; font-size: 0.9rem;">(Assigned)</span>' : ''}
+                            </h5>
+                            <p style="margin: 0; color: #666; font-size: 0.9rem;">${rec.userEmail}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;">${rec.score}</div>
+                            <div style="font-size: 0.75rem; color: #999;">MATCH SCORE</div>
+                        </div>
+                    </div>
+                    
+                    ${rec.matchedSkills && rec.matchedSkills.length > 0 ? `
+                        <div style="margin-top: 15px;">
+                            <strong style="font-size: 0.9rem; color: #667eea;">Matched Skills:</strong>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                                ${rec.matchedSkills.map(skill => `
+                                    <span style="background: #667eea; color: white; padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                        ${skill}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <p style="margin: 15px 0 0 0; color: #666; font-size: 0.9rem; font-style: italic;">
+                        ${rec.reason}
+                    </p>
+                </div>
+            `;
+        });
+    } else {
+        html += '<p style="color: #999; text-align: center; padding: 20px;">No recommendations available</p>';
+    }
+    
+    html += `
+        <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button onclick="closeModalAndReload()" class="main-button-red" style="border: none; cursor: pointer;">
+                ✓ Continue
+            </button>
+        </div>
+    `;
+    
+    document.getElementById('recommendations-content').innerHTML = html;
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('recommendations-modal').style.display = 'block';
+}
+
+function closeModalAndReload() {
+    closeModal();
+    setTimeout(() => {
+        window.location.reload();
+    }, 500);
+}
+
+function showRecommendationsForSprint(sprintId) {
+    // First, get sprint details to check status
+    fetch(`/supervisor/sprints/${sprintId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(sprintData => {
+        if (sprintData.success && sprintData.sprint.status === 'closed') {
+            showAlert('Cannot change assignment for closed sprints', 'error');
+            return;
+        }
+        
+        // Sprint is not closed, proceed with recommendations
+        document.getElementById('recommendations-content').innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading-spinner" style="width: 40px; height: 40px; border-width: 4px; border-color: #a12c2f; border-top-color: transparent; margin: 0 auto;"></div><p style="margin-top: 20px; color: #999;">Analyzing sprint and team members...</p></div>';
+        document.getElementById('modal-overlay').style.display = 'block';
+        document.getElementById('recommendations-modal').style.display = 'block';
+        
+        fetch(`/supervisor/sprints/${sprintId}/recommendations`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderRecommendations(data, sprintId);
+            } else {
+                document.getElementById('recommendations-content').innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('recommendations-content').innerHTML = '<div class="alert alert-error">Failed to load recommendations</div>';
+        });
+    })
+    .catch(error => {
+        console.error('Error checking sprint status:', error);
+        showAlert('Failed to check sprint status', 'error');
+    });
+}
+
+function renderRecommendations(data, sprintId) {
+    const recommendations = data.recommendations || [];
+    const currentAssignment = data.currentAssignment;
+    
+    let html = `
+        <div style="margin-bottom: 25px;">
+            <p style="color: #666;">AI-powered recommendations based on sprint requirements and student skills.</p>
+        </div>
+    `;
+    
+    if (currentAssignment) {
+        html += `
+            <div style="margin-bottom: 25px; padding: 20px; background: #06D6A0; border-radius: 12px; color: white;">
+                <h4 style="margin: 0 0 10px 0; font-size: 1.1rem;">🎯 Currently Assigned To:</h4>
+                <p style="margin: 0; font-size: 1.3rem; font-weight: 700;">${currentAssignment.name}</p>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <button onclick="unassignSprint(${sprintId})" 
+                        class="main-button-yellow" 
+                        style="border: none; cursor: pointer; width: 100%;">
+                    👥 Make Team Sprint (Unassign - All team members can work on it)
+                </button>
+            </div>
+        `;
+    }
+    
+    html += '<h4 style="margin-bottom: 20px; font-size: 1.1rem; font-weight: 700;">Recommended Students:</h4>';
+    
+    if (recommendations.length > 0) {
+        recommendations.forEach((rec, index) => {
+            const isCurrentlyAssigned = currentAssignment && rec.userId === currentAssignment.id;
+            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉';
+            
+            html += `
+                <div style="background: ${isCurrentlyAssigned ? '#e8f5e9' : '#f8f9fa'}; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 2px solid ${isCurrentlyAssigned ? '#06D6A0' : 'transparent'};">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <h5 style="margin: 0 0 5px 0; font-size: 1.1rem; font-weight: 600;">
+                                ${medal} ${rec.userName} ${isCurrentlyAssigned ? '<span style="color: #06D6A0; font-size: 0.9rem;">(Current)</span>' : ''}
+                            </h5>
+                            <p style="margin: 0; color: #666; font-size: 0.9rem;">${rec.userEmail}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;">${rec.score}</div>
+                            <div style="font-size: 0.75rem; color: #999;">MATCH SCORE</div>
+                        </div>
+                    </div>
+                    
+                    ${rec.matchedSkills && rec.matchedSkills.length > 0 ? `
+                        <div style="margin-top: 15px;">
+                            <strong style="font-size: 0.9rem; color: #667eea;">Matched Skills:</strong>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                                ${rec.matchedSkills.map(skill => `
+                                    <span style="background: #667eea; color: white; padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                        ${skill}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <p style="margin: 15px 0 0 0; color: #666; font-size: 0.9rem; font-style: italic;">
+                        ${rec.reason}
+                    </p>
+                    
+                    ${!isCurrentlyAssigned ? `
+                        <div style="margin-top: 15px;">
+                            <button onclick="assignSprintToStudent(${sprintId}, ${rec.userId}, '${rec.userName}')" 
+                                    class="main-button-yellow" 
+                                    style="border: none; cursor: pointer; font-size: 0.9rem; padding: 10px 20px;">
+                                Assign to ${rec.userName}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+    } else {
+        html += `
+            <p style="color: #999; text-align: center; padding: 20px;">
+                No specific skills detected. This sprint can be worked on by any team member.
+            </p>
+            ${!currentAssignment ? `
+                <div style="padding: 15px; background: #E3F2FD; border-radius: 8px; border-left: 4px solid #2196F3; margin-top: 15px;">
+                    <strong>💡 Tip:</strong> Since no specific skills were detected, this sprint is automatically a team sprint. 
+                    All team members can work on it collaboratively.
+                </div>
+            ` : ''}
+        `;
+    }
+    
+    html += `
+        <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
+            <button onclick="closeModal()" class="main-button-red" style="border: none; cursor: pointer;">
+                Close
+            </button>
+        </div>
+    `;
+    
+    document.getElementById('recommendations-content').innerHTML = html;
+}
+
+function unassignSprint(sprintId) {
+    if (!confirm('Make this a team sprint? All team members will be able to work on it.')) return;
+    
+    fetch(`/supervisor/sprints/${sprintId}/unassign`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+function assignSprintToStudent(sprintId, userId, userName) {
+    if (!confirm(`Assign this sprint to ${userName}?`)) return;
+    
+    fetch(`/supervisor/sprints/${sprintId}/assign`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ userId: userId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showAlert(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    });
+}
+
+// Task Management Functions
+function openAddTaskModal(sprintId) {
+    // Find the sprint to get its project ID
+    const sprintCard = document.querySelector(`[data-sprint-id="${sprintId}"]`);
+    const projectId = sprintCard ? sprintCard.getAttribute('data-project-id') : null;
+    
+    document.getElementById('task-form').reset();
+    document.getElementById('task-sprint-id').value = sprintId;
+    document.getElementById('task-project-id').value = projectId;
+    clearTaskFormErrors();
+    document.getElementById('modal-overlay').style.display = 'block';
+    document.getElementById('task-modal').style.display = 'block';
+}
+
+function clearTaskFormErrors() {
+    document.querySelectorAll('[id^="error-task-"]').forEach(error => {
+        error.style.display = 'none';
+        error.textContent = '';
+    });
+    
+    document.querySelectorAll('#task-form .modern-form-control').forEach(input => {
+        input.classList.remove('error');
+    });
+}
+
+function displayTaskFieldErrors(errors) {
+    clearTaskFormErrors();
+    
+    const errorFieldMap = {
+        'title': ['task title', 'title is required', 'title must be', 'title cannot'],
+        'description': ['description cannot'],
+        'storyPoints': ['story points', 'points must be'],
+        'priority': ['priority', 'select a priority']
+    };
+    
+    if (typeof errors === 'string') {
+        errors = [errors];
+    }
+    
+    errors.forEach(error => {
+        const errorLower = error.toLowerCase();
+        let fieldFound = false;
+        
+        for (const [field, keywords] of Object.entries(errorFieldMap)) {
+            if (keywords.some(keyword => errorLower.includes(keyword))) {
+                const errorDiv = document.getElementById(`error-task-${field}`);
+                const inputField = document.getElementById(`task-${field === 'storyPoints' ? 'story-points' : field}`);
+                
+                if (errorDiv) {
+                    if (errorDiv.textContent) {
+                        errorDiv.textContent += ' ' + error;
+                    } else {
+                        errorDiv.textContent = error;
+                    }
+                    errorDiv.style.display = 'block';
+                }
+                
+                if (inputField) {
+                    inputField.classList.add('error');
+                }
+                
+                fieldFound = true;
+                break;
+            }
+        }
+        
+        if (!fieldFound) {
+            showAlert(error, 'error');
+        }
+    });
+}
+
+// Real-time validation for tasks
+document.getElementById('task-title').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-task-title');
+    const value = this.value.trim();
+    
+    if (value.length > 0 && value.length < 3) {
+        errorDiv.textContent = 'Task title must be at least 3 characters long.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else if (value.length > 150) {
+        errorDiv.textContent = 'Task title cannot be longer than 150 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('task-description').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-task-description');
+    const value = this.value.trim();
+    
+    if (value.length > 1000) {
+        errorDiv.textContent = 'Description cannot be longer than 1000 characters.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+document.getElementById('task-story-points').addEventListener('input', function() {
+    const errorDiv = document.getElementById('error-task-storyPoints');
+    const value = parseInt(this.value);
+    
+    if (!this.value) {
+        errorDiv.textContent = 'Story points are required.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else if (isNaN(value) || value < 1 || value > 5) {
+        errorDiv.textContent = 'Story points must be between 1 and 5.';
+        errorDiv.style.display = 'block';
+        this.classList.add('error');
+    } else {
+        errorDiv.style.display = 'none';
+        this.classList.remove('error');
+    }
+});
+
+// Handle task form submission
+document.getElementById('task-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const submitBtn = document.getElementById('task-submit-btn');
+    const submitText = document.getElementById('task-submit-text');
+    const originalText = submitText.textContent;
+    
+    clearTaskFormErrors();
+    
+    // Client-side validation
+    const title = document.getElementById('task-title').value.trim();
+    const priority = document.getElementById('task-priority').value;
+    const storyPoints = document.getElementById('task-story-points').value;
+    
+    let hasErrors = false;
+    
+    if (!title) {
+        document.getElementById('error-task-title').textContent = 'Task title is required.';
+        document.getElementById('error-task-title').style.display = 'block';
+        document.getElementById('task-title').classList.add('error');
+        hasErrors = true;
+    } else if (title.length < 3) {
+        document.getElementById('error-task-title').textContent = 'Task title must be at least 3 characters long.';
+        document.getElementById('error-task-title').style.display = 'block';
+        document.getElementById('task-title').classList.add('error');
+        hasErrors = true;
+    } else if (title.length > 150) {
+        document.getElementById('error-task-title').textContent = 'Task title cannot be longer than 150 characters.';
+        document.getElementById('error-task-title').style.display = 'block';
+        document.getElementById('task-title').classList.add('error');
+        hasErrors = true;
+    }
+    
+    if (!priority) {
+        document.getElementById('error-task-priority').textContent = 'Priority is required.';
+        document.getElementById('error-task-priority').style.display = 'block';
+        document.getElementById('task-priority').classList.add('error');
+        hasErrors = true;
+    }
+    
+    // Validate story points - CRITICAL VALIDATION
+    if (!storyPoints || storyPoints.trim() === '') {
+        console.log('Story points validation failed: empty');
+        document.getElementById('error-task-storyPoints').textContent = 'Story points are required.';
+        document.getElementById('error-task-storyPoints').style.display = 'block';
+        document.getElementById('task-story-points').classList.add('error');
+        hasErrors = true;
+    } else {
+        const points = parseInt(storyPoints);
+        if (isNaN(points) || points < 1 || points > 5) {
+            console.log('Story points validation failed: out of range', points);
+            document.getElementById('error-task-storyPoints').textContent = 'Story points must be between 1 and 5.';
+            document.getElementById('error-task-storyPoints').style.display = 'block';
+            document.getElementById('task-story-points').classList.add('error');
+            hasErrors = true;
+        }
+    }
+    
+    // STOP if there are errors
+    if (hasErrors) {
+        console.log('Form has errors, stopping submission');
+        showAlert('Please fix the errors before submitting.', 'error');
+        return false;
+    }
+    
+    submitBtn.classList.add('btn-loading');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Processing...';
+    
+    const formData = new FormData(this);
+    const sprintId = document.getElementById('task-sprint-id').value;
+    const projectId = document.getElementById('task-project-id').value;
+    
+    formData.append('sprint_id', sprintId);
+    formData.append('task[sprint]', sprintId);
+    
+    fetch(`/supervisor/tasks/project/${projectId}/create`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            closeModal();
+            
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            if (data.errors && Array.isArray(data.errors)) {
+                displayTaskFieldErrors(data.errors);
+            } else if (data.message) {
+                displayTaskFieldErrors([data.message]);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.disabled = false;
+        submitText.textContent = originalText;
+    });
+});
+</script>
+{% endblock %}

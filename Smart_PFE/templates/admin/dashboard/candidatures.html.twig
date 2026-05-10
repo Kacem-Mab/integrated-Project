@@ -1,0 +1,232 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Gestion des Candidatures - Admin{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Administration</h6>
+          <h2>📄 Gestion des Candidatures</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div style="display: flex; gap: 15px;">
+              <div class="main-button-yellow">
+                  <a href="{{ path('admin_dashboard') }}">← Retour au Dashboard</a>
+              </div>
+              <div class="main-button-red">
+                  <a href="{{ path('admin_analytics') }}">📊 Analytics Avancées</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtres -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin-bottom: 25px;">
+              🔍 Filtres Avancés
+            </h3>
+            <form method="get" action="{{ path('admin_candidatures') }}">
+              <div class="row">
+                <div class="col-lg-3">
+                  <fieldset>
+                    <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">Statut</label>
+                    <select name="status" class="form-control">
+                      <option value="">Tous</option>
+                      <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>En attente</option>
+                      <option value="accepted" {% if filters.status == 'accepted' %}selected{% endif %}>Acceptées</option>
+                      <option value="rejected" {% if filters.status == 'rejected' %}selected{% endif %}>Refusées</option>
+                    </select>
+                  </fieldset>
+                </div>
+                <div class="col-lg-3">
+                  <fieldset>
+                    <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">Établissement</label>
+                    <select name="establishment" class="form-control">
+                      <option value="">Tous</option>
+                      {% for establishment in establishments %}
+                        <option value="{{ establishment.id }}" {% if filters.establishment == establishment.id %}selected{% endif %}>
+                          {{ establishment.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </fieldset>
+                </div>
+                <div class="col-lg-2">
+                  <fieldset>
+                    <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">Score AI Min</label>
+                    <input type="number" name="minScore" class="form-control" value="{{ filters.minScore }}" min="0" max="100" placeholder="0-100">
+                  </fieldset>
+                </div>
+                <div class="col-lg-2">
+                  <fieldset>
+                    <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">Date Début</label>
+                    <input type="date" name="dateFrom" class="form-control" value="{{ filters.dateFrom }}">
+                  </fieldset>
+                </div>
+                <div class="col-lg-2">
+                  <fieldset>
+                    <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block;">Date Fin</label>
+                    <input type="date" name="dateTo" class="form-control" value="{{ filters.dateTo }}">
+                  </fieldset>
+                </div>
+              </div>
+              <div class="row mt-3">
+                <div class="col-lg-12">
+                  <button type="submit" class="main-button-red" style="display: inline-block; margin-right: 10px;">
+                    🔍 Filtrer
+                  </button>
+                  <a href="{{ path('admin_candidatures') }}" class="main-button-yellow" style="display: inline-block;">
+                    🔄 Réinitialiser
+                  </a>
+                  <a href="{{ path('admin_candidatures_export', filters) }}" class="main-button-red" style="display: inline-block; margin-left: 10px;">
+                    📥 Exporter CSV
+                  </a>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Actions en masse -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <form method="post" action="{{ path('admin_candidatures_bulk_action') }}" id="bulkForm">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin: 0;">
+                  📋 Candidatures ({{ candidatures|length }})
+                </h3>
+                <div style="display: flex; gap: 10px;">
+                  <button type="button" onclick="selectAll()" class="main-button-yellow" style="padding: 10px 20px;">
+                    ☑️ Tout sélectionner
+                  </button>
+                  <select name="action" class="form-control" style="width: 200px;" required>
+                    <option value="">Action en masse...</option>
+                    <option value="accept">✅ Accepter</option>
+                    <option value="reject">❌ Refuser</option>
+                    <option value="pending">🕒 Mettre en attente</option>
+                  </select>
+                  <button type="submit" class="main-button-red" style="padding: 10px 20px;">
+                    ⚡ Appliquer
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table" style="width: 100%;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #eee;">
+                      <th style="padding: 15px; width: 50px;">
+                        <input type="checkbox" id="selectAllCheckbox" onclick="toggleAll(this)">
+                      </th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Étudiant</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Offre</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Établissement</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Score AI</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Statut</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Date</th>
+                      <th style="padding: 15px; font-weight: 700; color: #1f272b;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for candidature in candidatures %}
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                      <td style="padding: 15px;">
+                        <input type="checkbox" name="candidatures[]" value="{{ candidature.id }}" class="candidature-checkbox">
+                      </td>
+                      <td style="padding: 15px;">
+                        <div style="font-weight: 600;">{{ candidature.student.name }}</div>
+                        <div style="font-size: 12px; color: #999;">{{ candidature.student.email }}</div>
+                      </td>
+                      <td style="padding: 15px;">{{ candidature.offer.title }}</td>
+                      <td style="padding: 15px;">{{ candidature.offer.establishment.name }}</td>
+                      <td style="padding: 15px;">
+                        <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">
+                          {{ candidature.matchingScore ? candidature.matchingScore.score|number_format(0) : 'N/A' }}%
+                        </span>
+                      </td>
+                      <td style="padding: 15px;">
+                        {% if candidature.status.value == 'pending' %}
+                          <span style="background: #ffc107; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🟡 En attente</span>
+                        {% elseif candidature.status.value == 'accepted' %}
+                          <span style="background: #28a745; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🟢 Acceptée</span>
+                        {% else %}
+                          <span style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🔴 Refusée</span>
+                        {% endif %}
+                      </td>
+                      <td style="padding: 15px;">{{ candidature.createdAt|date('d/m/Y') }}</td>
+                      <td style="padding: 15px;">
+                        <a href="{{ path('establishment_candidature_decision', {id: candidature.id}) }}" style="color: #667eea; text-decoration: none; font-size: 18px;" title="Voir">👁️</a>
+                      </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                      <td colspan="8" style="padding: 40px; text-align: center; color: #999;">
+                        <div style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;">📄</div>
+                        <div style="font-size: 16px;">Aucune candidature trouvée</div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+function toggleAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.candidature-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function selectAll() {
+    const checkboxes = document.querySelectorAll('.candidature-checkbox');
+    checkboxes.forEach(cb => cb.checked = true);
+    document.getElementById('selectAllCheckbox').checked = true;
+}
+
+// Confirm bulk action
+document.getElementById('bulkForm').addEventListener('submit', function(e) {
+    const checked = document.querySelectorAll('.candidature-checkbox:checked').length;
+    const action = document.querySelector('select[name="action"]').value;
+    
+    if (checked === 0) {
+        e.preventDefault();
+        alert('Veuillez sélectionner au moins une candidature.');
+        return;
+    }
+    
+    if (!action) {
+        e.preventDefault();
+        alert('Veuillez sélectionner une action.');
+        return;
+    }
+    
+    const actionText = {
+        'accept': 'accepter',
+        'reject': 'refuser',
+        'pending': 'mettre en attente'
+    };
+    
+    if (!confirm(`Voulez-vous vraiment ${actionText[action]} ${checked} candidature(s) ?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

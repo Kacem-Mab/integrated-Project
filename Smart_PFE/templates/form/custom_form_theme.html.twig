@@ -1,0 +1,11 @@
+{# Custom Form Theme for Better Error Display #}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <div class="error-message">
+            {% for error in errors %}
+                <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

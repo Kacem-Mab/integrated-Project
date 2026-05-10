@@ -1,0 +1,194 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}New Comment - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="section-heading">
+                <h2>💬 Add New Comment</h2>
+                <p>Share your thoughts and feedback</p>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              {{ form_start(form, {'attr': {'id': 'contact', 'novalidate': 'novalidate'}}) }}
+                <div class="row">
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.subject, 'Subject *') }}
+                      {{ form_widget(form.subject) }}
+                      {{ form_errors(form.subject) }}
+                    </fieldset>
+                  </div>
+
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.content, 'Comment *') }}
+                      {{ form_widget(form.content) }}
+                      {{ form_errors(form.content) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.commentableTypeValue, 'Link to Element Type *') }}
+                      {{ form_widget(form.commentableTypeValue) }}
+                      {{ form_errors(form.commentableTypeValue) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.commentableId, 'Element ID *') }}
+                      {{ form_widget(form.commentableId) }}
+                      {{ form_errors(form.commentableId) }}
+                    </fieldset>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.commentType, 'Comment Type *') }}
+                      {{ form_widget(form.commentType) }}
+                      {{ form_errors(form.commentType) }}
+                    </fieldset>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.target, 'Topic/Target *') }}
+                      {{ form_widget(form.target) }}
+                      {{ form_errors(form.target) }}
+                    </fieldset>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.importance, 'Importance') }}
+                      {{ form_widget(form.importance) }}
+                      {{ form_errors(form.importance) }}
+                    </fieldset>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.reference, 'Reference URL') }}
+                      {{ form_widget(form.reference) }}
+                      {{ form_errors(form.reference) }}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      <button type="submit" class="button">
+                        <i class="fa fa-check"></i> Add Comment
+                      </button>
+                      <a href="{{ path('comment_index') }}" class="button" style="background-color: #6c757d; margin-left: 10px;">
+                        <i class="fa fa-times"></i> Cancel
+                      </a>
+                    </fieldset>
+                  </div>
+                </div>
+              {{ form_end(form) }}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>Comment Guidelines</h6>
+                <span>Be respectful and constructive in your feedback</span>
+              </li>
+              <li>
+                <h6>Minimum Length</h6>
+                <span>Comments must be at least 5 characters long</span>
+              </li>
+              <li>
+                <h6>Element Type</h6>
+                <span>Select the type of element you're commenting on</span>
+              </li>
+              <li>
+                <h6>Need Help?</h6>
+                <span>Contact your administrator if you have questions</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+.contact-us fieldset {
+    margin-bottom: 20px;
+}
+
+.contact-us fieldset label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #1e1e1e;
+}
+
+.contact-us fieldset .form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.contact-us fieldset .form-control:focus {
+    border-color: #f5a425;
+    outline: none;
+    box-shadow: 0 0 10px rgba(245, 164, 37, 0.2);
+}
+
+.contact-us fieldset textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.contact-us fieldset select.form-control {
+    cursor: pointer;
+}
+
+.contact-us .button {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: #f5a425;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.contact-us .button:hover {
+    background-color: #e09416;
+    transform: translateY(-2px);
+}
+
+.contact-us .button i {
+    margin-right: 8px;
+}
+
+.invalid-feedback {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            margin: -30px -30px 30px -30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .badge-new {
+            background: #06D6A0;
+            color: white;
+        }
+        .content {
+            margin: 20px 0;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .info-box strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .highlight-box h2 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 20px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 New Sprint Assigned!</h1>
+            <span class="badge badge-new">NEW ASSIGNMENT</span>
+        </div>
+
+        <div class="content">
+            <p>Hello <strong>{{ student.name }}</strong>,</p>
+
+            <p>Great news! A new sprint has been assigned to you by your supervisor.</p>
+
+            <div class="highlight-box">
+                <h2>{{ sprint.name }}</h2>
+                <p style="margin: 0; color: #666;">Sprint #{{ sprint.sprintNumber }}</p>
+            </div>
+
+            {% if sprint.goal %}
+            <div class="info-box">
+                <strong>🎯 Sprint Goal:</strong>
+                <p style="margin: 5px 0;">{{ sprint.goal }}</p>
+            </div>
+            {% endif %}
+
+            <div class="info-box">
+                <strong>📅 Sprint Timeline:</strong>
+                <p style="margin: 5px 0;"><strong>Start Date:</strong> {{ sprint.startDate|date('F d, Y') }}</p>
+                <p style="margin: 5px 0;"><strong>End Date:</strong> {{ sprint.endDate|date('F d, Y') }}</p>
+                <p style="margin: 5px 0;"><strong>Duration:</strong> {{ sprint.startDate.diff(sprint.endDate).days }} days</p>
+            </div>
+
+            {% if project %}
+            <div class="info-box">
+                <strong>💼 Project:</strong>
+                <p style="margin: 5px 0;">{{ project.title }}</p>
+                {% if project.projectType %}
+                <p style="margin: 5px 0;"><strong>Type:</strong> {{ project.projectType.value|title }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if sprint.tasks|length > 0 %}
+            <div class="info-box">
+                <strong>📋 Tasks:</strong>
+                <p style="margin: 5px 0;">This sprint currently has <strong>{{ sprint.tasks|length }}</strong> task(s)</p>
+            </div>
+            {% endif %}
+
+            <p style="margin-top: 20px;">
+                <strong>What's next?</strong><br>
+                Log in to your dashboard to view sprint details, manage tasks, and start working on your assigned sprint.
+            </p>
+
+            <center>
+                <a href="{{ url('student_sprints') }}" class="button">View My Sprints</a>
+            </center>
+        </div>
+
+        <div class="footer">
+            <p>This is an automated notification from Smart PFE.</p>
+            <p>© {{ 'now'|date('Y') }} Smart PFE. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

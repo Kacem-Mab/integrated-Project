@@ -1,0 +1,200 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Establishment Settings - Smart-PFE
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.settings-page {
+			max-width: 1000px;
+			margin: 3rem auto;
+			padding: 0 1.5rem;
+		}
+
+		.settings-card {
+			background: white;
+			border-radius: 16px;
+			padding: 2.5rem;
+			box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+			border: 1px solid #e2e8f0;
+			margin-bottom: 2rem;
+		}
+
+		.page-header {
+			margin-bottom: 2rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.page-title {
+			font-size: 1.75rem;
+			font-weight: 800;
+			color: #0f172a;
+		}
+
+		.btn-back {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			transition: color 0.2s;
+		}
+
+		.btn-back:hover {
+			color: #0f172a;
+		}
+
+		.section-title {
+			font-size: 1.25rem;
+			font-weight: 700;
+			color: #334155;
+			margin-bottom: 1.5rem;
+			padding-bottom: 0.75rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.info-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 2rem;
+		}
+
+		.info-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.info-label {
+			font-size: 0.875rem;
+			font-weight: 600;
+			color: #64748b;
+			margin-bottom: 0.25rem;
+			text-transform: uppercase;
+		}
+
+		.info-value {
+			font-size: 1.1rem;
+			color: #0f172a;
+			font-weight: 500;
+		}
+
+		.status-badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.25rem 0.75rem;
+			border-radius: 9999px;
+			font-size: 0.875rem;
+			font-weight: 600;
+		}
+
+		.status-verified {
+			background: #dcfce7;
+			color: #166534;
+		}
+
+		.status-pending {
+			background: #fef9c3;
+			color: #854d0e;
+		}
+
+		.alert-info {
+			background: #eff6ff;
+			border: 1px solid #dbeafe;
+			border-radius: 8px;
+			padding: 1rem;
+			color: #1e40af;
+			font-size: 0.95rem;
+			display: flex;
+			gap: 0.75rem;
+			align-items: flex-start;
+		}
+
+		.btn-action {
+			display: inline-block;
+			background: linear-gradient(135deg, #3b82f6, #2563eb);
+			color: white;
+			padding: 0.75rem 1.5rem;
+			border-radius: 8px;
+			font-weight: 600;
+			text-decoration: none;
+			border: none;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+
+		.btn-action:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 4px 6px rgba(59, 130, 246, 0.25);
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+	<div class="settings-page">
+		<div class="page-header">
+			<h1 class="page-title">Establishment Settings</h1>
+			<a href="{{ path('establishment_dashboard') }}" class="btn-back">
+				<span>←</span>
+				Back to Dashboard
+			</a>
+		</div>
+
+		<div class="settings-card">
+			<h2 class="section-title">Establishment Profile</h2>
+
+			<div class="info-grid">
+				<div class="info-group">
+					<div class="info-label">Establishment Name</div>
+					<div class="info-value">{{ user.name }}</div>
+				</div>
+
+				<div class="info-group">
+					<div class="info-label">Contact Email</div>
+					<div class="info-value">{{ user.email }}</div>
+				</div>
+
+				<div class="info-group">
+					<div class="info-label">Account Status</div>
+					<div class="info-value">
+						{% if user.isVerified %}
+							<span class="status-badge status-verified">Example Status: Verified</span>
+						{% else %}
+							<span class="status-badge status-pending">Example Status: Pending Verification</span>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="info-group">
+					<div class="info-label">Platform Role</div>
+					<div class="info-value">Establishment Admin</div>
+				</div>
+			</div>
+
+			<div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #f1f5f9;">
+				<div class="alert-info">
+					<span>ℹ️</span>
+					<div>
+						To update your establishment details (Name, Logo, or Official Documents), please contact the Platform Administrator directly.
+						<br>
+						<a href="mailto:admin@smart-pfe.com" style="color: #2563eb; font-weight: 600; text-decoration: none; margin-top: 0.5rem; display: inline-block;">Contact Admin Support</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="settings-card">
+			<h2 class="section-title">Security Settings</h2>
+
+			<div style="display: flex; justify-content: space-between; align-items: center;">
+				<div>
+					<div style="font-weight: 600; color: #0f172a; margin-bottom: 0.25rem;">Password</div>
+					<div style="color: #64748b; font-size: 0.9rem;">Last changed: Never</div>
+				</div>
+				<a href="{{ path('app_forgot_password_request') }}" class="btn-action" style="background: white; color: #334155; border: 1px solid #cbd5e1;">Change Password</a>
+			</div>
+		</div>
+	</div>
+{% endblock %}

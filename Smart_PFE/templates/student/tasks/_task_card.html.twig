@@ -1,0 +1,60 @@
+<div class="col-lg-4 col-md-6" data-task-id="{{ task.id }}">
+    <div class="meeting-item task-card" style="cursor: pointer;">
+        <div class="thumb">
+            <div class="price">
+                {% if task.status.value == 'done' %}
+                    <span style="background: #06D6A0;">✓ DONE</span>
+                {% elseif task.status.value == 'in_progress' %}
+                    <span style="background: #a12c2f;">⟳ IN PROGRESS</span>
+                {% elseif task.status.value == 'blocked' %}
+                    <span style="background: #F5A425;">⚠ BLOCKED</span>
+                {% else %}
+                    <span style="background: #666;">○ TO DO</span>
+                {% endif %}
+            </div>
+            <div onclick="openViewTaskModal({{ task.id }})">
+                <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ task.title }}">
+            </div>
+        </div>
+        <div class="down-content">
+            <div onclick="openViewTaskModal({{ task.id }})">
+                <h4>{{ task.title }}</h4>
+            </div>
+            <p>
+                <strong>Sprint:</strong> 
+                {% if task.sprint %}
+                    {{ task.sprint.name }}
+                {% else %}
+                    <span style="color: #999;">Backlog</span>
+                {% endif %}
+                <br>
+                {% if task.createdBy %}
+                    <strong>✏️ Created by:</strong> <span style="color: #667eea;">{{ task.createdBy.name }}</span><br>
+                {% endif %}
+                <strong>Priority:</strong> 
+                {% if task.priority.value == 'high' %}
+                    <span style="color: #dc2626;">High</span>
+                {% elseif task.priority.value == 'medium' %}
+                    <span style="color: #F5A425;">Medium</span>
+                {% else %}
+                    <span style="color: #a12c2f;">Low</span>
+                {% endif %}
+                <br>
+                {% if task.storyPoints %}
+                    <strong>Points:</strong> {{ task.storyPoints }}
+                {% endif %}
+            </p>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
+                <div class="main-button-red">
+                    <a href="javascript:void(0)" onclick="openViewTaskModal({{ task.id }})">👁 View</a>
+                </div>
+                {% if task.sprint and task.sprint.status.value == 'planned' or not task.sprint %}
+                    <div class="main-button-yellow">
+                        <a href="javascript:void(0)" onclick="openEditTaskModal({{ task.id }})">✏ Edit</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

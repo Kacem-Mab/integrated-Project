@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% block title %}Smart PFE - Espace Étudiant{% endblock %}</title>
+    
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900" rel="stylesheet">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/fontawesome.css') }}">
+    <link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/templatemo-edu-meeting.css') }}">
+    <link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/owl.css') }}">
+    <link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/lightbox.css') }}">
+    
+    <style>
+        /* Override pour navbar personnalisée */
+        body {
+            padding-top: 0 !important;
+        }
+        
+        .heading-page {
+            margin-top: 80px;
+        }
+        
+        /* Navbar moderne */
+        .modern-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            height: 80px;
+        }
+        
+        .modern-navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+            width: 100%;
+        }
+        
+        .modern-navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        
+        .modern-navbar-brand:hover {
+            text-decoration: none;
+        }
+        
+        .brand-icon {
+            font-size: 2rem;
+        }
+        
+        .modern-navbar-menu {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .modern-navbar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .modern-navbar-menu li a:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .modern-navbar-menu li.active a {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-logout-modern {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FF6B6B, #FFE66D);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-logout-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 992px) {
+            .modern-navbar-menu {
+                display: none;
+            }
+        }
+    </style>
+    
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    
+    <!-- Navbar moderne -->
+    <nav class="modern-navbar">
+        <div class="modern-navbar-container">
+            <a href="{{ path('student_dashboard') }}" class="modern-navbar-brand">
+                <span class="brand-icon">🎓</span>
+                Smart PFE
+            </a>
+            <ul class="modern-navbar-menu">
+                <li class="{% if app.request.get('_route') == 'student_dashboard' %}active{% endif %}">
+                    <a href="{{ path('student_dashboard') }}">
+                        <span>🏠</span> Dashboard
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'student_offer' %}active{% endif %}">
+                    <a href="{{ path('student_offers') }}">
+                        <span>💼</span> Offers
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'student_candidature' %}active{% endif %}">
+                    <a href="{{ path('student_candidatures') }}">
+                        <span>📝</span> Applications
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'project_' %}active{% endif %}">
+                    <a href="{{ path('project_index') }}">
+                        <span>📁</span> Projects
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'student_sprint' %}active{% endif %}">
+                    <a href="{{ path('student_sprints') }}">
+                        <span>🏃</span> Sprints
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'student_task' %}active{% endif %}">
+                    <a href="{{ path('student_tasks') }}">
+                        <span>✅</span> Tasks
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'meeting_' %}active{% endif %}">
+                    <a href="{{ path('meeting_index') }}">
+                        <span>📅</span> Meetings
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'document_' %}active{% endif %}">
+                    <a href="{{ path('document_index') }}">
+                        <span>📄</span> Documents
+                    </a>
+                </li>
+                <li class="{% if app.request.get('_route') starts with 'student_profile' %}active{% endif %}">
+                    <a href="{{ path('student_profile') }}">
+                        <span>👤</span> Profile
+                    </a>
+                </li>
+            </ul>
+            <a href="{{ path('app_logout') }}" class="btn-logout-modern">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </nav>
+
+    {% block body %}{% endblock %}
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('edu-meeting-assets/js/isotope.min.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/owl-carousel.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/lightbox.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/tabs.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/video.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/slick-slider.js') }}"></script>
+    <script src="{{ asset('edu-meeting-assets/js/custom.js') }}"></script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

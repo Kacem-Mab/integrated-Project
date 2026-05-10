@@ -1,0 +1,578 @@
+{# Chatbot Widget - À inclure dans le layout principal #}
+<div id="chatbot-widget">
+    <!-- Bouton flottant -->
+    <button id="chatbot-toggle" class="chatbot-toggle" aria-label="Open chatbot">
+        <span class="chatbot-icon">💬</span>
+        <span class="chatbot-close-icon">✕</span>
+    </button>
+
+    <!-- Fenêtre de chat -->
+    <div id="chatbot-window" class="chatbot-window">
+        <div class="chatbot-header">
+            <div class="chatbot-header-content">
+                <span class="chatbot-avatar">🤖</span>
+                <div>
+                    <h3>Smart PFE Assistant</h3>
+                    <p>Aide pour offres & candidatures</p>
+                </div>
+            </div>
+            <button id="chatbot-minimize" class="chatbot-minimize">−</button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <p>Bonjour! 👋 Je suis votre assistant Smart PFE.</p>
+                    <p>Je peux vous aider avec les offres et candidatures. Posez-moi une question!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-suggestions" id="chatbot-suggestions">
+            <!-- Suggestions will be loaded here -->
+        </div>
+
+        <div class="chatbot-input-container">
+            <input 
+                type="text" 
+                id="chatbot-input" 
+                class="chatbot-input" 
+                placeholder="Tapez votre question..."
+                maxlength="500"
+            />
+            <button id="chatbot-send" class="chatbot-send">
+                <span>➤</span>
+            </button>
+        </div>
+
+        <div class="chatbot-footer">
+            <button id="chatbot-clear" class="chatbot-clear-btn">🗑️ Effacer l'historique</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Chatbot Styles */
+#chatbot-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    font-family: 'Poppins', sans-serif;
+}
+
+.chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(161, 44, 47, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.chatbot-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(161, 44, 47, 0.6);
+}
+
+.chatbot-icon,
+.chatbot-close-icon {
+    font-size: 28px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+}
+
+.chatbot-close-icon {
+    opacity: 0;
+    color: white;
+    font-size: 24px;
+}
+
+.chatbot-toggle.active .chatbot-icon {
+    opacity: 0;
+}
+
+.chatbot-toggle.active .chatbot-close-icon {
+    opacity: 1;
+}
+
+.chatbot-window {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 380px;
+    height: 550px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+}
+
+.chatbot-window.active {
+    display: flex;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chatbot-header {
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chatbot-header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chatbot-avatar {
+    font-size: 32px;
+}
+
+.chatbot-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.chatbot-header p {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.chatbot-minimize {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    transition: background 0.3s ease;
+}
+
+.chatbot-minimize:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.chatbot-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.chatbot-message {
+    display: flex;
+    gap: 10px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-avatar {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.message-content {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 15px;
+    max-width: 75%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.message-content p {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.user-message {
+    flex-direction: row-reverse;
+}
+
+.user-message .message-content {
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    color: white;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.chatbot-typing {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.chatbot-typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a12c2f;
+    animation: typing 1.4s infinite;
+}
+
+.chatbot-typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.chatbot-typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    30% {
+        transform: translateY(-10px);
+        opacity: 1;
+    }
+}
+
+.chatbot-suggestions {
+    padding: 10px 20px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.suggestion-btn {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #333;
+}
+
+.suggestion-btn:hover {
+    background: #a12c2f;
+    color: white;
+    border-color: #a12c2f;
+}
+
+.chatbot-input-container {
+    display: flex;
+    padding: 15px 20px;
+    background: white;
+    border-top: 1px solid #eee;
+    gap: 10px;
+}
+
+.chatbot-input {
+    flex: 1;
+    border: 2px solid #eee;
+    border-radius: 23px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.chatbot-input:focus {
+    border-color: #a12c2f;
+}
+
+.chatbot-send {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chatbot-send:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(161, 44, 47, 0.4);
+}
+
+.chatbot-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chatbot-footer {
+    padding: 10px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #eee;
+    text-align: center;
+}
+
+.chatbot-clear-btn {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: color 0.3s ease;
+}
+
+.chatbot-clear-btn:hover {
+    color: #a12c2f;
+}
+
+/* Scrollbar styling */
+.chatbot-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chatbot-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.chatbot-messages::-webkit-scrollbar-thumb {
+    background: #a12c2f;
+    border-radius: 3px;
+}
+
+.chatbot-messages::-webkit-scrollbar-thumb:hover {
+    background: #8a2428;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chatbot-window {
+        width: calc(100vw - 40px);
+        height: calc(100vh - 100px);
+        bottom: 80px;
+        right: 20px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.getElementById('chatbot-toggle');
+    const window = document.getElementById('chatbot-window');
+    const minimize = document.getElementById('chatbot-minimize');
+    const input = document.getElementById('chatbot-input');
+    const sendBtn = document.getElementById('chatbot-send');
+    const messagesContainer = document.getElementById('chatbot-messages');
+    const suggestionsContainer = document.getElementById('chatbot-suggestions');
+    const clearBtn = document.getElementById('chatbot-clear');
+    
+    let sessionId = 'session_' + Date.now();
+    
+    // Toggle chatbot
+    toggle.addEventListener('click', function() {
+        toggle.classList.toggle('active');
+        window.classList.toggle('active');
+        if (window.classList.contains('active')) {
+            input.focus();
+            loadSuggestions();
+        }
+    });
+    
+    minimize.addEventListener('click', function() {
+        toggle.classList.remove('active');
+        window.classList.remove('active');
+    });
+    
+    // Load suggestions
+    function loadSuggestions() {
+        fetch('/api/chatbot/suggestions')
+            .then(response => response.json())
+            .then(data => {
+                suggestionsContainer.innerHTML = '';
+                data.suggestions.forEach(suggestion => {
+                    const btn = document.createElement('button');
+                    btn.className = 'suggestion-btn';
+                    btn.textContent = suggestion;
+                    btn.addEventListener('click', () => {
+                        input.value = suggestion;
+                        sendMessage();
+                    });
+                    suggestionsContainer.appendChild(btn);
+                });
+            });
+    }
+    
+    // Send message
+    function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+        
+        // Add user message
+        addMessage(message, 'user');
+        input.value = '';
+        
+        // Show typing indicator
+        showTyping();
+        
+        // Send to backend
+        fetch('/api/chatbot/message', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                message: message,
+                sessionId: sessionId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTyping();
+            addMessage(data.response, 'bot', data.timestamp);
+        })
+        .catch(error => {
+            hideTyping();
+            addMessage('Désolé, une erreur est survenue. Veuillez réessayer.', 'bot');
+        });
+    }
+    
+    // Add message to chat
+    function addMessage(text, type, time) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chatbot-message ${type}-message`;
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = type === 'bot' ? '🤖' : '👤';
+        
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        
+        // Split by newlines and create paragraphs
+        const paragraphs = text.split('\n').filter(p => p.trim());
+        paragraphs.forEach(p => {
+            const para = document.createElement('p');
+            para.textContent = p;
+            content.appendChild(para);
+        });
+        
+        if (time) {
+            const timeSpan = document.createElement('div');
+            timeSpan.className = 'message-time';
+            timeSpan.textContent = time;
+            content.appendChild(timeSpan);
+        }
+        
+        messageDiv.appendChild(avatar);
+        messageDiv.appendChild(content);
+        messagesContainer.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Typing indicator
+    function showTyping() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chatbot-message bot-message';
+        typingDiv.id = 'typing-indicator';
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = '🤖';
+        
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        
+        const typing = document.createElement('div');
+        typing.className = 'chatbot-typing';
+        typing.innerHTML = '<span></span><span></span><span></span>';
+        
+        content.appendChild(typing);
+        typingDiv.appendChild(avatar);
+        typingDiv.appendChild(content);
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function hideTyping() {
+        const typing = document.getElementById('typing-indicator');
+        if (typing) typing.remove();
+    }
+    
+    // Event listeners
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    // Clear history
+    clearBtn.addEventListener('click', function() {
+        if (confirm('Voulez-vous vraiment effacer l\'historique?')) {
+            fetch('/api/chatbot/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ sessionId: sessionId })
+            })
+            .then(() => {
+                messagesContainer.innerHTML = '';
+                addMessage('Bonjour! 👋 Je suis votre assistant Smart PFE.\n\nJe peux vous aider avec les offres et candidatures. Posez-moi une question!', 'bot');
+                loadSuggestions();
+            });
+        }
+    });
+});
+</script>

@@ -1,0 +1,384 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comment #{{ comment.id }} - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f7fa;
+        color: #2d3748;
+        line-height: 1.6;
+    }
+
+    .admin-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-title h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+    }
+
+    .breadcrumb a {
+        color: #4f46e5;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #4338ca;
+    }
+
+    .btn-secondary {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .btn-secondary:hover {
+        background: #d1d5db;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .detail-row {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    .detail-value {
+        color: #1a202c;
+        font-size: 0.95rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-project { background: #dbeafe; color: #1e40af; }
+    .badge-task { background: #fef3c7; color: #92400e; }
+    .badge-meeting { background: #d1fae5; color: #065f46; }
+    .badge-sprint { background: #e0e7ff; color: #3730a3; }
+    .badge-document { background: #fce7f3; color: #9f1239; }
+
+    .comment-content {
+        background: #f9fafb;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .action-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .action-list .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .divider {
+        height: 1px;
+        background: #e5e7eb;
+        margin: 1.5rem 0;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    @media (max-width: 968px) {
+        .admin-container {
+            padding: 1rem;
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-row {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions .btn {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+<div class="admin-container">
+    <div class="page-header">
+        <div class="page-title">
+            <div>
+                <h1>💬 Comment #{{ comment.id }}</h1>
+                <div class="breadcrumb">
+                    <a href="{{ path('admin_dashboard') }}">Dashboard</a>
+                    <span>/</span>
+                    <a href="{{ path('admin_comments') }}">Comments</a>
+                    <span>/</span>
+                    <span>#{{ comment.id }}</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{{ path('admin_comments') }}" class="btn btn-secondary">
+                    ← Back to List
+                </a>
+                <a href="{{ path('admin_comment_edit', {'id': comment.id}) }}" class="btn btn-warning">
+                    ✏️ Edit
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            ✓ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-error">
+            ⚠ {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="content-grid">
+        <!-- Main Content -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Comment Details</h3>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">ID:</div>
+                    <div class="detail-value">#{{ comment.id }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Author:</div>
+                    <div class="detail-value">
+                        <strong>{{ comment.author.name }}</strong>
+                        <br>
+                        <small style="color: #6b7280;">{{ comment.author.email }}</small>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Type:</div>
+                    <div class="detail-value">
+                        <span class="badge badge-{{ comment.commentableType.value }}">
+                            {{ comment.commentableType.value }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Element ID:</div>
+                    <div class="detail-value">#{{ comment.commentableId }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Created:</div>
+                    <div class="detail-value">{{ comment.createdAt|date('F d, Y \\a\\t H:i') }}</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-header">
+                    <h3 class="card-title">Content</h3>
+                </div>
+                <div class="comment-content">{{ comment.content }}</div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Actions</h3>
+                </div>
+
+                <div class="action-list">
+                    <a href="{{ path('admin_comment_edit', {'id': comment.id}) }}" class="btn btn-warning">
+                        ✏️ Edit Comment
+                    </a>
+                </div>
+
+                <div class="divider"></div>
+
+                <form method="post" action="{{ path('admin_comment_delete', {'id': comment.id}) }}" onsubmit="return confirm('Are you sure you want to delete this comment? This action cannot be undone.');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">
+                        🗑️ Delete Comment
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">Quick Links</h3>
+                </div>
+
+                <div class="action-list">
+                    <a href="{{ path('admin_comments') }}" class="btn btn-primary">
+                        👁️ View All Comments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+{% endblock %}

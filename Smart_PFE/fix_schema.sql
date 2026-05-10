@@ -1,0 +1,40 @@
+-- Fix schema issues for Smart PFE
+
+-- Fix sprints table
+ALTER TABLE sprints MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+ALTER TABLE sprints MODIFY COLUMN start_date DATE DEFAULT NULL;
+ALTER TABLE sprints MODIFY COLUMN end_date DATE DEFAULT NULL;
+ALTER TABLE sprints MODIFY COLUMN ai_recommendations JSON DEFAULT NULL;
+
+-- Fix users table (competences column)
+ALTER TABLE users MODIFY COLUMN competences JSON DEFAULT NULL;
+
+-- Fix meetings table
+ALTER TABLE meetings MODIFY COLUMN meeting_type VARCHAR(50) DEFAULT NULL;
+ALTER TABLE meetings MODIFY COLUMN location VARCHAR(255) DEFAULT NULL;
+ALTER TABLE meetings MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+ALTER TABLE meetings MODIFY COLUMN meeting_link VARCHAR(500) DEFAULT NULL;
+ALTER TABLE meetings MODIFY COLUMN ai_summary_generated_at DATETIME DEFAULT NULL;
+
+-- Fix meeting_reports table
+ALTER TABLE meeting_reports MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+
+-- Fix tasks table
+ALTER TABLE tasks MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+ALTER TABLE tasks MODIFY COLUMN priority VARCHAR(50) DEFAULT NULL;
+ALTER TABLE tasks MODIFY COLUMN deadline DATE DEFAULT NULL;
+
+-- Fix projects table
+ALTER TABLE projects MODIFY COLUMN project_type VARCHAR(255) DEFAULT NULL;
+ALTER TABLE projects MODIFY COLUMN join_code VARCHAR(10) DEFAULT NULL;
+ALTER TABLE projects MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+
+-- Fix candidatures table
+ALTER TABLE candidatures MODIFY COLUMN cv_path VARCHAR(255) DEFAULT NULL;
+ALTER TABLE candidatures MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;
+ALTER TABLE candidatures MODIFY COLUMN portfolio_url VARCHAR(255) DEFAULT NULL;
+ALTER TABLE candidatures MODIFY COLUMN interview_date DATE DEFAULT NULL;
+
+-- Fix project_offers table
+ALTER TABLE project_offers MODIFY COLUMN deadline DATE DEFAULT NULL;
+ALTER TABLE project_offers MODIFY COLUMN status VARCHAR(50) DEFAULT NULL;

@@ -1,0 +1,68 @@
+═══════════════════════════════════════════════════════════════
+                    URLS POUR LES TESTS
+═══════════════════════════════════════════════════════════════
+
+🧪 TESTS RAPIDES (Copier-Coller dans le navigateur)
+
+───────────────────────────────────────────────────────────────
+1️⃣  EXPORT EXCEL
+───────────────────────────────────────────────────────────────
+
+Projects:
+http://127.0.0.1:8000/projects
+→ Cliquer bouton vert "Export Excel"
+
+Comments:
+http://127.0.0.1:8000/comments/by/project/6
+→ Cliquer bouton vert "Export Excel"
+
+Documents:
+http://127.0.0.1:8000/documents
+→ Cliquer bouton vert "Export Excel"
+
+───────────────────────────────────────────────────────────────
+2️⃣  TIMELINE
+───────────────────────────────────────────────────────────────
+
+http://127.0.0.1:8000/projects/6
+→ Cliquer "View Timeline"
+
+───────────────────────────────────────────────────────────────
+3️⃣  VOICE COMMENTS
+───────────────────────────────────────────────────────────────
+
+Nouveau commentaire:
+http://127.0.0.1:8000/comments/new/project/6
+→ Cliquer "Voice"
+→ Parler : "This is a test comment"
+
+Réponse:
+http://127.0.0.1:8000/comments/by/project/6
+→ Cliquer "Reply" sur un commentaire
+→ Cliquer "Voice"
+
+═══════════════════════════════════════════════════════════════
+
+📋 ORDRE DE DÉMONSTRATION
+
+1. Voice Comments (le plus impressionnant)
+   http://127.0.0.1:8000/comments/new/project/6
+
+2. Timeline (visuel et moderne)
+   http://127.0.0.1:8000/projects/6
+
+3. Export Excel (professionnel)
+   http://127.0.0.1:8000/projects
+
+═══════════════════════════════════════════════════════════════
+
+⚡ COMMANDES AVANT TESTS
+
+php bin/console cache:clear
+symfony server:start
+
+═══════════════════════════════════════════════════════════════
+
+✅ BONNE CHANCE! 🚀
+
+═══════════════════════════════════════════════════════════════

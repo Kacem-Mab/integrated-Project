@@ -1,0 +1,265 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add User - Admin Dashboard
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.admin-single-page {
+			min-height: 100vh;
+			background-color: #f8fafc;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.admin-header {
+			background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+			padding: 1rem 2rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			color: white;
+			box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+		}
+
+		.admin-brand {
+			font-size: 1.5rem;
+			font-weight: 800;
+			background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			text-decoration: none;
+		}
+
+		.btn-back {
+			color: rgba(255, 255, 255, 0.8);
+			text-decoration: none;
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			transition: color 0.2s;
+		}
+
+		.btn-back:hover {
+			color: white;
+		}
+
+		.main-content {
+			flex: 1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			padding: 2rem;
+		}
+
+		.form-container {
+			background: white;
+			border-radius: 16px;
+			padding: 2.5rem;
+			box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+			width: 100%;
+			max-width: 600px;
+		}
+
+		.page-header {
+			margin-bottom: 2rem;
+			text-align: center;
+		}
+
+		.page-title {
+			font-size: 1.875rem;
+			font-weight: 800;
+			color: #0f172a;
+			margin-bottom: 0.5rem;
+		}
+
+		.page-subtitle {
+			color: #64748b;
+		}
+
+		.form-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.form-label {
+			display: block;
+			font-weight: 600;
+			color: #334155;
+			margin-bottom: 0.5rem;
+		}
+
+		.form-control {
+			width: 100%;
+			padding: 0.75rem 1rem;
+			border: 1px solid #cbd5e1;
+			border-radius: 8px;
+			font-family: inherit;
+			/* font-size: 1rem; */
+			transition: border-color 0.2s, box-shadow 0.2s;
+		}
+
+		.form-control:focus {
+			outline: none;
+			border-color: #0ea5e9;
+			box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+		}
+
+		.form-check {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			margin-bottom: 1rem;
+			padding: 0.75rem;
+			border: 1px solid #e2e8f0;
+			border-radius: 8px;
+			background: #f8fafc;
+		}
+
+		.form-check-input {
+			width: 1.25rem;
+			height: 1.25rem;
+			accent-color: #0ea5e9;
+		}
+
+		.form-check-label {
+			font-weight: 500;
+			color: #334155;
+		}
+
+		.btn-submit {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			padding: 1rem;
+			background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			font-size: 1rem;
+			cursor: pointer;
+			transition: transform 0.2s, box-shadow 0.2s;
+			margin-top: 1rem;
+		}
+
+		.btn-submit:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.3);
+		}
+
+		.form-error {
+			color: #ef4444;
+			font-size: 0.875rem;
+			margin-top: 0.25rem;
+		}
+
+		/* Customize select for multiple roles */
+		select.form-control[multiple] {
+			height: auto;
+			min-height: 100px;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+	<div class="admin-single-page">
+		<header class="admin-header">
+			<a href="{{ path('admin_dashboard') }}" class="admin-brand">Smart-PFE</a>
+			<a href="{{ path('admin_users') }}" class="btn-back">
+				<span>←</span>
+				Back to Users
+			</a>
+		</header>
+
+		<main class="main-content">
+			<div class="form-container">
+				<div class="page-header">
+					<h1 class="page-title">Create New User</h1>
+					<p class="page-subtitle">Add a new user to the platform manually</p>
+				</div>
+
+				{{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+				<div class="form-group">
+					{{ form_label(form.name, null, {'label_attr': {'class': 'form-label'}}) }}
+					{{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
+					<div class="form-error">
+						{{ form_errors(form.name) }}
+					</div>
+				</div>
+
+				<div class="form-group">
+					{{ form_label(form.email, null, {'label_attr': {'class': 'form-label'}}) }}
+					{{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+					<div class="form-error">
+						{{ form_errors(form.email) }}
+					</div>
+				</div>
+
+				<div class="form-group">
+					{{ form_label(form.phone, null, {'label_attr': {'class': 'form-label'}}) }}
+					{{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+					<div class="form-error">
+						{{ form_errors(form.phone) }}
+					</div>
+				</div>
+
+				<div class="form-group">
+					{{ form_label(form.plainPassword.first, null, {'label_attr': {'class': 'form-label'}}) }}
+					{{ form_widget(form.plainPassword.first, {'attr': {'class': 'form-control'}}) }}
+					<div class="form-error">
+						{{ form_errors(form.plainPassword.first) }}
+					</div>
+				</div>
+
+				<div class="form-group">
+					{{ form_label(form.plainPassword.second, null, {'label_attr': {'class': 'form-label'}}) }}
+					{{ form_widget(form.plainPassword.second, {'attr': {'class': 'form-control'}}) }}
+				</div>
+
+				<div class="form-group">
+					<label class="form-label">User Role</label>
+					{{ form_widget(form.roles, {'attr': {'class': 'form-control'}}) }}
+					<div class="form-error">
+						{{ form_errors(form.roles) }}
+					</div>
+					<div style="font-size: 0.8rem; color: #64748b; margin-top: 0.5rem;">
+						Hold Ctrl (Windows) or Command (Mac) to select multiple roles.
+					</div>
+				</div>
+
+				<div class="form-group">
+					<div class="form-check">
+						{{ form_widget(form.isVerified, {'attr': {'class': 'form-check-input'}}) }}
+						{{ form_label(form.isVerified, null, {'label_attr': {'class': 'form-check-label'}}) }}
+					</div>
+					<div class="form-help" style="margin-left: 2.25rem; font-size: 0.8rem; color: #64748b;">
+						{{ form_help(form.isVerified) }}
+					</div>
+				</div>
+
+				<div class="form-group">
+					<div class="form-check">
+						{{ form_widget(form.isActive, {'attr': {'class': 'form-check-input'}}) }}
+						{{ form_label(form.isActive, null, {'label_attr': {'class': 'form-check-label'}}) }}
+					</div>
+				</div>
+
+				<button type="submit" class="btn-submit">
+					Create User
+				</button>
+
+				{{ form_end(form) }}
+			</div>
+		</main>
+	</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,387 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}Create Sprint - {{ project.title }} - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+.modern-form-control {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.modern-form-control:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.modern-form-control::placeholder {
+    color: #9ca3af;
+}
+
+.modern-form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+.form-error {
+    color: #FF6B6B;
+    font-size: 0.875rem;
+    margin-top: 8px;
+    display: block;
+}
+
+textarea.modern-form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+select.modern-form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 45px;
+}
+
+input[type="date"].modern-form-control,
+input[type="datetime-local"].modern-form-control {
+    cursor: pointer;
+}
+
+.char-counter {
+    font-size: 0.85rem;
+    color: #999;
+    text-align: right;
+    margin-top: 5px;
+}
+
+.char-counter.warning {
+    color: #F5A425;
+}
+
+.char-counter.danger {
+    color: #FF6B6B;
+}
+
+.form-field-wrapper {
+    position: relative;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.recommendation-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.recommendation-card:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateX(5px);
+}
+
+.recommendation-card:last-child {
+    margin-bottom: 0;
+}
+
+.skill-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-right: 8px;
+    margin-top: 5px;
+}
+
+.score-badge {
+    background: rgba(6, 214, 160, 0.9);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>New Sprint</h6>
+              <h2>Create Sprint</h2>
+              <p>Plan your next sprint for {{ project.title }} by defining goals and dates.</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="#form">Fill the form</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="form">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="row">
+            <div class="col-lg-8 offset-lg-2">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: #1f272b; margin-bottom: 30px;">Plan your next sprint</h3>
+                
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.name, 'Sprint Name', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    <div class="form-field-wrapper">
+                        {{ form_widget(form.name, {'attr': {'class': 'modern-form-control', 'placeholder': 'Ex: Sprint 1 - Core Features Development', 'data-max-length': '100'}}) }}
+                        <div class="char-counter" data-counter-for="name">0 / 100 characters</div>
+                    </div>
+                    {{ form_errors(form.name) }}
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.goal, 'Sprint Goal', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    <div class="form-field-wrapper">
+                        {{ form_widget(form.goal, {'attr': {'class': 'modern-form-control', 'placeholder': 'Describe the main goal of this sprint...', 'data-max-length': '500', 'id': 'sprint-goal-input'}}) }}
+                        <div class="char-counter" data-counter-for="goal">0 / 500 characters</div>
+                    </div>
+                    {{ form_errors(form.goal) }}
+                    
+                    <!-- AI Recommendations Container -->
+                    <div id="ai-recommendations" style="display: none; margin-top: 15px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                            <span style="font-size: 1.5rem;">🤖</span>
+                            <strong style="font-size: 1.1rem;">AI Recommendations</strong>
+                            <div id="ai-loading" style="display: none; margin-left: auto;">
+                                <div style="width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 0.8s linear infinite;"></div>
+                            </div>
+                        </div>
+                        <div id="recommendations-content"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div style="margin-bottom: 25px;">
+                            {{ form_label(form.startDate, 'Start Date', {'label_attr': {'class': 'modern-form-label'}}) }}
+                            {{ form_widget(form.startDate, {'attr': {'class': 'modern-form-control'}}) }}
+                            {{ form_errors(form.startDate) }}
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div style="margin-bottom: 25px;">
+                            {{ form_label(form.endDate, 'End Date', {'label_attr': {'class': 'modern-form-label'}}) }}
+                            {{ form_widget(form.endDate, {'attr': {'class': 'modern-form-control'}}) }}
+                            {{ form_errors(form.endDate) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="main-button-red" style="flex: 1;">
+                        ✓ Create Sprint
+                    </button>
+                    <a href="{{ path('supervisor_sprint_list', {projectId: project.id}) }}" class="main-button-yellow" style="flex: 1; text-align: center;">
+                        Cancel
+                    </a>
+                </div>
+
+                {{ form_end(form) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter functionality
+    const fields = document.querySelectorAll('[data-max-length]');
+    
+    fields.forEach(field => {
+        const maxLength = parseInt(field.getAttribute('data-max-length'));
+        const fieldName = field.name.split('[').pop().replace(']', '');
+        const counter = document.querySelector(`[data-counter-for="${fieldName}"]`);
+        
+        if (counter) {
+            // Update counter on input
+            field.addEventListener('input', function() {
+                const currentLength = this.value.length;
+                counter.textContent = `${currentLength} / ${maxLength} characters`;
+                
+                // Change color based on usage
+                counter.classList.remove('warning', 'danger');
+                if (currentLength > maxLength * 0.9) {
+                    counter.classList.add('danger');
+                } else if (currentLength > maxLength * 0.7) {
+                    counter.classList.add('warning');
+                }
+            });
+            
+            // Initialize counter
+            field.dispatchEvent(new Event('input'));
+        }
+    });
+    
+    // AI Recommendations - Real-time analysis
+    const goalInput = document.getElementById('sprint-goal-input');
+    const recommendationsContainer = document.getElementById('ai-recommendations');
+    const recommendationsContent = document.getElementById('recommendations-content');
+    const loadingIndicator = document.getElementById('ai-loading');
+    const projectId = {{ project.id }};
+    
+    let debounceTimer;
+    let lastAnalyzedText = '';
+    
+    if (goalInput) {
+        goalInput.addEventListener('input', function() {
+            const description = this.value.trim();
+            
+            // Clear previous timer
+            clearTimeout(debounceTimer);
+            
+            // Hide recommendations if text is too short
+            if (description.length < 3) {
+                recommendationsContainer.style.display = 'none';
+                return;
+            }
+            
+            // Don't analyze if text hasn't changed significantly
+            if (description === lastAnalyzedText) {
+                return;
+            }
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            recommendationsContainer.style.display = 'block';
+            recommendationsContent.innerHTML = '<p style="margin: 0; opacity: 0.9;">Analyzing sprint goal...</p>';
+            
+            // Debounce API call (wait 500ms after user stops typing)
+            debounceTimer = setTimeout(() => {
+                analyzeSprintGoal(description);
+            }, 500);
+        });
+    }
+    
+    function analyzeSprintGoal(description) {
+        lastAnalyzedText = description;
+        
+        fetch('{{ path('supervisor_sprint_analyze_description') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                projectId: projectId,
+                description: description
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingIndicator.style.display = 'none';
+            
+            if (data.success) {
+                if (data.recommendations && data.recommendations.length > 0) {
+                    displayRecommendations(data.recommendations);
+                } else {
+                    recommendationsContent.innerHTML = `
+                        <p style="margin: 0; opacity: 0.9;">
+                            <span style="font-size: 1.2rem;">👥</span> 
+                            ${data.message || 'No specific skills detected. This will be a team sprint.'}
+                        </p>
+                    `;
+                }
+            } else {
+                recommendationsContent.innerHTML = `
+                    <p style="margin: 0; opacity: 0.9;">
+                        <span style="font-size: 1.2rem;">ℹ️</span> 
+                        ${data.message || 'Unable to analyze sprint goal.'}
+                    </p>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error analyzing sprint goal:', error);
+            loadingIndicator.style.display = 'none';
+            recommendationsContent.innerHTML = `
+                <p style="margin: 0; opacity: 0.9;">
+                    <span style="font-size: 1.2rem;">⚠️</span> 
+                    Unable to get recommendations. Please try again.
+                </p>
+            `;
+        });
+    }
+    
+    function displayRecommendations(recommendations) {
+        let html = '<div style="margin-bottom: 10px; opacity: 0.9;">Based on the sprint goal, we recommend:</div>';
+        
+        recommendations.forEach((rec, index) => {
+            const percentage = Math.round(rec.score * 100);
+            
+            html += `
+                <div class="recommendation-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <strong style="font-size: 1.05rem;">${rec.user.name}</strong>
+                            <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 3px;">${rec.user.email}</div>
+                        </div>
+                        <span class="score-badge">${percentage}% Match</span>
+                    </div>
+                    ${rec.matchedSkills && rec.matchedSkills.length > 0 ? `
+                        <div style="margin-top: 10px;">
+                            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 5px;">Matched Skills:</div>
+                            <div>
+                                ${rec.matchedSkills.map(skill => `<span class="skill-badge">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${rec.reason ? `
+                        <div style="margin-top: 10px; font-size: 0.9rem; opacity: 0.9; font-style: italic;">
+                            💡 ${rec.reason}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        
+        recommendationsContent.innerHTML = html;
+    }
+});
+</script>
+{% endblock %}

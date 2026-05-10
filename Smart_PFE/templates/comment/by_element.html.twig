@@ -1,0 +1,836 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Comments for {{ type }} #{{ elementId }} - Smart PFE{% endblock %}
+
+{% block body %}
+
+{# Macro récursive pour afficher les commentaires et leurs réponses #}
+{% macro display_comment(comment, level, app) %}
+  <div class="comment-card" style="margin-left: {{ level * 30 }}px;">
+    <div class="comment-header">
+      <div class="author-section">
+        <div class="author-avatar">
+          {{ comment.author ? comment.author.name|slice(0, 1)|upper : 'U' }}
+        </div>
+        <div class="author-info">
+          <h5>{{ comment.author ? comment.author.name : 'Unknown User' }}</h5>
+          <span class="comment-date">
+            <i class="fa fa-calendar"></i> {{ comment.createdAt|date('M d, Y \\a\\t H:i') }}
+            {% if level > 0 %}
+            <span class="reply-indicator"><i class="fa fa-reply"></i> Reply</span>
+            {% endif %}
+          </span>
+        </div>
+      </div>
+      <div class="comment-badges">
+        {% if comment.commentType %}
+        <span class="badge badge-type-{{ comment.commentType }}">
+          {% if comment.commentType == 'correction' %}🔧
+          {% elseif comment.commentType == 'suggestion' %}💡
+          {% elseif comment.commentType == 'validation' %}✅
+          {% else %}❓{% endif %}
+          {{ comment.commentType|title }}
+        </span>
+        {% endif %}
+        {% if comment.target %}
+        <span class="badge badge-target">
+          {% if comment.target == 'code' %}💻
+          {% elseif comment.target == 'design' %}🎨
+          {% elseif comment.target == 'database' %}🗄️
+          {% else %}📝{% endif %}
+          {{ comment.target|title }}
+        </span>
+        {% endif %}
+        {% if comment.importance %}
+        <span class="badge badge-importance-{{ comment.importance }}">
+          {% if comment.importance == 'urgent' %}🔴
+          {% elseif comment.importance == 'medium' %}🟡
+          {% else %}🟢{% endif %}
+          {{ comment.importance|title }}
+        </span>
+        {% endif %}
+        {% if comment.sentiment %}
+        <span class="badge badge-sentiment-{{ comment.sentiment }}">
+          {% if comment.sentiment == 'positive' %}😊
+          {% elseif comment.sentiment == 'negative' %}😠
+          {% else %}😐{% endif %}
+          {{ comment.sentiment|title }}
+        </span>
+        {% endif %}
+        {% if comment.urlVerification %}
+        <div class="url-verification" style="margin-top: 5px; font-size: 11px; padding: 4px 8px; border-radius: 5px; background: #fff8e1; color: #856404; display: inline-block;">
+          {{ comment.urlVerification }}
+        </div>
+        {% endif %}
+      </div>
+      {% if app.user and (comment.author == app.user or is_granted('ROLE_ADMIN')) %}
+      <div class="comment-actions">
+        <a href="{{ path('comment_edit', {'id': comment.id}) }}" class="btn-action edit" title="Edit">
+          <i class="fa fa-edit"></i>
+        </a>
+        <form method="post" action="{{ path('comment_delete', {'id': comment.id}) }}" style="display: inline;" onsubmit="return confirm('Delete this comment?');">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
+          <button type="submit" class="btn-action delete" title="Delete">
+            <i class="fa fa-trash"></i>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% if comment.subject %}
+    <div class="comment-subject">
+      <h4>{{ comment.subject }}</h4>
+    </div>
+    {% endif %}
+    <div class="comment-body" id="comment-content-{{ comment.id }}">
+      {{ comment.content|nl2br }}
+    </div>
+    <div class="comment-translation" id="translation-{{ comment.id }}" style="display: none; margin-top: 10px; padding: 10px; background: #f0f8ff; border-left: 3px solid #4ECDC4; border-radius: 5px;">
+      <strong>🌍 Translation:</strong>
+      <div class="translation-content"></div>
+    </div>
+    {% if comment.reference %}
+    <div class="comment-reference">
+      <i class="fa fa-link"></i> <a href="{{ comment.reference }}" target="_blank">{{ comment.reference }}</a>
+    </div>
+    {% endif %}
+    <div class="comment-footer">
+      <a href="{{ path('comment_reply', {'id': comment.id}) }}" class="btn-action reply">
+        <i class="fa fa-reply"></i> Reply
+      </a>
+      <button onclick="translateComment({{ comment.id }}, 'fr')" class="btn-action translate" title="Translate to French">
+        <i class="fa fa-language"></i> FR
+      </button>
+      <button onclick="translateComment({{ comment.id }}, 'en')" class="btn-action translate" title="Translate to English">
+        <i class="fa fa-language"></i> EN
+      </button>
+      <button onclick="translateComment({{ comment.id }}, 'ar')" class="btn-action translate" title="Translate to Arabic">
+        <i class="fa fa-language"></i> AR
+      </button>
+      {% set repliesCount = comment.getReplies()|length %}
+      {% if repliesCount > 0 %}
+      <span class="replies-count">
+        <i class="fa fa-comments"></i> {{ repliesCount }} {{ repliesCount > 1 ? 'replies' : 'reply' }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+  
+  {# Afficher récursivement les réponses #}
+  {% if comment.getReplies()|length > 0 %}
+    {% for reply in comment.getReplies() %}
+      {{ _self.display_comment(reply, level + 1, app) }}
+    {% endfor %}
+  {% endif %}
+{% endmacro %}
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>💬 Project Comments</h2>
+            <p style="margin-top: 10px;">
+              <span style="display: inline-block; padding: 8px 20px; background: #f5a425; color: white; border-radius: 25px; font-size: 14px; font-weight: 600;">
+                <i class="fa fa-tag"></i> {{ type|upper }} #{{ elementId }}
+              </span>
+            </p>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="col-lg-12" style="margin-bottom: 30px;">
+          <div class="comment-actions-bar">
+            <a href="{{ path('comment_new_for_element', {'type': type, 'id': elementId}) }}" class="main-button-red">
+              <i class="fa fa-plus"></i> Add Comment
+            </a>
+            {% if is_granted('ROLE_SUPERVISOR') %}
+            <a href="{{ path('supervisor_project_detail', {'id': elementId}) }}" class="main-button-gray">
+              <i class="fa fa-arrow-left"></i> Back to Project
+            </a>
+            <a href="{{ path('supervisor_projects') }}" class="main-button-gray">
+              <i class="fa fa-folder"></i> All Projects
+            </a>
+            {% else %}
+            <a href="{{ path('project_show', {'id': elementId}) }}" class="main-button-gray">
+              <i class="fa fa-arrow-left"></i> Back to Project
+            </a>
+            <a href="{{ path('project_index') }}" class="main-button-gray">
+              <i class="fa fa-folder"></i> All Projects
+            </a>
+            {% endif %}
+            <a href="{{ path('comment_export_pdf') }}?type={{ type }}&id={{ elementId }}" class="main-button-pdf" target="_blank">
+              <i class="fa fa-file-pdf-o"></i> Export PDF
+            </a>
+            <a href="{{ path('comment_export_excel') }}?type={{ type }}&id={{ elementId }}" class="main-button-excel">
+              <i class="fa fa-file-excel-o"></i> Export Excel
+            </a>
+          </div>
+        </div>
+
+        {% if is_granted('ROLE_SUPERVISOR') %}
+        <div class="col-lg-12">
+          <div class="comment-count-badge">
+            <i class="fa fa-comments"></i> {{ comments|length }} Comments for this project
+          </div>
+        </div>
+        {% endif %}
+        
+        {% if comments is empty %}
+        <div class="col-lg-12">
+          <div class="empty-state">
+            <i class="fa fa-comments-o"></i>
+            <h3>No Comments Yet</h3>
+            <p>Be the first to comment on this {{ type }}!</p>
+            <a href="{{ path('comment_new_for_element', {'type': type, 'id': elementId}) }}" class="main-button-red">
+              <i class="fa fa-plus"></i> Add First Comment
+            </a>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-lg-12">
+          <div class="comments-count">
+            <h4><i class="fa fa-comments"></i> {{ comments|length }} Comment{{ comments|length > 1 ? 's' : '' }}</h4>
+          </div>
+        </div>
+        
+        {% for comment in comments %}
+        <div class="col-lg-12">
+          {{ _self.display_comment(comment, 0, app) }}
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+/* Action Bar */
+.comment-actions-bar {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.main-button-red {
+    background: #f5a425;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.main-button-red:hover {
+    background: #e09416;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(245, 164, 37, 0.3);
+}
+
+.main-button-gray {
+    background: #6c757d;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+}
+
+.main-button-gray:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(108, 117, 125, 0.3);
+}
+
+.main-button-pdf {
+    background: #dc3545;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+}
+
+.main-button-pdf:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+}
+
+.main-button-excel {
+    background: #28a745;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+}
+
+.main-button-excel:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);
+}
+
+/* Alerts */
+.alert {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert i {
+    font-size: 20px;
+}
+
+/* Empty State */
+.empty-state {
+    background: white;
+    border-radius: 15px;
+    padding: 80px 40px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.empty-state i {
+    font-size: 100px;
+    color: #ddd;
+    margin-bottom: 25px;
+}
+
+.empty-state h3 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+/* Comments Count */
+.comments-count {
+    background: white;
+    border-radius: 10px;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.comments-count h4 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+.comments-count i {
+    color: #f5a425;
+    margin-right: 10px;
+}
+
+/* Comment Card */
+.comment-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border-left: 4px solid #f5a425;
+}
+
+.comment-card:hover {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transform: translateY(-3px);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f8f9fa;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.author-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5a425, #e09416);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.author-info h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin-bottom: 5px;
+}
+
+.comment-date {
+    font-size: 13px;
+    color: #999;
+}
+
+.comment-date i {
+    margin-right: 5px;
+}
+
+.comment-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.badge {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.badge-type-correction {
+    background: #dc3545;
+    color: white;
+}
+
+.badge-type-suggestion {
+    background: #ffc107;
+    color: #000;
+}
+
+.badge-type-validation {
+    background: #28a745;
+    color: white;
+}
+
+.badge-type-question {
+    background: #17a2b8;
+    color: white;
+}
+
+.badge-target {
+    background: rgba(245, 164, 37, 0.2);
+    color: #f5a425;
+}
+
+.badge-importance-urgent {
+    background: #dc3545;
+    color: white;
+}
+
+.badge-importance-medium {
+    background: #ffc107;
+    color: #000;
+}
+
+.badge-importance-low {
+    background: #28a745;
+    color: white;
+}
+
+.comment-subject {
+    margin-bottom: 15px;
+}
+
+.comment-subject h4 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+.comment-body {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.comment-reference {
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-left: 3px solid #f5a425;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.comment-reference a {
+    color: #f5a425;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.comment-reference a:hover {
+    text-decoration: underline;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: white;
+}
+
+.btn-action.edit {
+    background: #ffc107;
+}
+
+.btn-action.edit:hover {
+    background: #e0a800;
+    transform: scale(1.1);
+}
+
+.btn-action.delete {
+    background: #dc3545;
+}
+
+.btn-action.delete:hover {
+    background: #c82333;
+    transform: scale(1.1);
+}
+
+.btn-action.reply {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-action.reply:hover {
+    background: #138496;
+    transform: scale(1.1);
+}
+
+.btn-action.translate {
+    background: #4ECDC4;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 5px;
+}
+
+.btn-action.translate:hover {
+    background: #06D6A0;
+    transform: translateY(-2px);
+}
+
+.comment-footer {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #f8f9fa;
+}
+
+.replies-count {
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+}
+
+.replies-count i {
+    color: #17a2b8;
+    margin-right: 5px;
+}
+
+.reply-indicator {
+    margin-left: 10px;
+    color: #17a2b8;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.reply-indicator i {
+    margin-right: 5px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .comment-actions-bar {
+        flex-direction: column;
+    }
+    
+    .main-button-red,
+    .main-button-gray {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .empty-state {
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 70px;
+    }
+    
+    .empty-state h3 {
+        font-size: 22px;
+    }
+}
+
+/* Sentiment Badges */
+.badge-sentiment-positive {
+    background: #d4edda;
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.badge-sentiment-negative {
+    background: #f8d7da;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+}
+
+.badge-sentiment-neutral {
+    background: #e9ecef;
+    color: #6c757d;
+    border: 1px solid #6c757d;
+}
+</style>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Performance utilities -->
+<script src="{{ asset('js/performance-utils.js') }}"></script>
+
+<script>
+// Analyser le sentiment avec l'API HuggingFace
+document.addEventListener('DOMContentLoaded', function() {
+    // Trouver tous les commentaires
+    const comments = document.querySelectorAll('[id^="comment-content-"]');
+    
+    comments.forEach(function(commentElement) {
+        const commentId = commentElement.id.replace('comment-content-', '');
+        
+        // Appeler l'API pour analyser le sentiment
+        fetch(`/comments/${commentId}/sentiment`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.sentiment) {
+                    const sentiment = data.sentiment;
+                    let sentimentIcon, sentimentColor, sentimentText;
+                    
+                    if (sentiment === 'positive') {
+                        sentimentIcon = '😊';
+                        sentimentColor = '#28a745';
+                        sentimentText = 'Positive';
+                    } else if (sentiment === 'negative') {
+                        sentimentIcon = '😠';
+                        sentimentColor = '#dc3545';
+                        sentimentText = 'Negative';
+                    } else {
+                        sentimentIcon = '😐';
+                        sentimentColor = '#6c757d';
+                        sentimentText = 'Neutral';
+                    }
+                    
+                    // Créer le badge de sentiment
+                    const badge = document.createElement('span');
+                    badge.className = 'sentiment-badge sentiment-' + sentiment;
+                    badge.style.cssText = `
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                        padding: 4px 10px;
+                        border-radius: 12px;
+                        font-size: 11px;
+                        font-weight: 600;
+                        background: ${sentimentColor}20;
+                        color: ${sentimentColor};
+                        border: 1px solid ${sentimentColor};
+                        margin-left: 10px;
+                    `;
+                    badge.innerHTML = sentimentIcon + ' ' + sentimentText;
+                    badge.title = 'AI Sentiment Analysis';
+                    
+                    // Ajouter le badge après le nom de l'auteur
+                    const authorInfo = commentElement.closest('.comment-card').querySelector('.author-info h5');
+                    if (authorInfo) {
+                        authorInfo.appendChild(badge);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Sentiment analysis error:', error);
+            });
+    });
+});
+
+// Fonction de traduction simple avec API gratuite (avec cache et debouncing)
+const translateComment = debounce(async function(commentId, targetLang) {
+    const contentElement = document.getElementById('comment-content-' + commentId);
+    const translationElement = document.getElementById('translation-' + commentId);
+    
+    if (!contentElement || !translationElement) {
+        console.error('Elements not found');
+        return;
+    }
+    
+    // Récupérer le texte brut (sans HTML)
+    const text = contentElement.innerText || contentElement.textContent;
+    
+    if (!text || text.trim() === '') {
+        alert('No content to translate');
+        return;
+    }
+    
+    // Vérifier le cache d'abord
+    const cacheKey = `translate_${commentId}_${targetLang}`;
+    const cached = apiCache.get(cacheKey);
+    if (cached) {
+        translationElement.style.display = 'block';
+        translationElement.querySelector('.translation-content').textContent = cached;
+        return;
+    }
+    
+    // Afficher un message de chargement
+    translationElement.style.display = 'block';
+    translationElement.querySelector('.translation-content').innerHTML = '<i class="fa fa-spinner fa-spin"></i> Translating...';
+    
+    try {
+        // Détecter la langue source
+        const textLower = text.toLowerCase();
+        let sourceLang = 'fr';
+        
+        const englishWords = ['the', 'is', 'are', 'was', 'were', 'have', 'has', 'will', 'would', 'should', 'can', 'could', 'this', 'that', 'these', 'those'];
+        const frenchWords = ['le', 'la', 'les', 'un', 'une', 'des', 'est', 'sont', 'était', 'étaient', 'avoir', 'être', 'ce', 'cette', 'ces'];
+        
+        let englishCount = 0;
+        let frenchCount = 0;
+        
+        englishWords.forEach(word => {
+            if (textLower.includes(' ' + word + ' ') || textLower.startsWith(word + ' ') || textLower.endsWith(' ' + word)) {
+                englishCount++;
+            }
+        });
+        
+        frenchWords.forEach(word => {
+            if (textLower.includes(' ' + word + ' ') || textLower.startsWith(word + ' ') || textLower.endsWith(' ' + word)) {
+                frenchCount++;
+            }
+        });
+        
+        if (englishCount > frenchCount) {
+            sourceLang = 'en';
+        }
+        
+        if (sourceLang === targetLang) {
+            translationElement.querySelector('.translation-content').innerHTML = '<em>✓ Text is already in ' + targetLang.toUpperCase() + '</em>';
+            return;
+        }
+        
+        // Utiliser cachedFetch au lieu de fetch
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+        const data = await cachedFetch(url, {}, 3600000); // Cache 1 heure
+        
+        if (data.responseData && data.responseData.translatedText) {
+            const translation = data.responseData.translatedText;
+            
+            if (translation && translation.toLowerCase().trim() !== text.toLowerCase().trim()) {
+                translationElement.querySelector('.translation-content').textContent = translation;
+                // Sauvegarder dans le cache
+                apiCache.set(cacheKey, translation, 3600000);
+            } else {
+                translationElement.querySelector('.translation-content').innerHTML = '<em>✓ Already in ' + targetLang.toUpperCase() + '</em>';
+            }
+        } else {
+            translationElement.querySelector('.translation-content').innerHTML = '<em>Translation service temporarily unavailable</em>';
+        }
+    } catch (error) {
+        console.error('Translation error:', error);
+        translationElement.querySelector('.translation-content').innerHTML = '<em>Translation error. Please try again later.</em>';
+    }
+}, 500); // Debounce 500ms
+</script>
+{% endblock %}

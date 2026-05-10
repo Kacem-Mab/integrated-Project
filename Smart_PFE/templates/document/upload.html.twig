@@ -1,0 +1,322 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Upload Document - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="section-heading">
+                <h2>Upload Document</h2>
+                <p>Add a new document to your project</p>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              {% for message in app.flashes('error') %}
+                <div class="alert alert-error">
+                  <i class="fa fa-exclamation-circle"></i> {{ message }}
+                </div>
+              {% endfor %}
+              
+              {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                  <i class="fa fa-check-circle"></i> {{ message }}
+                </div>
+              {% endfor %}
+              
+              {{ form_start(form, {'attr': {'id': 'contact', 'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+                <div class="row">
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.project, 'Select Project *') }}
+                      {{ form_widget(form.project, {'attr': {'class': 'form-control'}}) }}
+                      {{ form_errors(form.project) }}
+                      <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        Choose the project this document belongs to
+                      </small>
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.category, 'Document Category *') }}
+                      {{ form_widget(form.category, {'attr': {'class': 'form-control'}}) }}
+                      {{ form_errors(form.category) }}
+                      <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        Select the type of document (Proposal, Report, Presentation, Code, Other)
+                      </small>
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.file, 'Choose File *') }}
+                      <div class="file-upload-box">
+                        <div class="file-icon">
+                          <i class="fa fa-cloud-upload"></i>
+                        </div>
+                        {{ form_widget(form.file, {'attr': {'class': 'form-control-file'}}) }}
+                        <p class="file-info">Click to select a file or drag and drop</p>
+                      </div>
+                      {{ form_errors(form.file) }}
+                      <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        <strong>Maximum file size:</strong> 10MB<br>
+                        <strong>Allowed formats:</strong> PDF, Word (.doc, .docx), PowerPoint (.ppt, .pptx), ZIP, Images (.jpg, .png, .gif)
+                      </small>
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.description, 'Description (Optional)') }}
+                      {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 5, 'placeholder': 'Add a description for this document (optional)...'}}) }}
+                      {{ form_errors(form.description) }}
+                      <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        Provide additional details about this document
+                      </small>
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      <button type="submit" class="button">
+                        <i class="fa fa-upload"></i> Upload Document
+                      </button>
+                      <a href="{{ path('document_index') }}" class="button" style="background-color: #6c757d; margin-left: 10px;">
+                        <i class="fa fa-times"></i> Cancel
+                      </a>
+                    </fieldset>
+                  </div>
+                </div>
+              {{ form_end(form) }}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>📋 Upload Steps</h6>
+                <span>1. Select your project<br>2. Choose document category<br>3. Select file to upload<br>4. Add description (optional)</span>
+              </li>
+              <li>
+                <h6>📁 File Requirements</h6>
+                <span>Maximum size: 10MB per file</span>
+              </li>
+              <li>
+                <h6>✅ Supported Formats</h6>
+                <span>PDF, Word, PowerPoint, ZIP, JPG, PNG, GIF</span>
+              </li>
+              <li>
+                <h6>📂 Categories</h6>
+                <span>Proposal, Report, Presentation, Code, Other</span>
+              </li>
+              <li>
+                <h6>💡 Tips</h6>
+                <span>Use clear file names and add descriptions for better organization</span>
+              </li>
+              <li>
+                <h6>❓ Need Help?</h6>
+                <span>Contact your supervisor or administrator</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+<style>
+.alert {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert i {
+    font-size: 20px;
+}
+
+.contact-us fieldset {
+    margin-bottom: 25px;
+}
+
+.contact-us fieldset label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #1e1e1e;
+    font-size: 16px;
+}
+
+.contact-us fieldset .form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.contact-us fieldset .form-control:focus {
+    border-color: #f5a425;
+    outline: none;
+    box-shadow: 0 0 10px rgba(245, 164, 37, 0.2);
+}
+
+.contact-us fieldset textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.contact-us fieldset select.form-control {
+    cursor: pointer;
+    background: white;
+}
+
+/* File Upload Box */
+.file-upload-box {
+    border: 3px dashed #f5a425;
+    border-radius: 15px;
+    padding: 40px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(245, 164, 37, 0.05), rgba(245, 139, 37, 0.05));
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+}
+
+.file-upload-box:hover {
+    border-color: #e09416;
+    background: linear-gradient(135deg, rgba(245, 164, 37, 0.1), rgba(245, 139, 37, 0.1));
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(245, 164, 37, 0.2);
+}
+
+.file-icon {
+    font-size: 60px;
+    color: #f5a425;
+    margin-bottom: 15px;
+}
+
+.file-icon i {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.file-info {
+    color: #666;
+    font-size: 14px;
+    margin: 10px 0 0 0;
+    font-weight: 500;
+}
+
+.form-control-file {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.contact-us .button {
+    display: inline-block;
+    padding: 14px 35px;
+    background-color: #f5a425;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.contact-us .button:hover {
+    background-color: #e09416;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(245, 164, 37, 0.4);
+}
+
+.contact-us .button i {
+    margin-right: 8px;
+}
+
+.form-error {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+    display: block;
+}
+
+.invalid-feedback {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+ul.form-error-list {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+}
+
+ul.form-error-list li {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Info boxes in sidebar */
+.right-info ul li {
+    margin-bottom: 20px;
+}
+
+.right-info ul li h6 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin-bottom: 8px;
+}
+
+.right-info ul li span {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+}
+</style>
+
+{% endblock %}

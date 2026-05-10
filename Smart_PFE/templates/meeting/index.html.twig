@@ -1,0 +1,5 @@
+{% if is_granted('ROLE_SUPERVISOR') %}
+    {% include 'meeting/index_supervisor.html.twig' %}
+{% else %}
+    {% include 'meeting/index_student.html.twig' %}
+{% endif %}

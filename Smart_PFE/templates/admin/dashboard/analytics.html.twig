@@ -1,0 +1,799 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analytics Avancées - Smart PFE{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent-primary: #a12c2f;
+    --accent-secondary: #d63447;
+    --accent-success: #22c55e;
+    --accent-warning: #eab308;
+    --accent-danger: #ef4444;
+    --border-color: #e2e8f0;
+    --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.admin-sidebar {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color: white;
+    padding: 2rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.admin-brand {
+    padding: 0 2rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 2rem;
+}
+
+.admin-brand h1 {
+    font-size: 1.75rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+}
+
+.admin-brand-tag {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+.admin-nav {
+    list-style: none;
+    padding: 0 1rem;
+}
+
+.admin-nav-section {
+    margin-bottom: 2rem;
+}
+
+.admin-nav-title {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.admin-nav-item {
+    margin-bottom: 0.25rem;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.admin-nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.admin-nav-link.active {
+    background: linear-gradient(135deg, #a12c2f, #d63447);
+    color: white;
+}
+
+.admin-badge {
+    margin-left: auto;
+    background: var(--accent-danger);
+    padding: 0.125rem 0.625rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.admin-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.admin-main {
+    padding: 0;
+    overflow-y: auto;
+}
+
+.admin-header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.admin-header h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.admin-header p {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+    margin-bottom: 2rem;
+}
+
+.back-button:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateX(-4px);
+}
+
+.stats-summary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-radius: 20px;
+    padding: 2.5rem;
+    color: white;
+    margin-bottom: 3rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.chart-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+}
+
+.chart-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+
+.chart-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-footer {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.big-stat-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.big-stat-value {
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--accent-primary);
+    line-height: 1;
+    margin: 2rem 0;
+}
+
+.big-stat-label {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2rem;
+}
+
+.big-stat-desc {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        padding: 1rem;
+    }
+    
+    .admin-header h1 {
+        font-size: 2rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+    }
+    
+    .big-stat-value {
+        font-size: 3rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <h1>Smart-PFE</h1>
+            <div class="admin-brand-tag">Admin Control</div>
+        </div>
+
+        <nav>
+            <ul class="admin-nav">
+                <li class="admin-nav-section">
+                    <div class="admin-nav-title">Main</div>
+                    <ul class="admin-nav">
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_dashboard') }}" class="admin-nav-link">
+                                📊 Dashboard
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_analytics_advanced') }}" class="admin-nav-link active">
+                                📈 Analytics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="admin-nav-section">
+                    <div class="admin-nav-title">Management</div>
+                    <ul class="admin-nav">
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_users') }}" class="admin-nav-link">
+                                👥 Users
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_establishments') }}" class="admin-nav-link">
+                                🏢 Establishments
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_projects') }}" class="admin-nav-link">
+                                � Projects
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_offers') }}" class="admin-nav-link">
+                                💼 Offers
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_candidatures') }}" class="admin-nav-link">
+                                📝 Candidatures
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_comments') }}" class="admin-nav-link">
+                                💬 Comments
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_reclamations') }}" class="admin-nav-link">
+                                ⚠️ Reclamations
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="admin-nav-section">
+                    <div class="admin-nav-title">System</div>
+                    <ul class="admin-nav">
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_audit_logs') }}" class="admin-nav-link">
+                                📜 Audit Logs
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('admin_settings') }}" class="admin-nav-link">
+                                ⚙️ Settings
+                            </a>
+                        </li>
+                        <li class="admin-nav-item">
+                            <a href="{{ path('app_logout') }}" class="admin-nav-link">
+                                🚪 Logout
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📊 Analytics Avancées</h1>
+        <p>Statistiques détaillées des offres, candidatures et utilisateurs</p>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="stats-summary">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-value">{{ analyticsData.offersByMonth|map(d => d.count)|reduce((a, b) => a + b, 0) }}</div>
+                <div class="stat-label">Total Offres (12 mois)</div>
+            </div>
+            <div>
+                <div class="stat-value">{{ analyticsData.candidaturesByMonth|map(d => d.count)|reduce((a, b) => a + b, 0) }}</div>
+                <div class="stat-label">Total Candidatures (12 mois)</div>
+            </div>
+            <div>
+                <div class="stat-value">{{ (analyticsData.conversionByMonth|map(d => d.rate)|reduce((a, b) => a + b, 0) / (analyticsData.conversionByMonth|length > 0 ? analyticsData.conversionByMonth|length : 1))|number_format(1) }}%</div>
+                <div class="stat-label">Taux de Conversion Moyen</div>
+            </div>
+            <div>
+                <div class="stat-value">{{ analyticsData.avgResponseTime }}</div>
+                <div class="stat-label">Jours de Réponse Moyen</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 1: Offres et Candidatures par mois -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <div class="chart-card">
+            <h3 class="chart-title">💼 Évolution des Offres (12 mois)</h3>
+            <canvas id="offersChart" height="100"></canvas>
+            <div class="chart-footer">
+                Total: {{ analyticsData.offersByMonth|map(d => d.count)|reduce((a, b) => a + b, 0) }} offres
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title">📄 Évolution des Candidatures (12 mois)</h3>
+            <canvas id="candidaturesEvolutionChart" height="100"></canvas>
+            <div class="chart-footer">
+                Total: {{ analyticsData.candidaturesByMonth|map(d => d.count)|reduce((a, b) => a + b, 0) }} candidatures
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Taux de conversion et Distribution des scores -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <div class="chart-card">
+            <h3 class="chart-title">📈 Taux de Conversion par Mois</h3>
+            <canvas id="conversionChart" height="100"></canvas>
+            <div class="chart-footer">
+                Taux moyen: {{ (analyticsData.conversionByMonth|map(d => d.rate)|reduce((a, b) => a + b, 0) / analyticsData.conversionByMonth|length)|number_format(2) }}%
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title">🎯 Distribution des Scores AI</h3>
+            <canvas id="scoreDistributionChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Row 3: Offres par statut -->
+    <div style="margin-bottom: 2rem;">
+        <div class="chart-card">
+            <h3 class="chart-title">🔄 Offres par Statut</h3>
+            <canvas id="offersByStatusChart" style="max-height: 400px;"></canvas>
+        </div>
+    </div>
+
+    <!-- Row 4: Top compétences et Candidatures par jour -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <div class="chart-card">
+            <h3 class="chart-title">🔥 Top 10 Compétences Demandées</h3>
+            <canvas id="topSkillsChart" height="120"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title">📅 Candidatures par Jour de la Semaine</h3>
+            <canvas id="dayOfWeekChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Row 5: Tendance taux d'acceptation et Temps de réponse -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div class="chart-card">
+            <h3 class="chart-title">📉 Tendance du Taux d'Acceptation</h3>
+            <canvas id="acceptanceRateTrendChart" height="80"></canvas>
+        </div>
+
+        <div class="big-stat-card">
+            <h3 class="big-stat-label">⏱️ Temps de Réponse Moyen</h3>
+            <div class="big-stat-value">{{ analyticsData.avgResponseTime }}</div>
+            <div style="font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 1.5rem;">jours</div>
+            <div class="big-stat-desc">
+                Temps moyen entre la candidature et la décision (acceptée ou refusée)
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Users -->
+    <div style="margin-top: 4rem; padding-top: 3rem; border-top: 3px solid var(--border-color);">
+        <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 2rem; color: var(--text-primary);">
+            👥 Statistiques Utilisateurs
+        </h2>
+
+        <!-- Row 6: Users par mois et par rôle -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+            <div class="chart-card">
+                <h3 class="chart-title">👤 Évolution des Utilisateurs (12 mois)</h3>
+                <canvas id="usersByMonthChart" height="100"></canvas>
+                <div class="chart-footer">
+                    Total: {{ analyticsData.usersByMonth|map(d => d.count)|reduce((a, b) => a + b, 0) }} utilisateurs
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">🎭 Utilisateurs par Rôle</h3>
+                <canvas id="usersByRoleChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Row 7: Status et Croissance -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+            <div class="chart-card">
+                <h3 class="chart-title">✅ Utilisateurs Actifs vs Inactifs</h3>
+                <canvas id="usersByStatusChart"></canvas>
+                <div class="chart-footer">
+                    Actifs: {{ analyticsData.usersByStatus.active }} | Inactifs: {{ analyticsData.usersByStatus.inactive }}
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">📊 Taux de Croissance (6 mois)</h3>
+                <canvas id="userGrowthChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Configuration globale
+Chart.defaults.font.family = 'Outfit';
+
+// Debug: Afficher les données dans la console
+console.log('Analytics Data:', {
+    offersByMonth: {{ analyticsData.offersByMonth|json_encode|raw }},
+    candidaturesByMonth: {{ analyticsData.candidaturesByMonth|json_encode|raw }},
+    conversionByMonth: {{ analyticsData.conversionByMonth|json_encode|raw }},
+    scoreDistribution: {{ analyticsData.scoreDistribution|json_encode|raw }},
+    offersByStatus: {{ analyticsData.offersByStatus|json_encode|raw }},
+    topSkills: {{ analyticsData.topSkills|json_encode|raw }},
+    candidaturesByDayOfWeek: {{ analyticsData.candidaturesByDayOfWeek|json_encode|raw }},
+    acceptanceRateTrend: {{ analyticsData.acceptanceRateTrend|json_encode|raw }},
+    avgResponseTime: {{ analyticsData.avgResponseTime }}
+});
+
+// 1. Évolution des Offres
+const offersData = {{ analyticsData.offersByMonth|json_encode|raw }};
+console.log('Offres Chart Data:', offersData);
+new Chart(document.getElementById('offersChart'), {
+    type: 'line',
+    data: {
+        labels: offersData.map(d => d.month),
+        datasets: [{
+            label: 'Offres créées',
+            data: offersData.map(d => d.count),
+            borderColor: '#f5a425',
+            backgroundColor: 'rgba(245, 164, 37, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { 
+            legend: { display: true },
+            title: {
+                display: offersData.length === 0,
+                text: 'Aucune donnée disponible'
+            }
+        },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 2. Évolution des Candidatures
+const candidaturesData = {{ analyticsData.candidaturesByMonth|json_encode|raw }};
+console.log('Candidatures Chart Data:', candidaturesData);
+new Chart(document.getElementById('candidaturesEvolutionChart'), {
+    type: 'line',
+    data: {
+        labels: candidaturesData.map(d => d.month),
+        datasets: [{
+            label: 'Candidatures',
+            data: candidaturesData.map(d => d.count),
+            borderColor: '#a12c2f',
+            backgroundColor: 'rgba(161, 44, 47, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { 
+            legend: { display: true },
+            title: {
+                display: candidaturesData.length === 0,
+                text: 'Aucune donnée disponible'
+            }
+        },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 3. Taux de Conversion
+const conversionData = {{ analyticsData.conversionByMonth|json_encode|raw }};
+new Chart(document.getElementById('conversionChart'), {
+    type: 'bar',
+    data: {
+        labels: conversionData.map(d => d.month),
+        datasets: [{
+            label: 'Taux (%)',
+            data: conversionData.map(d => d.rate),
+            backgroundColor: 'rgba(40, 167, 69, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+    }
+});
+
+// 4. Distribution des Scores
+const scoreData = {{ analyticsData.scoreDistribution|json_encode|raw }};
+new Chart(document.getElementById('scoreDistributionChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(scoreData),
+        datasets: [{
+            label: 'Candidatures',
+            data: Object.values(scoreData),
+            backgroundColor: [
+                'rgba(220, 53, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(13, 202, 240, 0.8)',
+                'rgba(102, 126, 234, 0.8)',
+                'rgba(40, 167, 69, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 5. Offres par Statut
+const statusData = {{ analyticsData.offersByStatus|json_encode|raw }};
+new Chart(document.getElementById('offersByStatusChart'), {
+    type: 'pie',
+    data: {
+        labels: statusData.map(d => d.status),
+        datasets: [{
+            data: statusData.map(d => d.count),
+            backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+        }]
+    },
+    options: { responsive: true }
+});
+
+// 6. Top Compétences
+const skillsData = {{ analyticsData.topSkills|json_encode|raw }};
+new Chart(document.getElementById('topSkillsChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(skillsData),
+        datasets: [{
+            label: 'Demandes',
+            data: Object.values(skillsData),
+            backgroundColor: 'rgba(102, 126, 234, 0.8)'
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
+    }
+});
+
+// 7. Candidatures par Jour
+const dayData = {{ analyticsData.candidaturesByDayOfWeek|json_encode|raw }};
+new Chart(document.getElementById('dayOfWeekChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+        datasets: [{
+            label: 'Candidatures',
+            data: Object.values(dayData),
+            backgroundColor: 'rgba(161, 44, 47, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 8. Tendance Taux d'Acceptation
+const trendData = {{ analyticsData.acceptanceRateTrend|json_encode|raw }};
+new Chart(document.getElementById('acceptanceRateTrendChart'), {
+    type: 'line',
+    data: {
+        labels: trendData.map(d => d.month),
+        datasets: [{
+            label: 'Taux d\'acceptation (%)',
+            data: trendData.map(d => d.rate),
+            borderColor: '#11998e',
+            backgroundColor: 'rgba(17, 153, 142, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+    }
+});
+
+// 9. Users par Mois
+const usersData = {{ analyticsData.usersByMonth|json_encode|raw }};
+new Chart(document.getElementById('usersByMonthChart'), {
+    type: 'line',
+    data: {
+        labels: usersData.map(d => d.month),
+        datasets: [{
+            label: 'Nouveaux utilisateurs',
+            data: usersData.map(d => d.count),
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 10. Users par Rôle
+const roleData = {{ analyticsData.usersByRole|json_encode|raw }};
+new Chart(document.getElementById('usersByRoleChart'), {
+    type: 'doughnut',
+    data: {
+        labels: roleData.map(d => d.role),
+        datasets: [{
+            data: roleData.map(d => d.count),
+            backgroundColor: ['#a12c2f', '#667eea', '#f5a425', '#11998e']
+        }]
+    },
+    options: { responsive: true }
+});
+
+// 11. Users par Status
+const statusUserData = {{ analyticsData.usersByStatus|json_encode|raw }};
+new Chart(document.getElementById('usersByStatusChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Actifs', 'Inactifs'],
+        datasets: [{
+            data: [statusUserData.active, statusUserData.inactive],
+            backgroundColor: ['#28a745', '#dc3545']
+        }]
+    },
+    options: { responsive: true }
+});
+
+// 12. Croissance Users
+const growthData = {{ analyticsData.userGrowthRate|json_encode|raw }};
+new Chart(document.getElementById('userGrowthChart'), {
+    type: 'bar',
+    data: {
+        labels: growthData.map(d => d.month),
+        datasets: [{
+            label: 'Nouveaux',
+            data: growthData.map(d => d.new),
+            backgroundColor: 'rgba(102, 126, 234, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+{% endblock %}

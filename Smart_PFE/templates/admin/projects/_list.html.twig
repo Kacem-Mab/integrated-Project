@@ -1,0 +1,80 @@
+<div class="content-card">
+    <div class="card-header">
+        <h2 class="card-title">All Projects</h2>
+        <a href="{{ path('admin_projects_export_pdf', app.request.query.all) }}" class="btn btn-primary">
+            📄 Export PDF
+        </a>
+    </div>
+
+    {% if projects is empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📂</div>
+            <div class="empty-title">No Projects Yet</div>
+            <div class="empty-text">There are no projects in the system</div>
+        </div>
+    {% else %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Project</th>
+                        <th>Owner</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Establishment</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                        <tr>
+                            <td>#{{ project.id }}</td>
+                            <td>
+                                <div class="project-title">{{ project.title }}</div>
+                                {% if project.description %}
+                                    <div class="project-meta">{{ project.description|length > 50 ? project.description|slice(0, 50) ~ '...' : project.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>{{ project.owner ? project.owner.name : 'N/A' }}</div>
+                                {% if project.supervisor %}
+                                    <div class="project-meta">Supervisor: {{ project.supervisor.name }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if project.projectType %}
+                                    <span class="badge {{ project.projectType.value|lower }}">{{ project.projectType.value }}</span>
+                                {% else %}
+                                    <span class="badge">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if project.status %}
+                                    <span class="badge {{ project.status.value|lower|replace({'_': '-'}) }}">{{ project.status.value|replace({'_': ' '})|title }}</span>
+                                {% else %}
+                                    <span class="badge">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ project.establishment ? project.establishment.name : 'N/A' }}</td>
+                            <td>{{ project.createdAt|date('M d, Y') }}</td>
+                            <td class="actions">
+                                <a href="{{ path('project_show', {'id': project.id}) }}" class="btn btn-secondary" title="View">👁️</a>
+                                <a href="{{ path('project_edit', {'id': project.id}) }}" class="btn btn-secondary" title="Edit">✏️</a>
+                                <form method="post" action="{{ path('project_delete', {'id': project.id}) }}" style="display: inline;" onsubmit="return confirm('Delete this project?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+                                    <button type="submit" class="btn btn-danger" title="Delete">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="padding: 1rem; border-top: 1px solid #e2e8f0; font-size: 0.875rem; color: #64748b;">
+            Showing <strong>{{ projects|length }}</strong> project(s)
+        </div>
+    {% endif %}
+</div>

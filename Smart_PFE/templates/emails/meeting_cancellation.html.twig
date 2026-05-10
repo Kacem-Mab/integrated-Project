@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .meeting-details {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .detail-row {
+            margin: 10px 0;
+            display: flex;
+            align-items: flex-start;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #dc3545;
+            min-width: 120px;
+        }
+        .detail-value {
+            flex: 1;
+            text-decoration: line-through;
+            color: #666;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        .alert {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>❌ Meeting Cancelled</h1>
+        </div>
+        
+        <div class="content">
+            <p>Hello <strong>{{ participant.name }}</strong>,</p>
+            
+            <div class="alert">
+                ⚠️ <strong>Notice:</strong> The following meeting has been cancelled.
+            </div>
+            
+            <p>Cancelled meeting details:</p>
+            
+            <div class="meeting-details">
+                <div class="detail-row">
+                    <span class="detail-label">📁 Project:</span>
+                    <span class="detail-value">{{ meeting.project.title }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">📋 Type:</span>
+                    <span class="detail-value">{{ meeting.meetingType.value|meeting_type_label }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">📅 Date:</span>
+                    <span class="detail-value">{{ meeting.scheduledDate|date('l, F j, Y') }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">🕐 Time:</span>
+                    <span class="detail-value">{{ meeting.scheduledDate|date('g:i A') }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">📍 Location:</span>
+                    <span class="detail-value">{{ meeting.location }}</span>
+                </div>
+            </div>
+            
+            <p>Please remove this meeting from your calendar. You will be notified if a new meeting is scheduled.</p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated message from Smart PFE.</p>
+            <p>&copy; {{ 'now'|date('Y') }} Smart PFE. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

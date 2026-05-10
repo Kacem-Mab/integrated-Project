@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Sprints Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+            margin: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #a12c2f;
+            padding-bottom: 15px;
+        }
+        
+        .header h1 {
+            color: #a12c2f;
+            font-size: 24px;
+            margin: 0 0 10px 0;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .info-section {
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .info-section p {
+            margin: 5px 0;
+        }
+        
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            display: table-cell;
+            width: 25%;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        
+        .stat-box .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #a12c2f;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .sprint-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .sprint-table th {
+            background: #a12c2f;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        
+        .sprint-table td {
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 11px;
+        }
+        
+        .sprint-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-planned {
+            background: #667eea;
+            color: white;
+        }
+        
+        .status-active {
+            background: #06D6A0;
+            color: white;
+        }
+        
+        .status-closed {
+            background: #999;
+            color: white;
+        }
+        
+        .assignment-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: bold;
+            margin-right: 3px;
+        }
+        
+        .assignment-team {
+            background: #06D6A0;
+            color: white;
+        }
+        
+        .assignment-student {
+            background: #667eea;
+            color: white;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+            border-top: 1px solid #dee2e6;
+            padding-top: 15px;
+        }
+        
+        .project-name {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .task-count {
+            color: #06D6A0;
+            font-weight: bold;
+        }
+        
+        .details-row {
+            background: #f0f8ff !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Sprints Report</h1>
+        <div class="subtitle">
+            {% if supervisorName %}
+                {{ userRole|default('Supervisor') }}: {{ supervisorName }}
+            {% endif %}
+        </div>
+        <div class="subtitle">
+            Generated on {{ "now"|date("F d, Y at H:i") }}
+        </div>
+    </div>
+
+    <div class="info-section">
+        <p><strong>Report Summary</strong></p>
+        <p>This document contains a comprehensive overview of all sprints under supervision.</p>
+        <p>Total Sprints: <strong>{{ stats.total|default(0) }}</strong></p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="number">{{ stats.total|default(0) }}</div>
+            <div class="label">Total Sprints</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ stats.planned|default(0) }}</div>
+            <div class="label">Planned</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ stats.active|default(0) }}</div>
+            <div class="label">Active</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ stats.closed|default(0) }}</div>
+            <div class="label">Completed</div>
+        </div>
+    </div>
+
+    {% if sprints|length > 0 %}
+        {% set teamSprints = 0 %}
+        {% set assignedSprints = 0 %}
+        {% for sprint in sprints %}
+            {% if sprint.assignedTo %}
+                {% set assignedSprints = assignedSprints + 1 %}
+            {% else %}
+                {% set teamSprints = teamSprints + 1 %}
+            {% endif %}
+        {% endfor %}
+        
+        <div class="info-section" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); border-left: 4px solid #667eea;">
+            <p><strong>Assignment Distribution</strong></p>
+            <p>
+                <span style="color: #667eea; font-weight: bold;">Individual Assignments:</span> {{ assignedSprints }} sprint(s)
+                <span style="margin-left: 20px; color: #06D6A0; font-weight: bold;">Team Sprints:</span> {{ teamSprints }} sprint(s)
+            </p>
+        </div>
+    {% endif %}
+
+    {% if sprints|length > 0 %}
+        <table class="sprint-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 20%;">Sprint Name</th>
+                    <th style="width: 18%;">Project</th>
+                    <th style="width: 12%;">Start Date</th>
+                    <th style="width: 12%;">End Date</th>
+                    <th style="width: 8%;">Tasks</th>
+                    <th style="width: 15%;">Assignment</th>
+                    <th style="width: 10%;">Status</th>
+                    <th style="width: 15%;">Project</th>
+                    <th style="width: 15%;">Assigned To</th>
+                    <th style="width: 12%;">Start Date</th>
+                    <th style="width: 12%;">End Date</th>
+                    <th style="width: 8%;">Tasks</th>
+                    <th style="width: 13%;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sprint in sprints %}
+                <tr>
+                    <td>{{ sprint.sprintNumber|default('N/A') }}</td>
+                    <td>{{ sprint.name|default('Unnamed Sprint') }}</td>
+                    <td class="project-name">{{ sprint.project.title|default('No Project') }}</td>
+                    <td>{{ sprint.startDate ? sprint.startDate|date('d/m/Y') : 'N/A' }}</td>
+                    <td>{{ sprint.endDate ? sprint.endDate|date('d/m/Y') : 'N/A' }}</td>
+                    <td>{{ sprint.sprintNumber }}</td>
+                    <td><strong>{{ sprint.name }}</strong></td>
+                    <td class="project-name">{{ sprint.project.title }}</td>
+                    <td>
+                        {% if sprint.assignedTo %}
+                            <span style="color: #667eea; font-weight: bold;">
+                                {{ sprint.assignedTo.name }}
+                            </span>
+                        {% else %}
+                            <span style="color: #06D6A0; font-weight: bold;">
+                                Entire Team
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ sprint.startDate|date('d/m/Y') }}</td>
+                    <td>{{ sprint.endDate|date('d/m/Y') }}</td>
+                    <td class="task-count">{{ sprint.tasks|length }}</td>
+                    <td>
+                        {% if sprint.assignedTo %}
+                            <span class="assignment-badge assignment-student">{{ sprint.assignedTo.name|default('Student') }}</span>
+                        {% else %}
+                            <span style="color: #999; font-size: 9px;">Not Assigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ sprint.status.value|default('planned') }}">
+                            {{ sprint.status.value|default('PLANNED')|upper }}
+                        </span>
+                    </td>
+                </tr>
+                {% if sprint.goal %}
+                <tr class="details-row">
+                    <td colspan="8" style="padding-left: 30px; font-size: 10px; color: #666; font-style: italic;">
+                        Goal: {{ sprint.goal }}
+                <tr>
+                    <td colspan="8" style="padding-left: 30px; font-size: 10px; color: #666; font-style: italic; background: #f8f9fa;">
+                        <strong>Goal:</strong> {{ sprint.goal }}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: #999;">
+            <p>No sprints found.</p>
+        </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Smart PFE - Project Management System</p>
+        <p>{{ "now"|date("Y") }} All rights reserved</p>
+    </div>
+</body>
+</html>

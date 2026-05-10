@@ -1,0 +1,176 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}{{ project.title }} - Tasks - Smart PFE{% endblock %}
+
+{% block body %}
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1" style="padding: 100px 0 60px 0;">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Task Management</h6>
+              <h2>{{ project.title }}</h2>
+              <p>Manage and organize your project tasks. Create, edit, and track the progress of each task.</p>
+              <div class="main-button-red">
+                  <a href="{{ path('supervisor_task_create', {projectId: project.id}) }}">+ Create Task</a>
+              </div>
+              <div class="main-button-yellow" style="margin-top: 10px;">
+                  <a href="{{ path('supervisor_project_detail', {id: project.id}) }}">← Back to Project</a>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <!-- Flash Messages -->
+  {% for label, messages in app.flashes %}
+    {% for message in messages %}
+      <section class="contact-us" style="padding: 20px 0;">
+        <div class="container">
+          <div class="alert alert-{{ label }}" style="padding: 1rem; border-radius: 8px; background: {% if label == 'success' %}#06D6A0{% else %}#F5A425{% endif %}; color: white;">
+            {{ message }}
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  {% endfor %}
+
+  <!-- Filter Section -->
+  <section class="apply-now" id="filter">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div style="background: white; padding: 30px; border-radius: 23px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="color: #1a1a1a; margin-bottom: 20px;">Filter Tasks</h3>
+            <form method="get">
+              <div style="display: grid; grid-template-columns: 1fr auto; gap: 15px; align-items: end;">
+                <div>
+                  <label style="display: block; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Filter by Sprint</label>
+                  <select name="sprint" style="width: 100%; padding: 15px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 16px;" onchange="this.form.submit()">
+                    <option value="">All Tasks</option>
+                    <option value="backlog" {% if selectedSprintId == 'backlog' %}selected{% endif %}>Product Backlog</option>
+                    {% for sprint in sprints %}
+                      <option value="{{ sprint.id }}" {% if selectedSprintId == sprint.id %}selected{% endif %}>
+                        Sprint #{{ sprint.sprintNumber }}: {{ sprint.name }} ({{ sprint.status.value|upper }})
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tasks Section -->
+  <section class="upcoming-meetings" id="tasks">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Project Tasks</h2>
+          </div>
+        </div>
+
+        {% if tasks is empty %}
+        <div class="col-lg-12">
+          <div class="meeting-item" style="text-align: center; padding: 60px 40px;">
+            <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.3;">✓</div>
+            <h4>No Tasks</h4>
+            <p style="color: #999; margin-bottom: 30px;">Create your first task to start tracking work.</p>
+            <div class="main-button-red">
+              <a href="{{ path('supervisor_task_create', {projectId: project.id}) }}">+ Create First Task</a>
+            </div>
+          </div>
+        </div>
+        {% else %}
+          {% for task in tasks %}
+          <div class="col-lg-6">
+            <div class="meeting-item">
+              <div class="thumb">
+                <div class="price">
+                  {% if task.status.value == 'done' %}
+                    <span style="background: #06D6A0;">✓ DONE</span>
+                  {% elseif task.status.value == 'in_progress' %}
+                    <span style="background: #a12c2f;">⟳ IN PROGRESS</span>
+                  {% elseif task.status.value == 'blocked' %}
+                    <span style="background: #F5A425;">⚠ BLOCKED</span>
+                  {% else %}
+                    <span style="background: #666;">○ TO DO</span>
+                  {% endif %}
+                </div>
+                <a href="{{ path('supervisor_task_show', {id: task.id}) }}">
+                  <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ task.title }}">
+                </a>
+              </div>
+              <div class="down-content">
+                <a href="{{ path('supervisor_task_show', {id: task.id}) }}"><h4>{{ task.title }}</h4></a>
+                <p>
+                  <strong>Sprint:</strong> 
+                  {% if task.sprint %}
+                    Sprint #{{ task.sprint.sprintNumber }}
+                  {% else %}
+                    <span style="color: #999;">Backlog</span>
+                  {% endif %}
+                  <br>
+                  <strong>Priority:</strong> 
+                  {% if task.priority.value == 'high' %}
+                    <span style="color: #dc2626;">High</span>
+                  {% elseif task.priority.value == 'medium' %}
+                    <span style="color: #F5A425;">Medium</span>
+                  {% else %}
+                    <span style="color: #a12c2f;">Low</span>
+                  {% endif %}
+                  <br>
+                  {% if task.storyPoints %}
+                    <strong>Points:</strong> {{ task.storyPoints }}<br>
+                  {% endif %}
+                  <strong>Assigned to:</strong> {{ task.assignedTo ? task.assignedTo.name : 'Unassigned' }}
+                </p>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
+                  <div class="main-button-red">
+                    <a href="{{ path('supervisor_task_show', {id: task.id}) }}">👁 View Details</a>
+                  </div>
+                  {% if task.sprint is null or task.sprint.status.value == 'planned' %}
+                    <div class="main-button-yellow">
+                      <a href="{{ path('supervisor_task_edit', {id: task.id}) }}">✏ Edit</a>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <section class="contact-us" id="contact" style="padding: 60px 0 40px 0;">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12" style="text-align: center;">
+          <div class="main-button-red">
+            <a href="{{ path('supervisor_project_detail', {id: project.id}) }}">← Back to Project</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+  </section>
+{% endblock %}

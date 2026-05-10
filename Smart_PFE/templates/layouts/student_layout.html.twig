@@ -1,0 +1,379 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inconsolata:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #0a0e27;
+        --bg-secondary: #131729;
+        --bg-card: #1a1f3a;
+        --bg-hover: #212642;
+        --text-primary: #e5e7eb;
+        --text-secondary: #9ca3af;
+        --text-muted: #6b7280;
+        --accent-primary: #3b82f6;
+        --accent-secondary: #8b5cf6;
+        --accent-success: #10b981;
+        --accent-warning: #f59e0b;
+        --accent-danger: #ef4444;
+        --border-color: #1f2937;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Manrope', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .dashboard-container {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        background: var(--bg-secondary);
+        border-right: 1px solid var(--border-color);
+        padding: 2rem 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+
+    .logo {
+        padding: 0 2rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .logo h1 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .nav-menu {
+        list-style: none;
+        padding: 0 1rem;
+    }
+
+    .nav-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+    .nav-link:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .nav-link.active {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .main-content {
+        padding: 2rem;
+        overflow-x: hidden;
+    }
+
+    .header {
+        margin-bottom: 2rem;
+        animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .header h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .header-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    .card {
+        background: var(--bg-card);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--accent-primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-card);
+        border-color: var(--accent-primary);
+    }
+
+    .btn-danger {
+        background: var(--accent-danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.planned {
+        background: rgba(156, 163, 175, 0.2);
+        color: var(--text-secondary);
+    }
+
+    .status-badge.active {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--accent-primary);
+    }
+
+    .status-badge.closed {
+        background: rgba(107, 114, 128, 0.2);
+        color: var(--text-muted);
+    }
+
+    .status-badge.todo {
+        background: rgba(156, 163, 175, 0.2);
+        color: var(--text-secondary);
+    }
+
+    .status-badge.in-progress {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--accent-primary);
+    }
+
+    .status-badge.done {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--accent-success);
+    }
+
+    .status-badge.blocked {
+        background: rgba(239, 68, 68, 0.2);
+        color: var(--accent-danger);
+    }
+
+    .priority-low {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--accent-success);
+    }
+
+    .priority-medium {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--accent-warning);
+    }
+
+    .priority-high {
+        background: rgba(239, 68, 68, 0.2);
+        color: var(--accent-danger);
+    }
+
+    .priority-critical {
+        background: rgba(220, 38, 38, 0.3);
+        color: #fca5a5;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: 'Manrope', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            grid-template-columns: 1fr;
+        }
+        .sidebar {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            <h1>Smart-PFE</h1>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ path('student_dashboard') }}" class="nav-link {{ app.request.get('_route') == 'student_dashboard' ? 'active' : '' }}">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_project') }}" class="nav-link {{ app.request.get('_route') starts with 'student_project' ? 'active' : '' }}">
+                        <span class="nav-icon">📁</span>
+                        <span>My Project</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_sprints') }}" class="nav-link {{ app.request.get('_route') starts with 'student_sprint' or app.request.get('_route') starts with 'student_task' ? 'active' : '' }}">
+                        <span class="nav-icon">🎯</span>
+                        <span>Sprints & Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_meetings') }}" class="nav-link {{ app.request.get('_route') starts with 'student_meeting' ? 'active' : '' }}">
+                        <span class="nav-icon">📅</span>
+                        <span>Meetings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_documents') }}" class="nav-link {{ app.request.get('_route') starts with 'student_document' ? 'active' : '' }}">
+                        <span class="nav-icon">📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_offers') }}" class="nav-link {{ app.request.get('_route') starts with 'student_offer' ? 'active' : '' }}">
+                        <span class="nav-icon">💼</span>
+                        <span>Project Offers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_profile') }}" class="nav-link {{ app.request.get('_route') == 'student_profile' ? 'active' : '' }}">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('app_logout') }}" class="nav-link">
+                        <span class="nav-icon">🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{# Chatbot Widget #}
+{% include 'chatbot/widget.html.twig' %}
+{% endblock %}

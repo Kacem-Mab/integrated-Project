@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Projects List Report</title>
+    <style>
+        @page {
+            margin: 1.5cm 2cm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+        
+        .pdf-header {
+            background: linear-gradient(135deg, #a94442 0%, #c9302c 100%);
+            padding: 25px 30px;
+            margin: -1.5cm -2cm 30px -2cm;
+            color: white;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-box {
+            background: #a94442;
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .logo-text {
+            font-size: 36pt;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: white;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        
+        .logo-tagline {
+            font-size: 9pt;
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .pdf-title {
+            text-align: center;
+            font-size: 20pt;
+            font-weight: 600;
+            margin: 15px 0 5px 0;
+        }
+        
+        .pdf-subtitle {
+            text-align: center;
+            font-size: 11pt;
+            opacity: 0.9;
+        }
+        
+        .stats-container {
+            display: table;
+            width: 100%;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-item {
+            display: table-cell;
+            text-align: center;
+            padding: 20px 15px;
+            border-right: 2px solid white;
+        }
+        
+        .stat-item:last-child {
+            border-right: none;
+        }
+        
+        .stat-value {
+            font-size: 28pt;
+            font-weight: bold;
+            color: #a94442;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 9pt;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .projects-table thead {
+            background: linear-gradient(135deg, #a94442 0%, #c9302c 100%);
+            color: white;
+        }
+        
+        .projects-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 10pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .projects-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 9.5pt;
+        }
+        
+        .projects-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .projects-table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        .project-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 8pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .status-created {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .status-in-progress {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-finished {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .status-supervised {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-waiting {
+            background-color: #ffc107;
+            color: #000;
+        }
+        
+        .pdf-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #f8f9fa;
+            text-align: center;
+            font-size: 9pt;
+            color: #6c757d;
+            padding: 15px 0;
+            border-top: 2px solid #a94442;
+        }
+        
+        .footer-content {
+            font-weight: 500;
+        }
+        
+        .no-projects {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+            font-style: italic;
+            font-size: 12pt;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        
+        .no-projects-icon {
+            font-size: 48pt;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .section-header {
+            font-size: 13pt;
+            font-weight: 600;
+            color: #a94442;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #a94442;
+        }
+    </style>
+</head>
+<body>
+    <div class="pdf-header">
+        <div class="logo-section">
+            <div class="logo-box">
+                <div class="logo-text">SMART-PFE</div>
+                <div class="logo-tagline">Academic Project Management</div>
+            </div>
+        </div>
+        <div class="pdf-title">📁 Projects List</div>
+        <div class="pdf-subtitle">Complete Projects Report</div>
+        <div style="text-align: center; margin-top: 10px; font-size: 9pt; opacity: 0.8;">
+            Generated on {{ "now"|date("F d, Y \\a\\t H:i") }}
+        </div>
+    </div>
+    
+    {% if stats is defined and stats is not empty %}
+    <div class="section-header">📊 Statistics Overview</div>
+    <div class="stats-container">
+        <div class="stat-item">
+            <span class="stat-value">{{ stats.total|default(projects|length) }}</span>
+            <span class="stat-label">Total Projects</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ stats.inProgress|default(0) }}</span>
+            <span class="stat-label">In Progress</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ stats.finished|default(0) }}</span>
+            <span class="stat-label">Finished</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ stats.team|default(0) }}</span>
+            <span class="stat-label">Team Projects</span>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="section-header">📋 Projects Details</div>
+    
+    {% if projects is empty %}
+        <div class="no-projects">
+            <div class="no-projects-icon">📂</div>
+            <div>No projects found in the system.</div>
+        </div>
+    {% else %}
+        <table class="projects-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">ID</th>
+                    <th style="width: 30%;">Project Title</th>
+                    <th style="width: 12%;">Type</th>
+                    <th style="width: 15%;">Status</th>
+                    <th style="width: 23%;">Supervisor</th>
+                    <th style="width: 15%;">Created Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td><strong>#{{ project.id }}</strong></td>
+                    <td class="project-title">{{ project.title }}</td>
+                    <td>{{ project.projectType ? project.projectType.value : '-' }}</td>
+                    <td>
+                        <span class="status-badge status-{{ project.status.value|lower|replace({'_': '-'}) }}">
+                            {{ project.status.value|replace({'_': ' '})|title }}
+                        </span>
+                    </td>
+                    <td>{{ project.supervisor ? project.supervisor.name : 'Not assigned' }}</td>
+                    <td>{{ project.createdAt|date("M d, Y") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    
+    <div class="pdf-footer">
+        <div class="footer-content">
+            <strong>Smart-PFE</strong> - Academic Project Management System | © {{ "now"|date("Y") }} | Page <span class="pagenum"></span>
+        </div>
+    </div>
+</body>
+</html>

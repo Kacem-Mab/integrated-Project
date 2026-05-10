@@ -1,0 +1,599 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Establishments Management - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #94a3b8;
+        --accent-primary: #0ea5e9;
+        --accent-secondary: #8b5cf6;
+        --accent-success: #22c55e;
+        --accent-warning: #eab308;
+        --accent-danger: #ef4444;
+        --border-color: #e2e8f0;
+        --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    .admin-container {
+        max-width: 100%;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+
+    .admin-title-section h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+    }
+
+    .admin-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.125rem;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.75rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .filter-bar {
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .filter-select {
+        padding: 0.75rem 2.5rem 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .btn-filter {
+        padding: 0.75rem 1.5rem;
+        background: var(--text-primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .btn-filter:hover {
+        background: var(--accent-primary);
+    }
+
+    .establishments-table {
+        width: 100%;
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        border-collapse: collapse;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .establishments-table th {
+        background: var(--bg-tertiary);
+        padding: 1rem 1.5rem;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        letter-spacing: 0.5px;
+    }
+
+    .establishments-table td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    .establishments-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .establishments-table tr:hover {
+        background: var(--bg-tertiary);
+    }
+
+    .establishment-cell {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .establishment-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.75rem;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .establishment-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .establishment-info {
+        flex: 1;
+    }
+
+    .establishment-name {
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .establishment-address {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .contact-info {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .contact-info div {
+        margin-bottom: 0.375rem;
+    }
+
+    .contact-info div:last-child {
+        margin-bottom: 0;
+    }
+
+    .stat-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.approved {
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--accent-success);
+    }
+
+    .status-badge.pending {
+        background: rgba(234, 179, 8, 0.15);
+        color: var(--accent-warning);
+    }
+
+    .date-info {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-success {
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--accent-success);
+    }
+
+    .btn-success:hover {
+        background: rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-warning {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--accent-danger);
+    }
+
+    .btn-warning:hover {
+        background: rgba(239, 68, 68, 0.25);
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 3rem !important;
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid;
+        font-weight: 600;
+    }
+
+    .alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        border-left-color: var(--accent-success);
+        color: var(--accent-success);
+    }
+
+    .btn-reset {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+        transition: color 0.2s;
+    }
+
+    .btn-reset:hover {
+        color: var(--accent-primary);
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <main class="admin-content">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div class="admin-title-section">
+                    <h1>Establishments Management</h1>
+                    <p class="admin-subtitle">Manage and approve {{ establishments|length }} educational establishments</p>
+                </div>
+                <a href="{{ path('admin_establishment_create') }}" class="btn-primary">
+                    ➕ Add Establishment
+                </a>
+            </div>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">✅ {{ message }}</div>
+            {% endfor %}
+
+            <!-- Filter Bar -->
+            <form class="filter-bar" method="get">
+                <input 
+                    type="text" 
+                    name="search" 
+                    class="search-input" 
+                    placeholder="Search by name, email, or address..." 
+                    value="{{ search }}"
+                >
+                
+                <select name="status" class="filter-select">
+                    <option value="all" {{ status == 'all' ? 'selected' : '' }}>All Status</option>
+                    <option value="approved" {{ status == 'approved' ? 'selected' : '' }}>Approved</option>
+                    <option value="pending" {{ status == 'pending' ? 'selected' : '' }}>Pending</option>
+                </select>
+
+                <button type="submit" class="btn-filter">Filter</button>
+                <a href="{{ path('admin_establishments') }}" class="btn-reset">Reset</a>
+            </form>
+
+            <!-- Establishments Table -->
+            <table class="establishments-table">
+                <thead>
+                    <tr>
+                        <th>Establishment</th>
+                        <th>Contact</th>
+                        <th>Users</th>
+                        <th>Projects</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in establishments %}
+                        {% set establishment = item.entity %}
+                        <tr>
+                            <td>
+                                <div class="establishment-cell">
+                                    <div class="establishment-logo">
+                                        {% if establishment.logo %}
+                                            <img src="{{ establishment.logo }}" alt="{{ establishment.name }}">
+                                        {% else %}
+                                            🏢
+                                        {% endif %}
+                                    </div>
+                                    <div class="establishment-info">
+                                        <div class="establishment-name">{{ establishment.name }}</div>
+                                        <div class="establishment-address">{{ establishment.address|default('No address provided') }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-info">
+                                    <div>📧 {{ establishment.email }}</div>
+                                    {% if establishment.phone %}
+                                        <div>📞 {{ establishment.phone }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="stat-badge">👥 {{ item.userCount }}</span>
+                            </td>
+                            <td>
+                                <span class="stat-badge">📁 {{ item.projectCount }}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge {{ establishment.isApproved ? 'approved' : 'pending' }}">
+                                    {{ establishment.isApproved ? '✓ Approved' : '⏳ Pending' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="date-info">{{ establishment.createdAt|date('M d, Y') }}</div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <form method="post" action="{{ path('admin_establishment_toggle_approval', {id: establishment.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_approval' ~ establishment.id) }}">
+                                        <button 
+                                            type="submit" 
+                                            class="btn-action {{ establishment.isApproved ? 'btn-warning' : 'btn-success' }}" 
+                                            onclick="return confirm('Are you sure you want to {{ establishment.isApproved ? 'revoke approval for' : 'approve' }} this establishment?')"
+                                        >
+                                            {{ establishment.isApproved ? '❌ Revoke' : '✅ Approve' }}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="no-data">
+                                🔍 No establishments found matching your filters
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="{{ path('admin_dashboard') }}" class="btn-reset">&larr; Back to Dashboard</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.filter-bar');
+    const searchInput = filterForm.querySelector('input[name="search"]');
+    const statusSelect = filterForm.querySelector('select[name="status"]');
+    const tableBody = document.querySelector('.establishments-table tbody');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const subtitle = document.querySelector('.admin-subtitle');
+
+    // Debounce function for search input
+    let searchTimeout;
+    function debounce(func, delay) {
+        return function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(func, delay);
+        };
+    }
+
+    // Function to fetch and update establishments
+    async function fetchEstablishments() {
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+        
+        // Show loading
+        loadingOverlay.classList.add('active');
+        
+        try {
+            const response = await fetch('{{ path('admin_establishments') }}?' + params.toString(), {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Update table body
+            const newTableBody = doc.querySelector('.establishments-table tbody');
+            if (newTableBody) {
+                tableBody.innerHTML = newTableBody.innerHTML;
+            }
+            
+            // Update establishment count
+            const newSubtitle = doc.querySelector('.admin-subtitle');
+            if (newSubtitle) {
+                subtitle.textContent = newSubtitle.textContent;
+            }
+            
+            // Update URL without reload
+            const newUrl = '{{ path('admin_establishments') }}?' + params.toString();
+            window.history.pushState({}, '', newUrl);
+            
+        } catch (error) {
+            console.error('Error fetching establishments:', error);
+            tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: var(--accent-danger);">Error loading establishments. Please try again.</td></tr>';
+        } finally {
+            loadingOverlay.classList.remove('active');
+        }
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', debounce(fetchEstablishments, 500));
+    statusSelect.addEventListener('change', fetchEstablishments);
+    
+    // Prevent form submission
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetchEstablishments();
+    });
+    
+    // Handle reset link
+    const resetLink = document.querySelector('a[href="{{ path('admin_establishments') }}"]');
+    if (resetLink && resetLink.classList.contains('btn-reset')) {
+        resetLink.addEventListener('click', function(e) {
+            // Only handle the reset link in the filter bar, not the back to dashboard link
+            if (this.textContent.includes('Reset')) {
+                e.preventDefault();
+                searchInput.value = '';
+                statusSelect.value = 'all';
+                fetchEstablishments();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

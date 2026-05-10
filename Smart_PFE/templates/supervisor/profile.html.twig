@@ -1,0 +1,274 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supervisor Profile - Smart-PFE
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.profile-page {
+			max-width: 1000px;
+			margin: 3rem auto;
+			padding: 0 1.5rem;
+		}
+
+		.profile-header {
+			background: white;
+			border-radius: 16px;
+			padding: 2.5rem;
+			box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+			display: flex;
+			align-items: center;
+			gap: 2rem;
+			margin-bottom: 2rem;
+			border: 1px solid #e2e8f0;
+		}
+
+		.profile-avatar {
+			width: 120px;
+			height: 120px;
+			background: linear-gradient(135deg, #10b981, #3b82f6);
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 3rem;
+			font-weight: 800;
+			color: white;
+			border: 4px solid #f8fafc;
+			box-shadow: 0 0 0 4px #e2e8f0;
+		}
+
+		.profile-info h1 {
+			font-size: 2rem;
+			font-weight: 800;
+			color: #0f172a;
+			margin-bottom: 0.5rem;
+		}
+
+		.profile-email {
+			color: #64748b;
+			font-size: 1.1rem;
+			margin-bottom: 1rem;
+		}
+
+		.profile-badges {
+			display: flex;
+			gap: 0.75rem;
+		}
+
+		.badge {
+			padding: 0.35rem 0.75rem;
+			border-radius: 9999px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		.badge-role {
+			background: #dcfce7;
+			color: #166534;
+		}
+
+		.badge-status {
+			background: #dcfce7;
+			color: #15803d;
+		}
+
+		.profile-grid {
+			display: grid;
+			grid-template-columns: 2fr 1fr;
+			gap: 2rem;
+		}
+
+		.card {
+			background: white;
+			border-radius: 16px;
+			padding: 2rem;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+			border: 1px solid #e2e8f0;
+			margin-bottom: 2rem;
+		}
+
+		.card-title {
+			font-size: 1.25rem;
+			font-weight: 700;
+			color: #0f172a;
+			margin-bottom: 1.5rem;
+			padding-bottom: 1rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.info-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.info-label {
+			font-size: 0.875rem;
+			font-weight: 600;
+			color: #64748b;
+			margin-bottom: 0.25rem;
+			text-transform: uppercase;
+		}
+
+		.info-value {
+			font-size: 1rem;
+			color: #334155;
+			line-height: 1.6;
+		}
+
+		.tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+		}
+
+		.tag {
+			background: #f1f5f9;
+			color: #475569;
+			padding: 0.35rem 0.75rem;
+			border-radius: 6px;
+			font-size: 0.875rem;
+			font-weight: 500;
+		}
+
+		.empty-state {
+			color: #94a3b8;
+			font-style: italic;
+		}
+
+		.btn-edit {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.5rem 1rem;
+			background: white;
+			border: 1px solid #cbd5e1;
+			border-radius: 8px;
+			color: #475569;
+			font-weight: 600;
+			font-size: 0.875rem;
+			cursor: pointer;
+			text-decoration: none;
+			transition: all 0.2s;
+		}
+
+		.btn-edit:hover {
+			border-color: #94a3b8;
+			background: #f8fafc;
+		}
+
+		@media(max-width: 768px) {
+			.profile-grid {
+				grid-template-columns: 1fr;
+			}
+			.profile-header {
+				flex-direction: column;
+				text-align: center;
+			}
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+	<div
+		class="profile-page">
+		<!-- Header -->
+		<div class="profile-header">
+			<div class="profile-avatar">
+				{% if user.profilePicture %}
+					<img src="{{ asset(user.profilePicture) }}"
+					     alt="Profile photo"
+					     style="width:120px; height:120px; border-radius:50%; object-fit:cover;">
+				{% else %}
+					{{ user.name ? user.name|slice(0, 1)|upper : 'S' }}
+				{% endif %}
+			</div>
+			<div class="profile-info">
+				<h1>{{ user.name|default('Supervisor') }}</h1>
+				<div class="profile-email">{{ user.email }}</div>
+				<div class="profile-badges">
+					<span class="badge badge-role">{{ user.roles|join(', ') }}</span>
+					<span class="badge badge-status">{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+				</div>
+			</div>
+			<div style="margin-left: auto; display: flex; gap: 1rem; align-items: center;">
+				<a href="{{ path('supervisor_dashboard') }}" class="btn-edit">
+					<span>←</span>
+					Dashboard
+				</a>
+				<a href="{{ path('supervisor_profile_edit') }}" class="btn-edit">✏️ Edit Profile</a>
+			</div>
+		</div>
+
+		<div
+			class="profile-grid">
+			<!-- Left Column -->
+			<div
+				class="main-details">
+				<!-- Bio -->
+				<div class="card">
+					<h3 class="card-title">Professional Bio</h3>
+					<div class="info-value">
+						{% if user.bio %}
+							{{ user.bio|nl2br }}
+						{% else %}
+							<span class="empty-state">No bio added yet.</span>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Professional Experience -->
+				<div class="card">
+					<h3 class="card-title">Professional Experience</h3>
+					{% if user.experiences and user.experiences|length > 0 %}
+						{% for exp in user.experiences %}
+							<div class="experience-item" style="margin-bottom: 1.5rem;">
+								{% if exp is iterable %}
+									<h4 style="font-weight: 700; color: #334155; margin-bottom: 0.25rem;">{{ exp.title|default('Role') }}</h4>
+									<div style="color: #64748b; font-size: 0.9rem;">{{ exp.company|default('') }}</div>
+									<p style="margin-top: 0.5rem; color: #475569;">{{ exp.description|default('') }}</p>
+								{% else %}
+									<div style="color: #334155;">{{ exp }}</div>
+								{% endif %}
+							</div>
+						{% endfor %}
+					{% else %}
+						<span class="empty-state">No experience listed.</span>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- Right Column -->
+			<div
+				class="sidebar-details">
+				<!-- Contact Info -->
+				<div class="card">
+					<h3 class="card-title">Contact Information</h3>
+					<div class="info-group">
+						<div class="info-label">Phone</div>
+						<div class="info-value">{{ user.phone|default('Not provided') }}</div>
+					</div>
+					<div class="info-group">
+						<div class="info-label">Email</div>
+						<div class="info-value">{{ user.email }}</div>
+					</div>
+				</div>
+
+				<!-- Areas of Expertise (Skills) -->
+				<div class="card">
+					<h3 class="card-title">Areas of Expertise</h3>
+					<div class="tags">
+						{% if user.skills and user.skills|length > 0 %}
+							{% for skill in user.skills %}
+								<span class="tag">{{ skill }}</span>
+							{% endfor %}
+						{% else %}
+							<span class="empty-state">No expertise listed.</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

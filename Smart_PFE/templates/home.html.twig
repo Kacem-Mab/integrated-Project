@@ -1,0 +1,537 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Smart-PFE - Manage Your Academic Projects{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/fontawesome.css') }}">
+<link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/templatemo-edu-meeting.css') }}">
+<link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/owl.css') }}">
+<link rel="stylesheet" href="{{ asset('edu-meeting-assets/css/lightbox.css') }}">
+<style>
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: 'Poppins', sans-serif;
+		overflow-x: hidden;
+	}
+
+	/* Header Navigation */
+	.header-area {
+		background: rgba(250, 250, 250, 0.95);
+		backdrop-filter: blur(10px);
+		position: fixed;
+		width: 100%;
+		top: 0;
+		z-index: 1000;
+		box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+	}
+
+	.header-area .container {
+		max-width: 1320px;
+		margin: 0 auto;
+		padding: 0 15px;
+	}
+
+	.header-area .row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 20px 0;
+	}
+
+	.logo {
+		font-size: 28px;
+		font-weight: 900;
+		background: linear-gradient(135deg, #a12c2f 0%, #a12c2f 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		text-decoration: none;
+	}
+
+	.main-nav {
+		display: flex;
+		align-items: center;
+		gap: 40px;
+	}
+
+	.main-nav ul {
+		display: flex;
+		list-style: none;
+		gap: 35px;
+		margin: 0;
+		padding: 0;
+	}
+
+	.main-nav ul li a {
+		color: #1f272b;
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 15px;
+		transition: color 0.3s;
+	}
+
+	.main-nav ul li a:hover {
+		color: #a12c2f;
+	}
+
+	.main-button-red {
+		display: inline-block;
+	}
+
+	.main-button-red a {
+		background: linear-gradient(135deg, #a12c2f 0%, #a12c2f 100%);
+		color: white;
+		padding: 12px 30px;
+		border-radius: 23px;
+		text-decoration: none;
+		font-weight: 700;
+		font-size: 14px;
+		transition: all 0.3s;
+		display: inline-block;
+	}
+
+	.main-button-red a:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 25px rgba(161, 44, 47, 0.3);
+	}
+
+	/* Hero Section */
+	.main-banner {
+		background: linear-gradient(135deg, #1f272b 0%, #2a2a2a 100%);
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		padding-top: 80px;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.main-banner::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: url('{{ asset("edu-meeting-assets/images/meetings-bg.jpg") }}') center/cover;
+		opacity: 0.05;
+	}
+
+	.main-banner .container {
+		max-width: 1320px;
+		margin: 0 auto;
+		padding: 0 15px;
+		position: relative;
+		z-index: 1;
+	}
+
+	.main-banner .row {
+		display: flex;
+		align-items: center;
+		gap: 60px;
+	}
+
+	.hero-text {
+		flex: 1;
+		color: white;
+		animation: fadeInLeft 0.8s ease-out;
+	}
+
+	@keyframes fadeInLeft {
+		from {
+			opacity: 0;
+			transform: translateX(-30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	.hero-text h6 {
+		color: #a12c2f;
+		font-size: 18px;
+		font-weight: 700;
+		margin-bottom: 15px;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.hero-text h1 {
+		font-size: 56px;
+		font-weight: 900;
+		line-height: 1.2;
+		margin-bottom: 25px;
+		background: linear-gradient(to right, #fff, #cbd5e1);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.hero-text p {
+		font-size: 18px;
+		color: #cbd5e1;
+		margin-bottom: 40px;
+		line-height: 1.8;
+		max-width: 600px;
+	}
+
+	.hero-buttons {
+		display: flex;
+		gap: 20px;
+		flex-wrap: wrap;
+	}
+
+	.hero-buttons .main-button-red a {
+		padding: 18px 45px;
+		font-size: 16px;
+	}
+
+	.hero-buttons .main-button-yellow a {
+		background: rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(10px);
+		border: 2px solid rgba(255, 255, 255, 0.2);
+		padding: 16px 43px;
+	}
+
+	.hero-buttons .main-button-yellow a:hover {
+		background: rgba(255, 255, 255, 0.15);
+		border-color: rgba(255, 255, 255, 0.3);
+	}
+
+	.hero-image {
+		flex: 1;
+		position: relative;
+		animation: fadeInRight 0.8s ease-out;
+	}
+
+	@keyframes fadeInRight {
+		from {
+			opacity: 0;
+			transform: translateX(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	.feature-card {
+		background: rgba(255, 255, 255, 0.05);
+		backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		padding: 30px;
+		border-radius: 23px;
+		margin-bottom: 20px;
+		transition: all 0.3s;
+	}
+
+	.feature-card:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 15px 40px rgba(161, 44, 47, 0.2);
+		border-color: rgba(161, 44, 47, 0.3);
+	}
+
+	.feature-card:first-child {
+		transform: rotate(-2deg);
+		width: 85%;
+	}
+
+	.feature-card:last-child {
+		transform: rotate(2deg);
+		width: 85%;
+		margin-left: auto;
+	}
+
+	.feature-icon {
+		width: 60px;
+		height: 60px;
+		background: linear-gradient(135deg, #a12c2f, #a12c2f);
+		border-radius: 15px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 28px;
+		margin-bottom: 20px;
+	}
+
+	.feature-title {
+		font-weight: 700;
+		font-size: 20px;
+		color: white;
+		margin-bottom: 10px;
+	}
+
+	.feature-description {
+		font-size: 15px;
+		color: #cbd5e1;
+		margin-bottom: 20px;
+	}
+
+	.progress-bar {
+		height: 8px;
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 4px;
+		overflow: hidden;
+	}
+
+	.progress-fill {
+		height: 100%;
+		background: linear-gradient(90deg, #a12c2f, #a12c2f);
+		border-radius: 4px;
+		width: 70%;
+		animation: progressAnimation 2s ease-out;
+	}
+
+	@keyframes progressAnimation {
+		from {
+			width: 0%;
+		}
+		to {
+			width: 70%;
+		}
+	}
+
+	/* Features Section */
+	.features-section {
+		padding: 100px 0;
+		background: white;
+	}
+
+	.features-section .container {
+		max-width: 1320px;
+		margin: 0 auto;
+		padding: 0 15px;
+	}
+
+	.section-heading {
+		text-align: center;
+		margin-bottom: 60px;
+	}
+
+	.section-heading h6 {
+		color: #a12c2f;
+		font-size: 16px;
+		font-weight: 700;
+		margin-bottom: 10px;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.section-heading h2 {
+		font-size: 42px;
+		font-weight: 900;
+		color: #1f272b;
+		margin-bottom: 20px;
+	}
+
+	.section-heading p {
+		font-size: 16px;
+		color: #7a7a7a;
+		max-width: 700px;
+		margin: 0 auto;
+		line-height: 1.8;
+	}
+
+	.features-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 30px;
+	}
+
+	.feature-box {
+		background: white;
+		border-radius: 23px;
+		padding: 40px 30px;
+		text-align: center;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+		transition: all 0.3s;
+	}
+
+	.feature-box:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 20px 60px rgba(161, 44, 47, 0.15);
+	}
+
+	.feature-box .icon {
+		width: 80px;
+		height: 80px;
+		background: linear-gradient(135deg, #a12c2f, #a12c2f);
+		border-radius: 20px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 36px;
+		margin: 0 auto 25px;
+	}
+
+	.feature-box h4 {
+		font-size: 22px;
+		font-weight: 700;
+		color: #1f272b;
+		margin-bottom: 15px;
+	}
+
+	.feature-box p {
+		font-size: 15px;
+		color: #7a7a7a;
+		line-height: 1.7;
+	}
+
+	/* Mobile Menu */
+	@media (max-width: 992px) {
+		.main-nav ul {
+			display: none;
+		}
+
+		.hero-text h1 {
+			font-size: 36px;
+		}
+
+		.main-banner .row {
+			flex-direction: column;
+		}
+
+		.hero-image {
+			width: 100%;
+		}
+
+		.feature-card {
+			width: 100% !important;
+			transform: none !important;
+		}
+	}
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Header -->
+<header class="header-area">
+	<div class="container">
+		<div class="row">
+			<div class="col-12">
+				<a href="{{ path('app_home') }}" class="logo">Smart-PFE</a>
+			</div>
+			<div class="col-12">
+				<nav class="main-nav">
+					<ul>
+						<li><a href="{{ path('app_home') }}">Home</a></li>
+						<li><a href="{{ path('app_about') }}">About</a></li>
+						{% if app.user %}
+							<li><a href="{{ path('app_dashboard_redirect') }}">Dashboard</a></li>
+						{% endif %}
+					</ul>
+					{% if app.user %}
+						<div class="main-button-red">
+							<a href="{{ path('app_logout') }}">Logout</a>
+						</div>
+					{% else %}
+						<div class="main-button-red">
+							<a href="{{ path('app_login') }}">Sign In</a>
+						</div>
+					{% endif %}
+				</nav>
+			</div>
+		</div>
+	</div>
+</header>
+
+<!-- Hero Section -->
+<section class="main-banner">
+	<div class="container">
+		<div class="row">
+			<div class="hero-text">
+				<h6>Welcome to Smart-PFE</h6>
+				<h1>Manage Your Academic Projects With Ease</h1>
+				<p>
+					The all-in-one platform for students, supervisors, and establishments to collaborate, track progress, and manage PFE projects efficiently with modern tools and real-time updates.
+				</p>
+				<div class="hero-buttons">
+					{% if not app.user %}
+						<div class="main-button-red">
+							<a href="{{ path('app_signup_role_selection') }}">Get Started Free</a>
+						</div>
+						<div class="main-button-yellow">
+							<a href="{{ path('app_about') }}">Learn More</a>
+						</div>
+					{% else %}
+						<div class="main-button-red">
+							<a href="{{ path('app_dashboard_redirect') }}">Go to Dashboard</a>
+						</div>
+						<div class="main-button-yellow">
+							<a href="{{ path('app_about') }}">Learn More</a>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+			<div class="hero-image">
+				<div class="feature-card">
+					<div class="feature-icon">📊</div>
+					<div class="feature-title">Project Tracking</div>
+					<div class="feature-description">Real-time updates and sprint management with Scrum methodology</div>
+					<div class="progress-bar">
+						<div class="progress-fill"></div>
+					</div>
+				</div>
+				<div class="feature-card">
+					<div class="feature-icon">💬</div>
+					<div class="feature-title">Secure Communication</div>
+					<div class="feature-description">Integrated meeting requests, reports, and team collaboration</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+	<div class="container">
+		<div class="section-heading">
+			<h6>Our Features</h6>
+			<h2>Everything You Need to Succeed</h2>
+			<p>Smart-PFE provides all the tools you need to manage your academic projects from start to finish</p>
+		</div>
+		<div class="features-grid">
+			<div class="feature-box">
+				<div class="icon">🎓</div>
+				<h4>For Students</h4>
+				<p>Create projects, collaborate with teams, apply for offers, and track your progress with Scrum boards</p>
+			</div>
+			<div class="feature-box">
+				<div class="icon">👨‍🏫</div>
+				<h4>For Supervisors</h4>
+				<p>Supervise multiple projects, schedule meetings, provide feedback, and approve deliverables</p>
+			</div>
+			<div class="feature-box">
+				<div class="icon">🏢</div>
+				<h4>For Establishments</h4>
+				<p>Manage users, create project offers, validate submissions, and generate institutional reports</p>
+			</div>
+			<div class="feature-box">
+				<div class="icon">📈</div>
+				<h4>Progress Tracking</h4>
+				<p>Monitor project advancement with burndown charts, sprint statistics, and real-time dashboards</p>
+			</div>
+			<div class="feature-box">
+				<div class="icon">📝</div>
+				<h4>Document Management</h4>
+				<p>Upload, organize, and share project documents securely with your team and supervisors</p>
+			</div>
+			<div class="feature-box">
+				<div class="icon">🔒</div>
+				<h4>Secure & Reliable</h4>
+				<p>Enterprise-grade security with role-based access control and data encryption</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Footer -->
+<div class="footer" style="background: #1f272b; color: white; padding: 40px 0; text-align: center;">
+	<p style="margin: 0;">Copyright © 2025 Smart PFE. All rights reserved.</p>
+</div>
+{% endblock %}

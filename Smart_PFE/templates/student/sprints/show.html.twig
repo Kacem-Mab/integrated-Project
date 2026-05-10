@@ -1,0 +1,260 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}{{ sprint.name }} - Smart PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Sprint #{{ sprint.sprintNumber }}</h6>
+              <h2>{{ sprint.name }}</h2>
+              <p>{{ sprint.goal ?? 'Track your sprint progress and manage associated tasks to achieve your goals.' }}</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="#sprint-details">View details</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="sprint-details">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          {% for message in app.flashes('success') %}
+            <div style="background: #06D6A0; color: white; padding: 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-align: center;">
+                ✓ {{ message }}
+            </div>
+          {% endfor %}
+          
+          <div class="row" style="margin-bottom: 30px;">
+            <div class="col-lg-8">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 25px;">
+                  <h3 style="font-size: 1.5rem; font-weight: 700; color: #1f272b;">Sprint Information</h3>
+                  <span style="background: {% if sprint.status.value == 'active' %}linear-gradient(135deg, #06D6A0, #4ECDC4){% elseif sprint.status.value == 'closed' %}linear-gradient(135deg, #999, #666){% else %}linear-gradient(135deg, #667eea, #764ba2){% endif %}; color: white; padding: 10px 25px; border-radius: 50px; font-weight: 600; font-size: 0.85rem;">
+                    {{ sprint.status.value|upper }}
+                  </span>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                  <strong style="color: #667eea; font-size: 1rem;">🎯 Goal:</strong>
+                  <p style="margin-top: 10px; color: #666; line-height: 1.8;">{{ sprint.goal ?? 'No goal defined' }}</p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                  <strong style="color: #667eea; font-size: 1rem;">📅 Duration:</strong>
+                  <p style="margin-top: 10px; color: #666;">{{ sprint.startDate|date('d/m/Y') }} - {{ sprint.endDate|date('d/m/Y') }}</p>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px;">
+                  <a href="{{ path('student_sprints') }}" class="main-button-yellow" style="display: inline-block;">
+                    ← Back to Sprints
+                  </a>
+                  {% if sprint.status.value == 'planned' %}
+                  <a href="{{ path('student_sprint_edit', {id: sprint.id}) }}" class="main-button-yellow" style="display: inline-block;">
+                    Edit
+                  </a>
+                  <a href="{{ path('student_sprint_start', {id: sprint.id}) }}" class="main-button-red" style="display: inline-block;"
+                     onclick="return confirm('Are you sure you want to start this sprint?')">
+                    ▶️ Start
+                  </a>
+                  <form method="post" action="{{ path('student_sprint_delete', {id: sprint.id}) }}" style="display: inline;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ sprint.id) }}">
+                    <button type="submit" style="background: linear-gradient(135deg, #FF6B6B, #FFE66D); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-weight: 600; cursor: pointer;"
+                            onclick="return confirm('Are you sure you want to delete this sprint?')">
+                      🗑️ Delete
+                    </button>
+                  </form>
+                  {% elseif sprint.status.value == 'active' %}
+                  <a href="{{ path('student_sprint_close', {id: sprint.id}) }}" class="main-button-red" style="display: inline-block;"
+                     onclick="return confirm('Are you sure you want to close this sprint?')">
+                    ⏹️ Close
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 25px; color: #1f272b;">Statistics</h3>
+                
+                <div style="text-align: center; margin-bottom: 25px;">
+                  <div style="font-size: 3rem; font-weight: 800; color: #667eea;">
+                    {{ statistics.totalTasks }}
+                  </div>
+                  <div style="font-size: 0.85rem; color: #999; font-weight: 600;">TOTAL TASKS</div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 25px;">
+                  <div style="font-size: 3rem; font-weight: 800; color: #06D6A0;">
+                    {{ statistics.completedTasks }}
+                  </div>
+                  <div style="font-size: 0.85rem; color: #999; font-weight: 600;">COMPLETED</div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 25px;">
+                  <div style="font-size: 3rem; font-weight: 800; color: #F5A425;">
+                    {{ statistics.totalPoints }}
+                  </div>
+                  <div style="font-size: 0.85rem; color: #999; font-weight: 600;">STORY POINTS</div>
+                </div>
+
+                <div style="text-align: center;">
+                  <div style="font-size: 3rem; font-weight: 800; color: #a12c2f;">
+                    {{ statistics.completionPercentage }}%
+                  </div>
+                  <div style="font-size: 0.85rem; color: #999; font-weight: 600;">PROGRESS</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% if sprint.status.value == 'active' and burndownData.dates|length > 0 %}
+          <div class="row" style="margin-bottom: 30px;">
+            <div class="col-lg-12">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 25px; color: #1f272b;">📊 Burndown Chart</h3>
+                <canvas id="burndownChart" style="max-height: 400px;"></canvas>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="row">
+            <div class="col-lg-12">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                  <h3 style="font-size: 1.5rem; font-weight: 700; color: #1f272b;">Sprint Tasks</h3>
+                  <a href="{{ path('student_task_create', {sprint_id: sprint.id}) }}" class="main-button-red">
+                    ➕ Add Task
+                  </a>
+                </div>
+
+                {% if tasks|length > 0 %}
+                <div class="row">
+                  {% for task in tasks %}
+                  <div class="col-lg-4 col-md-6" style="margin-bottom: 30px;">
+                    <div class="meeting-item">
+                      <div class="thumb">
+                        <div class="price">
+                          <span>{{ task.status.value|upper|replace({'_': ' '}) }}</span>
+                        </div>
+                        <a href="{{ path('student_task_show', {id: task.id}) }}">
+                          <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ task.title }}">
+                        </a>
+                      </div>
+                      <div class="down-content">
+                        <a href="{{ path('student_task_show', {id: task.id}) }}"><h4>{{ task.title }}</h4></a>
+                        {% if task.description %}
+                        <p style="font-size: 0.9rem; color: #666;">
+                          {{ task.description|length > 80 ? task.description|slice(0, 80) ~ '...' : task.description }}
+                        </p>
+                        {% endif %}
+                        <p>
+                          {% if task.priority %}
+                            🔥 {{ task.priority.value|upper }}<br>
+                          {% endif %}
+                          {% if task.storyPoints %}
+                            ⭐ {{ task.storyPoints }} points<br>
+                          {% endif %}
+                          {% if task.assignedTo %}
+                            👤 {{ task.assignedTo.name }}
+                          {% endif %}
+                        </p>
+                        <div class="main-button-red" style="margin-top: 15px;">
+                          <a href="{{ path('student_task_show', {id: task.id}) }}">View details</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 60px 40px;">
+                  <h4 style="color: #999; margin-bottom: 20px;">No tasks in this sprint</h4>
+                  <p style="color: #999; margin-bottom: 30px;">Add your first task to get started!</p>
+                  <a href="{{ path('student_task_create', {sprint_id: sprint.id}) }}" class="main-button-red">
+                    ➕ Add Task
+                  </a>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+{% if sprint.status.value == 'active' and burndownData.dates|length > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('burndownChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ burndownData.dates|json_encode|raw }},
+        datasets: [{
+            label: 'Remaining Points',
+            data: {{ burndownData.remaining|json_encode|raw }},
+            borderColor: '#a12c2f',
+            backgroundColor: 'rgba(161, 44, 47, 0.1)',
+            tension: 0.3,
+            fill: true,
+            borderWidth: 3
+        }, {
+            label: 'Ideal Burndown',
+            data: {{ burndownData.ideal|json_encode|raw }},
+            borderColor: '#999',
+            borderDash: [10, 5],
+            backgroundColor: 'transparent',
+            tension: 0.3,
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { 
+                position: 'top',
+                labels: { 
+                    color: '#1f272b',
+                    font: { size: 14, weight: '600' }
+                }
+            }
+        },
+        scales: {
+            y: { 
+                beginAtZero: true,
+                ticks: { color: '#666', font: { size: 12 } },
+                grid: { color: '#eee' }
+            },
+            x: { 
+                ticks: { color: '#666', font: { size: 12 } },
+                grid: { color: '#eee' }
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

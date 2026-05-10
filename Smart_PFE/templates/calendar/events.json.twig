@@ -1,0 +1,22 @@
+[
+{% for event in events %}
+    {
+        "id": "{{ loop.index }}",
+        "title": "{{ event.title | escape('js') }}",
+        "start": "{{ event.start | date('Y-m-d\\TH:i:s') }}",
+        "end": "{{ event.end | date('Y-m-d\\TH:i:s') }}",
+        "url": "{{ event.options.url | default('') }}",
+        "backgroundColor": "{{ event.options.backgroundColor | default('#3788d8') }}",
+        "borderColor": "{{ event.options.borderColor | default('#3788d8') }}",
+        "textColor": "{{ event.options.textColor | default('#ffffff') }}",
+        "extendedProps": {
+            "location": "{{ event.options.location | default('No location') | escape('js') }}",
+            "duration": {{ event.options.duration | default(60) }},
+            "status": "{{ event.options.status | default('UNKNOWN') }}",
+            "organizer": "{{ event.options.organizer | default('Unknown') | escape('js') }}",
+            "participantCount": {{ event.options.participantCount | default(0) }},
+            "agenda": "{{ event.options.agenda | default('No agenda') | escape('js') }}"
+        }
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+]

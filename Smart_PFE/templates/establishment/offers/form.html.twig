@@ -1,0 +1,121 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Edit' : 'Create' }} an Offer - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Offer Management</h6>
+          <h2>{{ isEdit ? 'Edit Offer' : 'Create New Offer' }}</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div class="apply-form" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                <div class="row">
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.title, 'Offer Title *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.title, { attr: { class: 'form-control', placeholder: 'e.g.: Web Development Internship' } }) }}
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.title) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.description, 'Description *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.description, { attr: { class: 'form-control', rows: 6, placeholder: 'Describe the project offer in detail...' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Provide a comprehensive description of the project</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.description) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.objectives, 'Objectives *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.objectives, { attr: { class: 'form-control', rows: 5, placeholder: 'List the main objectives of this project...' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Define clear and measurable objectives</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.objectives) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.requiredSkills, 'Required Skills *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.requiredSkills, { attr: { class: 'form-control', rows: 5, placeholder: 'e.g.: PHP, Symfony, JavaScript, MySQL...' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">List the technical and soft skills required</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.requiredSkills) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <fieldset>
+                            {{ form_label(form.maxCandidates, 'Maximum Candidates *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.maxCandidates, { attr: { class: 'form-control', min: 1, max: 10 } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Between 1 and 10 candidates</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.maxCandidates) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <fieldset>
+                            {{ form_label(form.deadline, 'Application Deadline *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.deadline, { attr: { class: 'form-control' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Last date to accept applications</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.deadline) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            {{ form_label(form.status, 'Status *', { label_attr: { style: 'font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;' } }) }}
+                            {{ form_widget(form.status, { attr: { class: 'form-control' } }) }}
+                            <small style="color: #999; display: block; margin-top: 5px;">Set the offer status (Open/Closed/Assigned)</small>
+                            <div style="color: #a12c2f; font-size: 14px; margin-top: 5px;">
+                                {{ form_errors(form.status) }}
+                            </div>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12" style="margin-top: 30px; display: flex; gap: 15px;">
+                        <div class="main-button-red">
+                            <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                ✓ {{ isEdit ? 'Update Offer' : 'Create Offer' }}
+                            </button>
+                        </div>
+                        <div class="main-button-yellow">
+                            <a href="{{ path('establishment_offers') }}">← Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            {{ form_end(form) }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+{% endblock %}

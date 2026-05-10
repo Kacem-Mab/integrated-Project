@@ -1,0 +1,29 @@
+framework:
+    cache:
+        # Unique name of your app: used to compute stable namespaces for cache keys.
+        prefix_seed: smart_pfe_app
+
+        # Use filesystem cache for development (APCu may not be available on Windows)
+        app: cache.adapter.filesystem
+        
+        # Configure cache pools for different types of data
+        pools:
+            # Cache for database queries
+            doctrine.result_cache_pool:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 3600
+            
+            # Cache for system (metadata)
+            doctrine.system_cache_pool:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 86400
+            
+            # Cache for project data
+            app.project_cache:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 1800
+            
+            # Cache for comment data
+            app.comment_cache:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 1800

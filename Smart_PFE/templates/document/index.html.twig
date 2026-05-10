@@ -1,0 +1,480 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}My Documents - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="upcoming-meetings" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>My Documents</h2>
+          </div>
+        </div>
+        
+        <!-- Header Actions -->
+        <div class="col-lg-12" style="margin-bottom: 30px;">
+          <div class="create-project-banner">
+            <div class="banner-content">
+              <h3>Manage Your Documents</h3>
+              <p>Upload and organize all your project documents</p>
+            </div>
+            <div class="banner-action">
+              <a href="{{ path('document_upload') }}" class="main-button-red">
+                <i class="fa fa-upload"></i> Upload Document
+              </a>
+              <a href="{{ path('document_export_excel') }}" class="main-button-excel">
+                <i class="fa fa-file-excel-o"></i> Export Excel
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {% for message in app.flashes('success') %}
+        <div class="col-lg-12">
+          <div class="alert alert-success">
+            <i class="fa fa-check-circle"></i> {{ message }}
+          </div>
+        </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+        <div class="col-lg-12">
+          <div class="alert alert-error">
+            <i class="fa fa-exclamation-circle"></i> {{ message }}
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="col-lg-12">
+          {% if documents is empty %}
+          <div class="meeting-item" style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 80px; opacity: 0.3; margin-bottom: 20px;">📂</div>
+            <h4>No Documents Yet</h4>
+            <p style="color: #666; margin-bottom: 30px;">Upload your first document to get started!</p>
+            <a href="{{ path('document_upload') }}" class="main-button-red">
+              <i class="fa fa-upload"></i> Upload Document
+            </a>
+          </div>
+          {% else %}
+          <div class="row">
+            {% for document in documents %}
+            <div class="col-lg-4 col-md-6">
+              <div class="meeting-item">
+                <div class="thumb">
+                  <div class="price">
+                    <span class="badge-{{ document.category.value|lower }}">{{ document.category.value|upper }}</span>
+                  </div>
+                  <div class="document-icon">
+                    <i class="fa fa-file-text-o"></i>
+                  </div>
+                </div>
+                <div class="down-content">
+                  <div class="date">
+                    <h6>{{ document.uploadedAt|date("M") }} <span>{{ document.uploadedAt|date("d") }}</span></h6>
+                  </div>
+                  <h4>{{ document.filename|length > 30 ? document.filename|slice(0, 30) ~ '...' : document.filename }}</h4>
+                  {% if document.description %}
+                    <p>{{ document.description|length > 80 ? document.description|slice(0, 80) ~ '...' : document.description }}</p>
+                  {% else %}
+                    <p style="color: #999;">No description</p>
+                  {% endif %}
+                  
+                  <div class="project-info">
+                    <p><i class="fa fa-folder"></i> {{ document.project.title|length > 25 ? document.project.title|slice(0, 25) ~ '...' : document.project.title }}</p>
+                    <p><i class="fa fa-user"></i> {{ document.uploadedBy.name }}</p>
+                  </div>
+                  
+                  <div class="project-actions">
+                    <a href="{{ path('document_download', {'id': document.id}) }}" class="btn-action btn-view" title="Download">
+                      <i class="fa fa-download"></i>
+                    </a>
+                    {% set extension = document.filename|split('.')|last|lower %}
+                    {% if extension in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt'] %}
+                    <button class="btn-action btn-ocr" title="AI Extraction (OCR/Text)" onclick="runOcr({{ document.id }}, '{{ document.filename|e('js') }}')">
+                      <i class="fa fa-search"></i>
+                    </button>
+                    <button class="btn-action btn-analyze" title="AI Relevance Analysis" onclick="runAnalysis({{ document.id }}, '{{ document.filename|e('js') }}')" style="background: #a94442;">
+                      <i class="fa fa-magic"></i>
+                    </button>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') or document.uploadedBy == app.user %}
+                      <form method="post" action="{{ path('document_delete', {'id': document.id}) }}" style="flex: 1; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this document?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ document.id) }}">
+                        <button type="submit" class="btn-action btn-delete" title="Delete">
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                  {% if document.ocrText %}
+                  <div class="ocr-cached" style="margin-top: 10px;">
+                    <button class="btn-ocr-show" onclick="showOcrResult('{{ document.filename|e('js') }}', `{{ document.ocrText|e('js') }}`)">
+                      <i class="fa fa-file-text-o"></i> View OCR Text
+                    </button>
+                  </div>
+                  {% endif %}
+                  {% if document.analysisText %}
+                  <div class="analysis-cached" style="margin-top: 5px;">
+                    <button class="btn-analysis-show" onclick="showAnalysisResult('{{ document.filename|e('js') }}', `{{ document.analysisText|e('js') }}`)" style="background: none; border: 1px solid #a94442; color: #a94442; padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s;">
+                      <i class="fa fa-info-circle"></i> View AI Analysis
+                    </button>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+{# OCR Result Modal #}
+<div id="ocr-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:9999; padding:50px;">
+  <div style="max-width:700px; margin:auto; background:white; border-radius:15px; padding:30px; max-height:80vh; overflow-y:auto; position:relative;">
+    <button onclick="document.getElementById('ocr-modal').style.display='none'" style="position:absolute; top:15px; right:20px; background:none; border:none; font-size:24px; cursor:pointer; color:#999;">&times;</button>
+    <h4 id="ocr-title" style="font-size:18px; font-weight:700; color:#1e1e1e; margin-bottom:20px;"><i class="fa fa-search"></i> OCR Result</h4>
+    <pre id="ocr-text" style="white-space:pre-wrap; font-size:14px; line-height:1.7; color:#555; background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #f5a425; max-height:60vh; overflow-y:auto;"></pre>
+  </div>
+</div>
+
+<style>
+<style>
+/* Banner */
+.create-project-banner {
+    background: linear-gradient(135deg, #f5a425 0%, #f58b25 100%);
+    border-radius: 15px;
+    padding: 30px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(245, 164, 37, 0.3);
+    transition: all 0.3s;
+}
+
+.create-project-banner:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(245, 164, 37, 0.4);
+}
+
+.banner-content h3 {
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.banner-content p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    margin: 0;
+}
+
+.banner-action .main-button-red,
+.banner-action .main-button-blue {
+    background: white;
+    padding: 15px 35px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-block;
+    transition: all 0.3s;
+}
+
+.banner-action .main-button-red {
+    color: #f5a425;
+}
+
+.banner-action .main-button-red:hover {
+    background: #1e1e1e;
+    color: white;
+    transform: scale(1.05);
+}
+
+.banner-action .main-button-blue {
+    color: #17a2b8;
+    margin-left: 15px;
+}
+
+.banner-action .main-button-blue:hover {
+    background: #17a2b8;
+    color: white;
+    transform: scale(1.05);
+}
+
+.banner-action .main-button-excel {
+    background: white;
+    color: #28a745;
+    padding: 15px 35px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-block;
+    transition: all 0.3s;
+    margin-left: 15px;
+}
+
+.banner-action .main-button-excel:hover {
+    background: #28a745;
+    color: white;
+    transform: scale(1.05);
+}
+
+.banner-action .main-button-red i,
+.banner-action .main-button-blue i,
+.banner-action .main-button-excel i {
+    margin-right: 8px;
+}
+
+/* Alerts */
+.alert {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert i {
+    font-size: 20px;
+}
+
+/* Document Icon */
+.document-icon {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f5a425 0%, #f58b25 100%);
+    border-radius: 10px;
+}
+
+.document-icon i {
+    font-size: 80px;
+    color: white;
+}
+
+/* Category badges */
+.badge-proposal {
+    background: #667eea !important;
+}
+
+.badge-report {
+    background: #28a745 !important;
+}
+
+.badge-presentation {
+    background: #ffc107 !important;
+    color: #000 !important;
+}
+
+.badge-code {
+    background: #17a2b8 !important;
+}
+
+.badge-other {
+    background: #6c757d !important;
+}
+
+/* Project info */
+.project-info {
+    margin: 15px 0;
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.project-info p {
+    font-size: 13px;
+    color: #666;
+    margin: 5px 0;
+}
+
+.project-info i {
+    margin-right: 5px;
+    color: #f5a425;
+}
+
+/* Project actions */
+.project-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-action {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 5px;
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-view {
+    background: #f5a425;
+}
+
+.btn-view:hover {
+    background: #e09416;
+}
+
+.btn-ocr {
+    background: #667eea;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-ocr:hover {
+    background: #5a6fd6;
+}
+
+.btn-ocr-show {
+    background: none;
+    border: 1px solid #667eea;
+    color: #667eea;
+    padding: 5px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-ocr-show:hover {
+    background: #667eea;
+    color: white;
+}
+
+.btn-delete {
+    background: #dc3545;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+}
+
+/* Meeting item adjustments */
+.meeting-item {
+    margin-bottom: 30px;
+    height: 100%;
+}
+
+.meeting-item .down-content h4 {
+    font-size: 18px;
+    line-height: 1.3;
+    min-height: 45px;
+}
+
+.meeting-item .down-content p {
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 60px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .create-project-banner {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .col-lg-4 {
+        margin-bottom: 30px;
+    }
+}
+</style>
+
+<script>
+function runOcr(documentId, filename) {
+    // Show modal with loading
+    document.getElementById('ocr-modal').style.display = 'block';
+    document.getElementById('ocr-title').innerHTML = '<i class="fa fa-spinner fa-spin"></i> Extracting text from ' + filename + '...';
+    document.getElementById('ocr-text').textContent = 'Please wait...';
+
+    fetch('/documents/' + documentId + '/ocr')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('ocr-title').innerHTML = '<i class="fa fa-search"></i> OCR Result - ' + filename;
+            if (data.success) {
+                document.getElementById('ocr-text').textContent = data.text;
+            } else {
+                document.getElementById('ocr-text').textContent = 'Error: ' + (data.error || 'Unknown error');
+            }
+        })
+        .catch(err => {
+            document.getElementById('ocr-title').innerHTML = '<i class="fa fa-search"></i> OCR Result';
+            document.getElementById('ocr-text').textContent = 'Error connecting to OCR service';
+        });
+}
+
+function showOcrResult(filename, text) {
+    document.getElementById('ocr-modal').style.display = 'block';
+    document.getElementById('ocr-title').innerHTML = '<i class="fa fa-search"></i> OCR Result - ' + filename;
+    document.getElementById('ocr-text').textContent = text;
+}
+
+function runAnalysis(documentId, filename) {
+    document.getElementById('ocr-modal').style.display = 'block';
+    document.getElementById('ocr-title').innerHTML = '<i class="fa fa-spinner fa-spin"></i> Analyzing ' + filename + '...';
+    document.getElementById('ocr-text').textContent = 'Generating AI summary and description. Please wait...';
+
+    fetch('/documents/' + documentId + '/analyze')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('ocr-title').innerHTML = '<i class="fa fa-magic"></i> AI Analysis - ' + filename;
+            if (data.success) {
+                document.getElementById('ocr-text').textContent = data.analysis;
+            } else {
+                document.getElementById('ocr-text').textContent = 'Error: ' + (data.error || 'Unknown error');
+            }
+        })
+        .catch(err => {
+            document.getElementById('ocr-title').innerHTML = '<i class="fa fa-magic"></i> AI Analysis';
+            document.getElementById('ocr-text').textContent = 'Error connecting to AI service';
+        });
+}
+
+function showAnalysisResult(filename, text) {
+    document.getElementById('ocr-modal').style.display = 'block';
+    document.getElementById('ocr-title').innerHTML = '<i class="fa fa-magic"></i> AI Analysis - ' + filename;
+    document.getElementById('ocr-text').textContent = text;
+}
+</script>
+
+{% endblock %}

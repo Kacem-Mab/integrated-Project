@@ -1,0 +1,40 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block content %}
+    <h2>⏰ Reminder: Pending Applications</h2>
+    
+    <p>Dear {{ establishment.name }},</p>
+    
+    <p>This is a friendly reminder that you have <strong>{{ count }}</strong> pending application(s) waiting for your review.</p>
+    
+    <div class="info-box">
+        <strong>📊 Pending Applications:</strong> {{ count }}<br>
+        <strong>📅 Reminder Date:</strong> {{ 'now'|date('d/m/Y H:i') }}
+    </div>
+    
+    <p><strong>Applications awaiting review:</strong></p>
+    
+    {% for candidature in pendingCandidatures %}
+        <div class="info-box" style="margin: 10px 0;">
+            <strong>📋 Offer:</strong> {{ candidature.offer.title }}<br>
+            <strong>👤 Student:</strong> {{ candidature.student.name }}<br>
+            <strong>📅 Applied:</strong> {{ candidature.createdAt|date('d/m/Y') }}<br>
+            <strong>⏱️ Waiting:</strong> {{ candidature.createdAt|date_modify('now')|diff(candidature.createdAt).days }} days
+        </div>
+    {% endfor %}
+    
+    <p><strong>Why review applications promptly?</strong></p>
+    <ul>
+        <li>Students are waiting for your decision</li>
+        <li>Quick responses improve student satisfaction</li>
+        <li>Secure the best candidates before they accept other offers</li>
+        <li>Maintain a positive reputation for your institution</li>
+    </ul>
+    
+    <a href="{{ url('establishment_offers') }}" class="button">Review Applications Now</a>
+    
+    <p>Thank you for your attention to these applications.</p>
+    
+    <p>Best regards,<br>
+    <strong>Smart PFE Team</strong></p>
+{% endblock %}

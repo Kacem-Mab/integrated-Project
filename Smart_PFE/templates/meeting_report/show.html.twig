@@ -1,0 +1,113 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Report Details - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>{{ report.meeting.project.title }}</h6>
+          <h2>Meeting Report</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('meeting_show', {id: report.meeting.id}) }}">← Back to Meeting</a>
+            </div>
+          </div>
+          
+          <!-- Meeting Info -->
+          <div style="background: linear-gradient(135deg, rgba(245, 164, 37, 0.1), rgba(255, 230, 109, 0.1)); border-radius: 20px; padding: 30px; margin-bottom: 40px; border-left: 4px solid #f5a425;">
+            <div style="font-weight: 700; color: #f5a425; font-size: 20px; margin-bottom: 8px;">
+              {{ report.meeting.meetingType.value|title|replace({'_': ' '}) }} - {{ report.meeting.project.title }}
+            </div>
+            <div style="color: #999; font-size: 15px;">📅 {{ report.meeting.scheduledDate|date('d F Y at H:i') }} • 📍 {{ report.meeting.location }}</div>
+          </div>
+          
+          <!-- Status -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 18px; font-weight: 700; color: #1f272b; margin-bottom: 20px;">🏷️ Report Status</h3>
+            <span style="background: {% if report.status.value == 'approved' %}#06D6A0{% elseif report.status.value == 'rejected' %}#a12c2f{% elseif report.status.value == 'submitted' %}#667eea{% else %}#f5a425{% endif %}; color: white; padding: 12px 30px; border-radius: 50px; font-weight: 600; font-size: 14px; display: inline-block; text-transform: uppercase;">
+              {{ report.status.value }}
+            </span>
+          </div>
+          
+          <!-- Discussion Points -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #667eea;">
+              💬 Discussion Points
+            </h3>
+            <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 15px;">{{ report.discussionPoints }}</div>
+          </div>
+          
+          <!-- Decisions -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #06D6A0;">
+              ✅ Decisions Made
+            </h3>
+            <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 15px;">{{ report.decisions }}</div>
+          </div>
+          
+          <!-- Action Items -->
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #f5a425;">
+              📋 Action Items
+            </h3>
+            <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 15px;">{{ report.actionItems }}</div>
+          </div>
+          
+          <!-- Next Steps -->
+          {% if report.nextSteps %}
+          <div class="item" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 40px;">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 3px solid #a12c2f;">
+              🚀 Next Steps
+            </h3>
+            <div style="white-space: pre-wrap; line-height: 1.8; color: #666; font-size: 15px;">{{ report.nextSteps }}</div>
+          </div>
+          {% endif %}
+          
+          <!-- Meta Info -->
+          <div style="background: linear-gradient(135deg, rgba(245, 164, 37, 0.05), rgba(255, 230, 109, 0.05)); border-radius: 20px; padding: 30px; margin-bottom: 40px;">
+            <div style="display: flex; gap: 50px; flex-wrap: wrap;">
+              <div>
+                <span style="color: #f5a425; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">CREATED BY</span>
+                <div style="font-weight: 700; color: #1f272b; margin-top: 8px; font-size: 16px;">👤 {{ report.createdBy ? report.createdBy.name : 'N/A' }}</div>
+              </div>
+              <div>
+                <span style="color: #f5a425; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">CREATION DATE</span>
+                <div style="font-weight: 700; color: #1f272b; margin-top: 8px; font-size: 16px;">📅 {{ report.createdAt|date('d F Y at H:i') }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Actions -->
+          <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <div class="main-button-red">
+              <a href="{{ path('meeting_report_edit', {id: report.id}) }}">✏️ Edit Report</a>
+            </div>
+            <div class="main-button-yellow">
+              <a href="{{ path('meeting_report_export_pdf', {id: report.id}) }}">📥 Export PDF</a>
+            </div>
+            <form method="post" action="{{ path('meeting_report_delete', {id: report.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this report?');">
+              <div class="main-button-red">
+                <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">🗑️ Delete Report</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,445 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}My Applications - Smart-PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Track your progress</h6>
+              <h2>My Applications</h2>
+              <p>View and manage all your project applications. Track the status of each application and stay updated on your opportunities.</p>
+              <div style="display: inline-flex; gap: 20px; margin-top: 30px; align-items: center;">
+                  <div class="main-button-red">
+                      <div class="scroll-to-section"><a href="#applications" style="padding: 15px 40px; white-space: nowrap;">View Applications</a></div>
+                  </div>
+                  <div class="main-button-yellow">
+                      <a href="{{ path('student_offers') }}" style="padding: 15px 40px; white-space: nowrap;">💼 Browse Offers</a>
+                  </div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+    <!-- Applications Page Section -->
+    <section class="meetings-page" id="applications">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    
+                    {% for message in app.flashes('success') %}
+                        <div style="background: #06D6A0; color: white; padding: 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-align: center;">
+                            ✓ {{ message }}
+                        </div>
+                    {% endfor %}
+                    
+                    {% for message in app.flashes('error') %}
+                        <div style="background: #FF6B6B; color: white; padding: 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-align: center;">
+                            ✗ {{ message }}
+                        </div>
+                    {% endfor %}
+                    
+                    <!-- Statistics -->
+                    {% if stats is defined %}
+                    <div class="row" style="margin-bottom: 40px;">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="item" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);">
+                                <h3 style="font-size: 2.5rem; margin-bottom: 10px; font-weight: 800;">{{ stats.total }}</h3>
+                                <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Total Applications</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="item" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 40px rgba(245, 87, 108, 0.3);">
+                                <h3 style="font-size: 2.5rem; margin-bottom: 10px; font-weight: 800;">{{ stats.pending }}</h3>
+                                <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Pending</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="item" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 40px rgba(67, 233, 123, 0.3);">
+                                <h3 style="font-size: 2.5rem; margin-bottom: 10px; font-weight: 800;">{{ stats.accepted }}</h3>
+                                <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Accepted</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="item" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 40px rgba(250, 112, 154, 0.3);">
+                                <h3 style="font-size: 2.5rem; margin-bottom: 10px; font-weight: 800;">{{ stats.rejected }}</h3>
+                                <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Rejected</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Filters -->
+                    <div class="apply-form" style="background: white; border-radius: 20px; padding: 40px; margin-bottom: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                        <h4 style="margin-bottom: 25px; color: #1f272b; font-weight: 700;">🔍 Filter Applications</h4>
+                        <form method="get" action="{{ path('student_candidatures') }}">
+                            <div class="row">
+                                <div class="col-lg-4">
+                                    <fieldset>
+                                        <input type="text" name="q" class="form-control" placeholder="Search by offer title..." value="{{ filters.q|default('') }}">
+                                    </fieldset>
+                                </div>
+                                <div class="col-lg-3">
+                                    <fieldset>
+                                        <select name="status" class="form-control">
+                                            <option value="">📊 All Statuses</option>
+                                            <option value="pending" {{ (filters.status|default('')) == 'pending' ? 'selected' : '' }}>Pending</option>
+                                            <option value="accepted" {{ (filters.status|default('')) == 'accepted' ? 'selected' : '' }}>Accepted</option>
+                                            <option value="rejected" {{ (filters.status|default('')) == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                        </select>
+                                    </fieldset>
+                                </div>
+                                <div class="col-lg-3">
+                                    <fieldset>
+                                        <select name="sort" class="form-control">
+                                            <option value="createdAt" {{ (filters.sort|default('createdAt')) == 'createdAt' ? 'selected' : '' }}>📅 Date</option>
+                                            <option value="offer" {{ (filters.sort|default('')) == 'offer' ? 'selected' : '' }}>💼 Offer</option>
+                                            <option value="status" {{ (filters.sort|default('')) == 'status' ? 'selected' : '' }}>📊 Status</option>
+                                        </select>
+                                    </fieldset>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="main-button-red">
+                                        <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0; width: 100%; text-align: center;">
+                                            Filter
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Applications Grid -->
+                    <div class="row grid">
+                        {% for candidature in candidatures %}
+                        <div class="col-lg-4 templatemo-item-col all">
+                            <div class="meeting-item">
+                                <div class="thumb">
+                                    <div class="price">
+                                        <span>{{ candidature.status.value|upper }}</span>
+                                    </div>
+                                    <a href="{{ path('student_candidature_show', {id: candidature.id}) }}">
+                                        <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ candidature.offer.title }}">
+                                    </a>
+                                </div>
+                                <div class="down-content">
+                                    <div class="date">
+                                        <h6>{{ candidature.createdAt|date('M') }} <span>{{ candidature.createdAt|date('d') }}</span></h6>
+                                    </div>
+                                    <a href="{{ path('student_candidature_show', {id: candidature.id}) }}">
+                                        <h4>{{ candidature.offer.title|slice(0, 40) }}{% if candidature.offer.title|length > 40 %}...{% endif %}</h4>
+                                    </a>
+                                    <p>🏢 {{ candidature.offer.establishment.name|slice(0, 35) }}{% if candidature.offer.establishment.name|length > 35 %}...{% endif %}<br>
+                                    📅 Applied: {{ candidature.createdAt|date('d/m/Y') }}<br>
+                                    📊 Status: 
+                                    {% if candidature.status.value == 'pending' %}
+                                        <span style="color: #f5a425;">Pending</span>
+                                    {% elseif candidature.status.value == 'accepted' %}
+                                        <span style="color: #06D6A0;">Accepted</span>
+                                    {% else %}
+                                        <span style="color: #FF6B6B;">Rejected</span>
+                                    {% endif %}
+                                    </p>
+                                    
+                                    <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                                        <div class="main-button-red" style="flex: 1;">
+                                            <a href="{{ path('student_candidature_show', {id: candidature.id}) }}" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">👁️ View</a>
+                                        </div>
+                                        {% if candidature.status.value == 'pending' %}
+                                        <div class="main-button-yellow" style="flex: 1;">
+                                            <a href="{{ path('student_candidature_edit', {id: candidature.id}) }}" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">✏️ Edit</a>
+                                        </div>
+                                        <form method="post" action="{{ path('student_candidature_delete', {id: candidature.id}) }}" style="flex: 1; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this application?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ candidature.id) }}">
+                                            <div class="main-button-red" style="height: 100%;">
+                                                <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 12px 10px; width: 100%; font-size: 13px;">🗑️ Delete</button>
+                                            </div>
+                                        </form>
+                                        {% else %}
+                                        <div class="main-button-yellow" style="flex: 1;">
+                                            <a href="{{ path('student_offer_show', {id: candidature.offer.id}) }}" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">💼 Offer</a>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="col-lg-12">
+                            <div class="item" style="text-align: center; padding: 80px 40px; background: white; border-radius: 20px; margin: 40px auto; max-width: 700px;">
+                                <div style="font-size: 5rem; margin-bottom: 30px; opacity: 0.3;">📋</div>
+                                <h3 style="font-size: 28px; color: #1f272b; margin-bottom: 20px; font-weight: 700;">No applications yet</h3>
+                                <p style="color: #666; margin-bottom: 40px; font-size: 16px;">Start applying to offers to see them here!</p>
+                                <div class="main-button-red">
+                                    <a href="{{ path('student_offers') }}">Browse Offers</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.apply-form form');
+    const candidaturesGrid = document.querySelector('.row.grid');
+    const statsRow = document.querySelector('.row[style*="margin-bottom: 40px"]');
+    let isLoading = false;
+
+    // Function to show loading state
+    function showLoading() {
+        isLoading = true;
+        candidaturesGrid.style.opacity = '0.5';
+        candidaturesGrid.style.pointerEvents = 'none';
+    }
+
+    // Function to hide loading state
+    function hideLoading() {
+        isLoading = false;
+        candidaturesGrid.style.opacity = '1';
+        candidaturesGrid.style.pointerEvents = 'auto';
+    }
+
+    // Function to update statistics
+    function updateStats(stats) {
+        if (!statsRow || !stats) return;
+        
+        const statBoxes = statsRow.querySelectorAll('.item h3');
+        if (statBoxes.length >= 4) {
+            statBoxes[0].textContent = stats.total || 0;
+            statBoxes[1].textContent = stats.pending || 0;
+            statBoxes[2].textContent = stats.accepted || 0;
+            statBoxes[3].textContent = stats.rejected || 0;
+        }
+    }
+
+    // Function to get status color
+    function getStatusColor(status) {
+        switch(status) {
+            case 'pending': return '#f5a425';
+            case 'accepted': return '#06D6A0';
+            case 'rejected': return '#FF6B6B';
+            default: return '#666';
+        }
+    }
+
+    // Function to get status label
+    function getStatusLabel(status) {
+        switch(status) {
+            case 'pending': return 'Pending';
+            case 'accepted': return 'Accepted';
+            case 'rejected': return 'Rejected';
+            default: return status;
+        }
+    }
+
+    // Function to render candidatures
+    function renderCandidatures(candidatures) {
+        if (candidatures.length === 0) {
+            candidaturesGrid.innerHTML = `
+                <div class="col-lg-12">
+                    <div class="item" style="text-align: center; padding: 80px 40px; background: white; border-radius: 20px; margin: 40px auto; max-width: 700px;">
+                        <div style="font-size: 5rem; margin-bottom: 30px; opacity: 0.3;">📋</div>
+                        <h3 style="font-size: 28px; color: #1f272b; margin-bottom: 20px; font-weight: 700;">No applications yet</h3>
+                        <p style="color: #666; margin-bottom: 40px; font-size: 16px;">Start applying to offers to see them here!</p>
+                        <div class="main-button-red">
+                            <a href="/student/offers">Browse Offers</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        candidatures.forEach((candidature, index) => {
+            const imageNum = (index % 4) + 1;
+            const isPending = candidature.status === 'pending';
+            const statusColor = getStatusColor(candidature.status);
+            const statusLabel = getStatusLabel(candidature.status);
+            
+            html += `
+                <div class="col-lg-4 templatemo-item-col all">
+                    <div class="meeting-item">
+                        <div class="thumb">
+                            <div class="price">
+                                <span>${candidature.status.toUpperCase()}</span>
+                            </div>
+                            <a href="/student/candidatures/${candidature.id}">
+                                <img src="/edu-meeting-assets/images/meeting-0${imageNum}.jpg" alt="${candidature.offer.title}">
+                            </a>
+                        </div>
+                        <div class="down-content">
+                            <div class="date">
+                                <h6>${candidature.createdAtMonth} <span>${candidature.createdAtDay}</span></h6>
+                            </div>
+                            <a href="/student/candidatures/${candidature.id}">
+                                <h4>${candidature.offer.title.length > 40 ? candidature.offer.title.substring(0, 40) + '...' : candidature.offer.title}</h4>
+                            </a>
+                            <p>🏢 ${candidature.offer.establishment.length > 35 ? candidature.offer.establishment.substring(0, 35) + '...' : candidature.offer.establishment}<br>
+                            📅 Applied: ${candidature.createdAt}<br>
+                            📊 Status: <span style="color: ${statusColor};">${statusLabel}</span></p>
+                            
+                            <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                                <div class="main-button-red" style="flex: 1;">
+                                    <a href="/student/candidatures/${candidature.id}" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">👁️ View</a>
+                                </div>
+                                ${isPending ? `
+                                <div class="main-button-yellow" style="flex: 1;">
+                                    <a href="/student/candidatures/${candidature.id}/edit" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">✏️ Edit</a>
+                                </div>
+                                <div class="main-button-red" style="flex: 1;">
+                                    <button type="button" class="delete-btn" data-id="${candidature.id}" data-token="${candidature.csrfToken}" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 12px 10px; width: 100%; font-size: 13px;">🗑️ Delete</button>
+                                </div>
+                                ` : `
+                                <div class="main-button-yellow" style="flex: 1;">
+                                    <a href="/student/offers/${candidature.offer.id}" style="font-size: 13px; padding: 12px 10px; display: block; text-align: center;">💼 Offer</a>
+                                </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        candidaturesGrid.innerHTML = html;
+
+        // Attach delete handlers
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete this application?')) {
+                    deleteCandidature(this.dataset.id, this.dataset.token);
+                }
+            });
+        });
+    }
+
+    // Function to delete candidature
+    function deleteCandidature(candidatureId, csrfToken) {
+        console.log('Deleting candidature:', candidatureId);
+        showLoading();
+        
+        fetch(`/student/candidatures/${candidatureId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: `_token=${csrfToken}`
+        })
+        .then(response => {
+            console.log('Delete response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Delete response data:', data);
+            if (data.success) {
+                console.log('Delete successful, reloading candidatures...');
+                // Reset loading state before reloading
+                hideLoading();
+                // Reload candidatures after deletion
+                loadCandidatures();
+            } else {
+                hideLoading();
+                alert(data.message || 'Failed to delete application.');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting candidature:', error);
+            hideLoading();
+            alert('Error deleting application. Please try again.');
+        });
+    }
+
+    // Function to load candidatures via AJAX
+    function loadCandidatures() {
+        console.log('loadCandidatures called, isLoading:', isLoading);
+        if (isLoading) {
+            console.log('Already loading, skipping...');
+            return;
+        }
+        
+        showLoading();
+        console.log('Fetching candidatures from API...');
+        
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
+        
+        fetch('/student/candidatures/api?' + params.toString(), {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            console.log('API response received:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('API data:', data);
+            console.log('Rendering', data.candidatures?.length || 0, 'candidatures');
+            renderCandidatures(data.candidatures || []);
+            updateStats(data.stats);
+            hideLoading();
+        })
+        .catch(error => {
+            console.error('Error loading candidatures:', error);
+            hideLoading();
+            candidaturesGrid.innerHTML = `
+                <div class="col-lg-12">
+                    <div class="item" style="text-align: center; padding: 40px; background: #FF6B6B; color: white; border-radius: 20px;">
+                        <p>Error loading applications. Please try again.</p>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // Intercept form submission
+    if (filterForm) {
+        filterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            loadCandidatures();
+        });
+
+        // Auto-filter on input change
+        const inputs = filterForm.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('change', function() {
+                loadCandidatures();
+            });
+        });
+    }
+
+    // Always load via AJAX on page load to ensure fresh data
+    // This provides auto-reload functionality
+    if (filterForm && candidaturesGrid) {
+        loadCandidatures();
+    }
+});
+</script>
+{% endblock %}

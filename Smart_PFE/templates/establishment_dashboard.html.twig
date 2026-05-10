@@ -1,0 +1,443 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Establishment Dashboard - Smart PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Hello Establishment</h6>
+              <h2>Welcome {{ app.user.name }}</h2>
+              <p>Manage your project offers, track applications and supervise your establishment's activity on Smart PFE.</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="#offers">View offers</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <section class="services">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="owl-service-item owl-carousel">
+          
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ totalProjects }}</h4>
+                <p>Total projects</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ activeProjects }}</h4>
+                <p>Active projects</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ totalUsers }}</h4>
+                <p>Users</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ activeOffers }}</h4>
+                <p>Active offers</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ totalCandidatures }}</h4>
+                <p>Applications received</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ pendingValidations }}</h4>
+                <p>Pending validations</p>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pending Validations Section -->
+  {% if pendingProjectValidations|length > 0 %}
+  <section class="upcoming-meetings" id="validations">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Pending Project Validations</h2>
+          </div>
+        </div>
+        
+        {% for validation in pendingProjectValidations|slice(0, 3) %}
+        <div class="col-lg-12">
+          <div class="meeting-item">
+            <div class="thumb">
+              <div class="price">
+                <span>NOUVEAU</span>
+              </div>
+              <a href="{{ path('establishment_validation_view', {id: validation.id}) }}">
+                <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ validation.project.title }}">
+              </a>
+            </div>
+            <div class="down-content">
+              <a href="{{ path('establishment_validation_view', {id: validation.id}) }}"><h4>{{ validation.project.title }}</h4></a>
+              <p><strong>Student:</strong> {{ validation.project.owner.name }}<br>
+              <strong>Submission date:</strong> {{ validation.createdAt|date('d/m/Y') }}</p>
+              
+              <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <div class="main-button-red">
+                  <a href="{{ path('establishment_validation_approve', {id: validation.id}) }}">✓ Approve</a>
+                </div>
+                <div class="main-button-yellow">
+                  <a href="{{ path('establishment_validation_view', {id: validation.id}) }}">View details</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+        
+        {% if pendingProjectValidations|length > 3 %}
+        <div class="col-lg-12">
+          <div class="main-button-red" style="text-align: center;">
+            <a href="{{ path('establishment_validations') }}">View all validations ({{ pendingProjectValidations|length }})</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Active Offers Section -->
+  <section class="upcoming-meetings" id="offers">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Active Project Offers</h2>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="categories">
+            <h4>Navigation Rapide</h4>
+            <ul>
+              <li><a href="{{ path('establishment_offers') }}">All offers</a></li>
+              <li><a href="{{ path('admin_candidatures') }}">Applications</a></li>
+              <li><a href="{{ path('establishment_users') }}">Users</a></li>
+              <li><a href="{{ path('establishment_projects') }}">Projects</a></li>
+              <li><a href="{{ path('establishment_statistics') }}">Statistics</a></li>
+            </ul>
+            <div class="main-button-red">
+              <a href="{{ path('establishment_offer_create') }}">Create offer</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="categories" style="text-align: center; padding: 60px 40px;">
+                <h4>{{ activeOffers }} active offer(s)</h4>
+                <p style="color: #999; margin-bottom: 30px;">Manage your project offers and track received applications.</p>
+                <div class="main-button-yellow">
+                  <a href="{{ path('establishment_offers') }}">View all offers</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section class="apply-now" id="statistics">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="item">
+                <h3>PROJECT STATISTICS</h3>
+                <p>Overview of project status in your establishment.</p>
+                <div class="main-button-red">
+                  <a href="{{ path('establishment_statistics') }}">View statistics</a>
+              </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="item">
+                <h3>USER MANAGEMENT</h3>
+                <p>{{ studentsCount }} students and {{ supervisorsCount }} supervisors in your establishment.</p>
+                <div class="main-button-yellow">
+                  <a href="{{ path('establishment_users') }}">Manage users</a>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="accordions is-first-expanded">
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Projects in Progress</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        <p style="font-size: 32px; font-weight: 700; color: #a12c2f; margin-bottom: 10px;">{{ inProgressProjects }}</p>
+                        <p>{{ totalProjects > 0 ? ((inProgressProjects / totalProjects * 100)|round) : 0 }}% du total</p>
+                    </div>
+                </div>
+            </article>
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Completed Projects</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        <p style="font-size: 32px; font-weight: 700; color: #28a745; margin-bottom: 10px;">{{ completedProjects }}</p>
+                        <p>{{ totalProjects > 0 ? ((completedProjects / totalProjects * 100)|round) : 0 }}% du total</p>
+                    </div>
+                </div>
+            </article>
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Pending Projects</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        <p style="font-size: 32px; font-weight: 700; color: #f5a425; margin-bottom: 10px;">{{ waitingProjects }}</p>
+                        <p>{{ totalProjects > 0 ? ((waitingProjects / totalProjects * 100)|round) : 0 }}% du total</p>
+                    </div>
+                </div>
+            </article>
+            <article class="accordion last-accordion">
+                <div class="accordion-head">
+                    <span>Suspended Projects</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        <p style="font-size: 32px; font-weight: 700; color: #6c757d; margin-bottom: 10px;">{{ suspendedProjects }}</p>
+                        <p>{{ totalProjects > 0 ? ((suspendedProjects / totalProjects * 100)|round) : 0 }}% du total</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- General Statistics -->
+  <section class="our-facts">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="row">
+            <div class="col-lg-12">
+              <h2>General Statistics</h2>
+            </div>
+            <div class="col-lg-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="count-area-content percentage">
+                    <div class="count-digit">{{ totalProjects }}</div>
+                    <div class="count-title">Total Projects</div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="count-area-content">
+                    <div class="count-digit">{{ activeProjects }}</div>
+                    <div class="count-title">Active Projects</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="count-area-content new-students">
+                    <div class="count-digit">{{ totalUsers }}</div>
+                    <div class="count-title">Users</div>
+                  </div>
+                </div> 
+                <div class="col-12">
+                  <div class="count-area-content">
+                    <div class="count-digit">{{ activeOffers }}</div>
+                    <div class="count-title">Active Offers</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> 
+        <div class="col-lg-6 align-self-center">
+          <div class="video">
+            <a href="{{ path('establishment_statistics') }}"><img src="{{ asset('edu-meeting-assets/images/play-icon.png') }}" alt=""></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Users Section -->
+  <section class="upcoming-meetings" id="users">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Recent Users</h2>
+          </div>
+        </div>
+        
+        {% for user in recentUsers|slice(0, 4) %}
+        <div class="col-lg-6">
+          <div class="meeting-item">
+            <div class="thumb">
+              <div class="price">
+                <span>{{ user.roleEnum ? user.roleEnum.value|upper : 'USER' }}</span>
+              </div>
+              <a href="{{ path('establishment_users') }}">
+                <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="{{ user.name }}">
+              </a>
+            </div>
+            <div class="down-content">
+              <a href="{{ path('establishment_users') }}"><h4>{{ user.name }}</h4></a>
+              <p><strong>Email:</strong> {{ user.email }}<br>
+              <strong>Status:</strong> {{ user.isActive ? 'Active' : 'Pending' }}<br>
+              <strong>Registered on:</strong> {{ user.createdAt|date('d/m/Y') }}</p>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-lg-12">
+          <div class="categories" style="text-align: center; padding: 60px 40px;">
+            <h4>No recent users</h4>
+            <p style="color: #999;">New users will appear here.</p>
+          </div>
+        </div>
+        {% endfor %}
+        
+        {% if recentUsers|length > 4 %}
+        <div class="col-lg-12">
+          <div class="main-button-red" style="text-align: center;">
+            <a href="{{ path('establishment_users') }}">View all users</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="row">
+                <div class="col-lg-12">
+                  <h2>Quick Actions</h2>
+                  <p style="color: #fff; margin-bottom: 30px;">Quickly access main management features.</p>
+                </div>
+                <div class="col-lg-4">
+                  <div class="main-button-red">
+                    <a href="{{ path('establishment_offer_create') }}">Create Offer</a>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="main-button-yellow">
+                    <a href="{{ path('establishment_users') }}">Users</a>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="main-button-red">
+                    <a href="{{ path('establishment_statistics') }}">Statistics</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>Établissement</h6>
+                <span>{{ app.user.name }}</span>
+              </li>
+              <li>
+                <h6>Email</h6>
+                <span>{{ app.user.email }}</span>
+              </li>
+              <li>
+                <h6>Users</h6>
+                <span>{{ totalUsers }} user(s)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+  </section>
+{% endblock %}

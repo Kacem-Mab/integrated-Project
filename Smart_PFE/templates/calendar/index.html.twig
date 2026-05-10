@@ -1,0 +1,313 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Meeting Calendar - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css">
+    <style>
+        .calendar-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: #1f272b;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        #calendar {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .fc-event {
+            cursor: pointer;
+            border: none !important;
+            padding: 5px 8px;
+            font-weight: 500;
+        }
+        
+        .fc-event:hover {
+            opacity: 0.85;
+            transform: scale(1.02);
+            transition: all 0.2s;
+        }
+        
+        .fc .fc-button-primary {
+            background-color: #f5a425;
+            border-color: #f5a425;
+        }
+        
+        .fc .fc-button-primary:hover {
+            background-color: #e89412;
+            border-color: #e89412;
+        }
+        
+        .fc .fc-button-primary:not(:disabled).fc-button-active {
+            background-color: #a12c2f;
+            border-color: #a12c2f;
+        }
+        
+        .fc-toolbar-title {
+            color: #1f272b !important;
+            font-weight: 700 !important;
+        }
+        
+        .fc-col-header-cell-cushion {
+            color: #1f272b;
+            font-weight: 600;
+        }
+        
+        .fc-daygrid-day-number {
+            color: #1f272b;
+            font-weight: 500;
+        }
+        
+        .fc-tooltip {
+            position: absolute;
+            z-index: 10000;
+            background: #1f272b;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            max-width: 250px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+                    <h6>Interactive Calendar View</h6>
+                    <h2>Meeting Calendar</h2>
+                    <p>View all your meetings in an interactive calendar. Navigate through months, weeks, and days to manage your schedule effectively.</p>
+                    <div style="display: inline-flex; gap: 20px; margin-top: 30px; align-items: center;">
+                        <div class="main-button-red">
+                            <a href="{{ path('meeting_index') }}" style="padding: 15px 40px; white-space: nowrap;">← Back to Meetings</a>
+                        </div>
+                        <div class="main-button-yellow">
+                            <a href="{{ path('meeting_create') }}" style="padding: 15px 40px; white-space: nowrap;">Create Meeting</a>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+    <!-- Calendar Section -->
+    <section class="meetings-page" id="calendar-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <!-- Filters -->
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #3788d8;"></div>
+                            <span>Scheduled</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #28a745;"></div>
+                            <span>Completed</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #dc3545;"></div>
+                            <span>Cancelled</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ffc107;"></div>
+                            <span>Rescheduled</span>
+                        </div>
+                        <div class="legend-item" style="margin-left: 30px;">
+                            <label for="statusFilter" style="margin-right: 10px; font-weight: 600;">Filter by Status:</label>
+                            <select id="statusFilter" style="padding: 8px 15px; border-radius: 8px; border: 2px solid #ddd; font-weight: 500;">
+                                <option value="">All Statuses</option>
+                                <option value="SCHEDULED">Scheduled</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                                <option value="RESCHEDULED">Rescheduled</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Calendar -->
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var statusFilter = document.getElementById('statusFilter');
+            
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'en',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+                },
+                buttonText: {
+                    today: 'Today',
+                    month: 'Month',
+                    week: 'Week',
+                    day: 'Day',
+                    list: 'List'
+                },
+                navLinks: true,
+                editable: false,
+                eventLimit: true,
+                timeZone: 'local',
+                height: 'auto',
+                nowIndicator: true,
+                weekNumbers: true,
+                weekNumberCalculation: 'ISO',
+                events: function(info, successCallback, failureCallback) {
+                    // Build URL with filters
+                    var url = '{{ path('fc_load_events') }}';
+                    var params = new URLSearchParams({
+                        start: info.startStr,
+                        end: info.endStr
+                    });
+                    
+                    // Add status filter if selected
+                    var selectedStatus = statusFilter.value;
+                    if (selectedStatus) {
+                        params.append('status', selectedStatus);
+                    }
+                    
+                    fetch(url + '?' + params.toString())
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Network response was not ok');
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            successCallback(data);
+                        })
+                        .catch(error => {
+                            console.error('Error loading events:', error);
+                            failureCallback(error);
+                        });
+                },
+                eventClick: function(info) {
+                    if (info.event.url) {
+                        window.location.href = info.event.url;
+                        info.jsEvent.preventDefault();
+                    }
+                },
+                eventMouseEnter: function(info) {
+                    var tooltip = document.createElement('div');
+                    tooltip.className = 'fc-tooltip';
+                    
+                    var props = info.event.extendedProps;
+                    var content = '<strong>' + info.event.title + '</strong><br>';
+                    content += '<hr style="margin: 8px 0; border-color: rgba(255,255,255,0.3);">';
+                    content += '<div style="line-height: 1.6;">';
+                    content += '📍 <strong>Location:</strong> ' + (props.location || 'No location') + '<br>';
+                    content += '⏱️ <strong>Duration:</strong> ' + (props.duration || 60) + ' minutes<br>';
+                    content += '👤 <strong>Organizer:</strong> ' + (props.organizer || 'Unknown') + '<br>';
+                    content += '👥 <strong>Participants:</strong> ' + (props.participantCount || 0) + '<br>';
+                    content += '📊 <strong>Status:</strong> ' + (props.status || 'UNKNOWN') + '<br>';
+                    content += '🕐 <strong>Time:</strong> ' + info.event.start.toLocaleString('en-US', {
+                        weekday: 'short',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    if (props.agenda && props.agenda !== 'No agenda') {
+                        content += '<br>📝 <strong>Agenda:</strong> ' + props.agenda.substring(0, 100);
+                        if (props.agenda.length > 100) content += '...';
+                    }
+                    content += '</div>';
+                    
+                    tooltip.innerHTML = content;
+                    document.body.appendChild(tooltip);
+                    
+                    var rect = info.el.getBoundingClientRect();
+                    var tooltipWidth = 300;
+                    var tooltipLeft = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+                    
+                    // Keep tooltip within viewport
+                    if (tooltipLeft < 10) tooltipLeft = 10;
+                    if (tooltipLeft + tooltipWidth > window.innerWidth - 10) {
+                        tooltipLeft = window.innerWidth - tooltipWidth - 10;
+                    }
+                    
+                    tooltip.style.left = tooltipLeft + 'px';
+                    tooltip.style.top = (rect.top - 10) + 'px';
+                    tooltip.style.transform = 'translateY(-100%)';
+                    tooltip.style.width = tooltipWidth + 'px';
+                    
+                    info.el.tooltip = tooltip;
+                },
+                eventMouseLeave: function(info) {
+                    if (info.el.tooltip) {
+                        info.el.tooltip.remove();
+                    }
+                },
+                loading: function(isLoading) {
+                    if (isLoading) {
+                        calendarEl.style.opacity = '0.6';
+                    } else {
+                        calendarEl.style.opacity = '1';
+                    }
+                }
+            });
+            
+            calendar.render();
+            
+            // Reload events when filter changes
+            statusFilter.addEventListener('change', function() {
+                calendar.refetchEvents();
+            });
+        });
+    </script>
+{% endblock %}

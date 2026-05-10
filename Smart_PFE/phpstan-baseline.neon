@@ -1,0 +1,235 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Doctrine\\ORM\\EntityRepository\<App\\Entity\\CandidatureNote\>\:\:findByCandidature\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getEstablishment\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Parameter \#1 \$author of method App\\Entity\\CandidatureNote\:\:setAuthor\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Parameter \#1 \$student of method App\\Entity\\Candidature\:\:setStudent\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Parameter \#1 \$student of method App\\Repository\\CandidatureRepository\:\:findForStudent\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Parameter \#1 \$student of method App\\Repository\\CandidatureRepository\:\:getStatsForStudent\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Parameter \#2 \$student of method App\\Repository\\CandidatureRepository\:\:findOneByOfferAndStudent\(\) expects App\\Entity\\User, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Property App\\Controller\\CandidatureController\:\:\$matchingScoreRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Property App\\Controller\\CandidatureController\:\:\$offerRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Enum\\CandidatureStatus\:\:PENDING and App\\Enum\\CandidatureStatus\:\:ACCEPTED will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Controller/CandidatureController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Security\\Core\\User\\UserInterface\:\:getEstablishment\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ProjectOfferController.php
+
+		-
+			message: '#^Method App\\Controller\\ProjectOfferController\:\:offerFilters\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/ProjectOfferController.php
+
+		-
+			message: '#^Property App\\Entity\\Candidature\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Candidature.php
+
+		-
+			message: '#^Property App\\Entity\\Candidature\:\:\$notes with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Candidature.php
+
+		-
+			message: '#^Property App\\Entity\\MatchingScore\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/MatchingScore.php
+
+		-
+			message: '#^Property App\\Entity\\MatchingScore\:\:\$matchedSkills type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/MatchingScore.php
+
+		-
+			message: '#^Property App\\Entity\\MatchingScore\:\:\$missingSkills type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/MatchingScore.php
+
+		-
+			message: '#^Property App\\Entity\\ProjectOffer\:\:\$candidatures with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/ProjectOffer.php
+
+		-
+			message: '#^Property App\\Entity\\ProjectOffer\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ProjectOffer.php
+
+		-
+			message: '#^Property App\\Entity\\ProjectOffer\:\:\$maxCandidates \(int\|null\) is never assigned null so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ProjectOffer.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:countByDayOfWeek\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:countByMonth\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:countByMonthForEstablishment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:findByFilters\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:findByFilters\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:findForOfferWithMatchingScores\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:getAcceptanceRateTrend\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:getConversionRateByMonth\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:getScoreDistribution\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\CandidatureRepository\:\:getTopEstablishments\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/CandidatureRepository.php
+
+		-
+			message: '#^Method App\\Repository\\MatchingScoreRepository\:\:findByOffer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/MatchingScoreRepository.php
+
+		-
+			message: '#^Method App\\Repository\\MatchingScoreRepository\:\:getStatistics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/MatchingScoreRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:countByMonth\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:countByMonthForEstablishment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:countByStatus\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:countByType\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:getStatsForAdmin\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:getTopOffersByEstablishment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ProjectOfferRepository\:\:getTopSkills\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Repository/ProjectOfferRepository.php

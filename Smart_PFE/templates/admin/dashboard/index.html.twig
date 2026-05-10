@@ -1,0 +1,289 @@
+{% extends 'layouts/edu_meeting_establishment.html.twig' %}
+
+{% block title %}Admin Dashboard - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Administration</h6>
+          <h2>📊 Dashboard Admin</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12 mb-4">
+          <div style="display: flex; gap: 15px;">
+            <div class="main-button-red">
+                <a href="{{ path('admin_analytics') }}">📊 Analytics Avancées</a>
+            </div>
+            <div class="main-button-yellow">
+                <a href="{{ path('admin_candidatures') }}">📄 Gestion Candidatures</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <!-- Statistics Cards -->
+        <div class="col-lg-3 col-md-6 mb-4">
+          <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+            <div style="font-size: 40px; margin-bottom: 10px;">👥</div>
+            <h3 style="font-size: 36px; font-weight: 700; margin: 0;">{{ stats.total_users }}</h3>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Utilisateurs</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+          <div class="stat-card" style="background: linear-gradient(135deg, #f5a425, #ff6b6b); color: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(245, 164, 37, 0.3);">
+            <div style="font-size: 40px; margin-bottom: 10px;">🏢</div>
+            <h3 style="font-size: 36px; font-weight: 700; margin: 0;">{{ stats.total_establishments }}</h3>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Établissements</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+          <div class="stat-card" style="background: linear-gradient(135deg, #a12c2f, #d63447); color: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(161, 44, 47, 0.3);">
+            <div style="font-size: 40px; margin-bottom: 10px;">💼</div>
+            <h3 style="font-size: 36px; font-weight: 700; margin: 0;">{{ stats.total_offers }}</h3>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Offres</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+          <div class="stat-card" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(17, 153, 142, 0.3);">
+            <div style="font-size: 40px; margin-bottom: 10px;">📄</div>
+            <h3 style="font-size: 36px; font-weight: 700; margin: 0;">{{ stats.total_candidatures }}</h3>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Candidatures</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="row mt-4">
+        <div class="col-lg-8 mb-4">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              📈 Évolution des Candidatures (6 derniers mois)
+            </h3>
+            <canvas id="candidaturesChart" height="80"></canvas>
+          </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              🎯 Statuts des Candidatures
+            </h3>
+            <canvas id="statusChart"></canvas>
+            <div style="margin-top: 20px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span>🟡 En attente</span>
+                <strong>{{ stats.pending_candidatures }}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span>🟢 Acceptées</span>
+                <strong>{{ stats.accepted_candidatures }}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>🔴 Refusées</span>
+                <strong>{{ stats.rejected_candidatures }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Establishments -->
+      <div class="row mt-4">
+        <div class="col-lg-6 mb-4">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              🏆 Top 5 Établissements
+            </h3>
+            <canvas id="establishmentsChart" height="120"></canvas>
+          </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin-bottom: 30px;">
+              📊 Statistiques Récentes
+            </h3>
+            <div style="display: grid; gap: 20px;">
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; border-left: 4px solid #667eea;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Nouvelles candidatures (7 jours)</div>
+                <div style="font-size: 28px; font-weight: 700; color: #667eea;">{{ stats.new_candidatures_week }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; border-left: 4px solid #f5a425;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Nouvelles candidatures (30 jours)</div>
+                <div style="font-size: 28px; font-weight: 700; color: #f5a425;">{{ stats.new_candidatures_month }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; border-left: 4px solid #a12c2f;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Nouvelles offres (7 jours)</div>
+                <div style="font-size: 28px; font-weight: 700; color: #a12c2f;">{{ stats.new_offers_week }}</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; border-left: 4px solid #11998e;">
+                <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Taux d'acceptation</div>
+                <div style="font-size: 28px; font-weight: 700; color: #11998e;">{{ stats.acceptance_rate }}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Candidatures -->
+      <div class="row mt-4">
+        <div class="col-lg-12">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #1f272b; margin: 0;">
+                🕒 Candidatures Récentes
+              </h3>
+              <div class="main-button-red">
+                <a href="{{ path('admin_candidatures') }}">Voir toutes →</a>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table" style="width: 100%;">
+                <thead>
+                  <tr style="border-bottom: 2px solid #eee;">
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Étudiant</th>
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Offre</th>
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Établissement</th>
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Score AI</th>
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Statut</th>
+                    <th style="padding: 15px; font-weight: 700; color: #1f272b;">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for candidature in recentCandidatures %}
+                  <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 15px;">{{ candidature.student.name }}</td>
+                    <td style="padding: 15px;">{{ candidature.offer.title }}</td>
+                    <td style="padding: 15px;">{{ candidature.offer.establishment.name }}</td>
+                    <td style="padding: 15px;">
+                      <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">
+                        {{ candidature.matchingScore ? candidature.matchingScore.score|number_format(0) : 'N/A' }}%
+                      </span>
+                    </td>
+                    <td style="padding: 15px;">
+                      {% if candidature.status.value == 'pending' %}
+                        <span style="background: #ffc107; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🟡 En attente</span>
+                      {% elseif candidature.status.value == 'accepted' %}
+                        <span style="background: #28a745; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🟢 Acceptée</span>
+                      {% else %}
+                        <span style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 15px; font-weight: 600;">🔴 Refusée</span>
+                      {% endif %}
+                    </td>
+                    <td style="padding: 15px;">{{ candidature.createdAt|date('d/m/Y') }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Candidatures par mois
+const candidaturesData = {{ chartData.candidaturesByMonth|json_encode|raw }};
+const ctx1 = document.getElementById('candidaturesChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'line',
+    data: {
+        labels: candidaturesData.map(d => d.month),
+        datasets: [{
+            label: 'Candidatures',
+            data: candidaturesData.map(d => d.count),
+            borderColor: '#a12c2f',
+            backgroundColor: 'rgba(161, 44, 47, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Statuts (Doughnut)
+const statusData = {{ chartData.candidaturesByStatus|json_encode|raw }};
+const ctx2 = document.getElementById('statusChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: ['En attente', 'Acceptées', 'Refusées'],
+        datasets: [{
+            data: [statusData.pending, statusData.accepted, statusData.rejected],
+            backgroundColor: ['#ffc107', '#28a745', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// Top établissements
+const establishmentsData = {{ chartData.topEstablishments|json_encode|raw }};
+const ctx3 = document.getElementById('establishmentsChart').getContext('2d');
+new Chart(ctx3, {
+    type: 'bar',
+    data: {
+        labels: establishmentsData.map(d => d.name),
+        datasets: [{
+            label: 'Candidatures',
+            data: establishmentsData.map(d => d.candidature_count),
+            backgroundColor: [
+                'rgba(102, 126, 234, 0.8)',
+                'rgba(245, 164, 37, 0.8)',
+                'rgba(161, 44, 47, 0.8)',
+                'rgba(17, 153, 142, 0.8)',
+                'rgba(118, 75, 162, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Profile - Smart-PFE
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.edit-profile-page {
+			max-width: 800px;
+			margin: 3rem auto;
+			padding: 0 1.5rem;
+		}
+
+		.page-card {
+			background: white;
+			border-radius: 16px;
+			padding: 2.5rem;
+			box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+			border: 1px solid #e2e8f0;
+		}
+
+		.page-header {
+			margin-bottom: 2rem;
+			padding-bottom: 1.5rem;
+			border-bottom: 1px solid #f1f5f9;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.page-title {
+			font-size: 1.75rem;
+			font-weight: 800;
+			color: #0f172a;
+			margin: 0;
+		}
+
+		.btn-back {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			transition: color 0.2s;
+		}
+
+		.btn-back:hover {
+			color: #0f172a;
+		}
+
+		.form-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.form-label {
+			display: block;
+			font-weight: 600;
+			color: #334155;
+			margin-bottom: 0.5rem;
+		}
+
+		.form-control {
+			width: 100%;
+			padding: 0.75rem 1rem;
+			border: 1px solid #cbd5e1;
+			border-radius: 8px;
+			font-family: inherit;
+			color: #0f172a;
+			font-size: 1rem;
+			transition: border-color 0.2s, box-shadow 0.2s;
+		}
+
+		.form-control:focus {
+			outline: none;
+			border-color: #10b981;
+			box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+		}
+
+		.form-help {
+			display: block;
+			margin-top: 0.375rem;
+			font-size: 0.85rem;
+			color: #64748b;
+		}
+
+		.btn-submit {
+			background: linear-gradient(135deg, #10b981, #3b82f6);
+			color: white;
+			padding: 0.875rem 2rem;
+			border-radius: 8px;
+			font-weight: 700;
+			border: none;
+			cursor: pointer;
+			transition: opacity 0.2s, transform 0.1s;
+			width: 100%;
+			font-size: 1rem;
+		}
+
+		.btn-submit:hover {
+			opacity: 0.95;
+			transform: translateY(-1px);
+		}
+
+		.btn-submit:active {
+			transform: translateY(0);
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+	<div class="edit-profile-page">
+		<div class="page-card">
+			<div class="page-header">
+				<h1 class="page-title">Edit Supervisor Profile</h1>
+				<a href="{{ path('supervisor_profile') }}" class="btn-back">
+					<span>←</span>
+					Back to Profile
+				</a>
+			</div>
+
+			{{ form_start(form, {'attr': {'novalidate': 'novalidate', 'enctype': 'multipart/form-data'}}) }}
+
+			{# ── Profile Photo ── #}
+			<div class="form-group" style="margin-bottom:2rem; padding-bottom:2rem; border-bottom:1px solid #f1f5f9;">
+				<label class="form-label">Profile Photo</label>
+				<div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:10px;">
+					{# Current photo #}
+					{% if user.profilePicture %}
+						<img id="photo-preview"
+						     src="{{ asset(user.profilePicture) }}"
+						     alt="Profile photo"
+						     style="width:90px; height:90px; border-radius:50%; object-fit:cover;
+						            border:3px solid #10b981; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+					{% else %}
+						<div id="photo-initials"
+						     style="width:90px; height:90px; border-radius:50%;
+						            background:linear-gradient(135deg,#10b981,#3b82f6);
+						            display:flex; align-items:center; justify-content:center;
+						            font-size:2.2rem; font-weight:800; color:white;
+						            border:3px solid #10b981; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+							{{ user.name ? user.name|slice(0,1)|upper : '?' }}
+						</div>
+						<img id="photo-preview" src="" alt=""
+						     style="display:none; width:90px; height:90px; border-radius:50%; object-fit:cover;
+						            border:3px solid #10b981; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+					{% endif %}
+
+					<div>
+						<label for="photo-file-input"
+						       style="display:inline-block; padding:0.6rem 1.4rem; background:linear-gradient(135deg,#10b981,#3b82f6);
+						              color:white; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.9rem;">
+							📁 Choose Photo
+						</label>
+						{{ form_widget(form.profilePictureFile, {'attr': {'id': 'photo-file-input', 'style': 'display:none;', 'onchange': 'previewSupervisorPhoto(this)'}}) }}
+						<p id="photo-filename" style="font-size:0.82rem; color:#10b981; margin-top:6px; font-weight:600;"></p>
+						<span class="form-help">JPEG, PNG, GIF or WebP · Max 5 MB</span>
+						{{ form_errors(form.profilePictureFile) }}
+					</div>
+				</div>
+			</div>
+
+			<div class="form-group">
+				{{ form_label(form.name, null, {'label_attr': {'class': 'form-label'}}) }}
+				{{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Dr. Name Surname'}}) }}
+				{{ form_errors(form.name) }}
+			</div>
+
+			<div class="form-group">
+				{{ form_label(form.phone, null, {'label_attr': {'class': 'form-label'}}) }}
+				{{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+				{{ form_errors(form.phone) }}
+			</div>
+
+			<div class="form-group">
+				{{ form_label(form.skills, 'Areas of Expertise (Comma separated)', {'label_attr': {'class': 'form-label'}}) }}
+				{{ form_widget(form.skills, {'attr': {'class': 'form-control', 'placeholder': 'machine learning, cloud computing, agile'}}) }}
+				{{ form_help(form.skills, {'help_attr': {'class': 'form-help'}}) }}
+				{{ form_errors(form.skills) }}
+			</div>
+
+			<div class="form-group">
+				{{ form_label(form.bio, 'Professional Bio', {'label_attr': {'class': 'form-label'}}) }}
+				{{ form_widget(form.bio, {'attr': {'class': 'form-control', 'placeholder': 'Describe your academic background and supervision interests...'}}) }}
+				{{ form_errors(form.bio) }}
+			</div>
+
+			<button type="submit" class="btn-submit">Save Changes</button>
+			{{ form_end(form) }}
+		</div>
+	</div>
+
+<script>
+function previewSupervisorPhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+
+    const nameEl = document.getElementById('photo-filename');
+    if (nameEl) nameEl.textContent = '📎 ' + file.name;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const initials = document.getElementById('photo-initials');
+        if (initials) initials.style.display = 'none';
+
+        const preview = document.getElementById('photo-preview');
+        if (preview) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        }
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+{% endblock %}

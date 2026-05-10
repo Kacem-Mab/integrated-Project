@@ -1,0 +1,318 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comments Management - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f7fa;
+        color: #2d3748;
+        line-height: 1.6;
+    }
+
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-title h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #4338ca;
+    }
+
+    .btn-secondary {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .btn-secondary:hover {
+        background: #d1d5db;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .comments-table {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #f9fafb;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .comment-content {
+        max-width: 400px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-project { background: #dbeafe; color: #1e40af; }
+    .badge-task { background: #fef3c7; color: #92400e; }
+    .badge-meeting { background: #d1fae5; color: #065f46; }
+    .badge-sprint { background: #e0e7ff; color: #3730a3; }
+    .badge-document { background: #fce7f3; color: #9f1239; }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .btn-view { background: #dbeafe; color: #1e40af; }
+    .btn-edit { background: #fef3c7; color: #92400e; }
+    .btn-delete { background: #fee2e2; color: #991b1b; }
+
+    .btn-view:hover { background: #bfdbfe; }
+    .btn-edit:hover { background: #fde68a; }
+    .btn-delete:hover { background: #fecaca; }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6b7280;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+{% if ajax is defined and ajax %}
+    {% include 'admin/comments/_list.html.twig' %}
+{% else %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+<div class="admin-container">
+    <div class="page-header">
+        <div class="page-title">
+            <h1>💬 Comments Management</h1>
+            <div class="header-actions">
+                <a href="{{ path('admin_dashboard') }}" class="btn btn-secondary">
+                    ← Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            ✓ {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-error">
+            ⚠ {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Comments</div>
+            <div class="stat-value">{{ stats.total }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Today</div>
+            <div class="stat-value">{{ stats.today }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">This Week</div>
+            <div class="stat-value">{{ stats.thisWeek }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value">{{ stats.thisMonth }}</div>
+        </div>
+    </div>
+
+    {# Filters Bar #}
+    <div class="page-header" style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">🔍 Search & Filter</h3>
+        <form method="get" action="{{ path('admin_comments') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+            <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #6b7280; margin-bottom: 0.5rem;">Search</label>
+                <input type="text" name="search" value="{{ currentFilters.search|default('') }}" placeholder="Search comments..." class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.875rem;">
+            </div>
+            
+            <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #6b7280; margin-bottom: 0.5rem;">Type</label>
+                <select name="type" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.875rem;">
+                    <option value="">All Types</option>
+                    <option value="project" {{ currentFilters.type|default('') == 'project' ? 'selected' : '' }}>Project</option>
+                    <option value="task" {{ currentFilters.type|default('') == 'task' ? 'selected' : '' }}>Task</option>
+                    <option value="document" {{ currentFilters.type|default('') == 'document' ? 'selected' : '' }}>Document</option>
+                    <option value="meeting" {{ currentFilters.type|default('') == 'meeting' ? 'selected' : '' }}>Meeting</option>
+                </select>
+            </div>
+            
+            <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #6b7280; margin-bottom: 0.5rem;">Sort By</label>
+                <select name="sort" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.875rem;">
+                    <option value="createdAt" {{ currentFilters.sort|default('createdAt') == 'createdAt' ? 'selected' : '' }}>Date</option>
+                    <option value="content" {{ currentFilters.sort|default('') == 'content' ? 'selected' : '' }}>Content</option>
+                    <option value="commentableType" {{ currentFilters.sort|default('') == 'commentableType' ? 'selected' : '' }}>Type</option>
+                </select>
+            </div>
+            
+            <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #6b7280; margin-bottom: 0.5rem;">Order</label>
+                <select name="order" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.875rem;">
+                    <option value="DESC" {{ currentFilters.order|default('DESC') == 'DESC' ? 'selected' : '' }}>Descending</option>
+                    <option value="ASC" {{ currentFilters.order|default('') == 'ASC' ? 'selected' : '' }}>Ascending</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Apply</button>
+                <a href="{{ path('admin_comments') }}" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div id="results-listing">
+        {% include 'admin/comments/_list.html.twig' %}
+    </div>
+</div>
+    </div>
+</div>
+<script src="{{ asset('js/dynamic_search.js') }}"></script>
+{% endif %}
+{% endblock %}

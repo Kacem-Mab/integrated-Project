@@ -1,0 +1,268 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}Create Task - {{ project.title }} - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<style>
+.modern-form-control {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.modern-form-control:focus {
+    outline: none;
+    border-color: #a12c2f;
+    box-shadow: 0 0 0 4px rgba(161, 44, 47, 0.1);
+}
+
+.modern-form-control::placeholder {
+    color: #9ca3af;
+}
+
+.modern-form-label {
+    font-weight: 600;
+    color: #1f272b;
+    margin-bottom: 10px;
+    display: block;
+    font-size: 0.95rem;
+}
+
+.form-error {
+    color: #FF6B6B;
+    font-size: 0.875rem;
+    margin-top: 8px;
+    display: block;
+}
+
+textarea.modern-form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+select.modern-form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 45px;
+}
+
+input[type="number"].modern-form-control {
+    -moz-appearance: textfield;
+}
+
+input[type="number"].modern-form-control::-webkit-outer-spin-button,
+input[type="number"].modern-form-control::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.form-help-text {
+    color: #999;
+    font-size: 0.85rem;
+    display: block;
+    margin-top: 8px;
+}
+
+.char-counter {
+    font-size: 0.85rem;
+    color: #999;
+    text-align: right;
+    margin-top: 5px;
+}
+
+.char-counter.warning {
+    color: #F5A425;
+}
+
+.char-counter.danger {
+    color: #FF6B6B;
+}
+
+.form-field-wrapper {
+    position: relative;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>New Task</h6>
+              <h2>Create Task</h2>
+              <p>Add a new task to your backlog or to a sprint to better organize your work.</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="#form">Fill the form</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+<section class="meetings-page" id="form">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="row">
+            <div class="col-lg-8 offset-lg-2">
+              <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: #1f272b; margin-bottom: 30px;">Add a new task to backlog or sprint</h3>
+                
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.title, 'Task Title', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    <div class="form-field-wrapper">
+                        {{ form_widget(form.title, {'attr': {'class': 'modern-form-control', 'placeholder': 'Ex: Implement login functionality', 'data-max-length': '150'}}) }}
+                        <div class="char-counter" data-counter-for="title">0 / 150 characters</div>
+                    </div>
+                    {{ form_errors(form.title) }}
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.description, 'Description', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    <div class="form-field-wrapper">
+                        {{ form_widget(form.description, {'attr': {'class': 'modern-form-control', 'placeholder': 'Describe the task in detail...', 'data-max-length': '1000'}}) }}
+                        <div class="char-counter" data-counter-for="description">0 / 1000 characters</div>
+                    </div>
+                    {{ form_errors(form.description) }}
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div style="margin-bottom: 25px;">
+                            {{ form_label(form.storyPoints, 'Story Points', {'label_attr': {'class': 'modern-form-label'}}) }}
+                            {{ form_widget(form.storyPoints, {'attr': {'class': 'modern-form-control', 'placeholder': 'Ex: 3'}}) }}
+                            {{ form_errors(form.storyPoints) }}
+                            <small class="form-help-text">Between 0 and 5</small>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div style="margin-bottom: 25px;">
+                            {{ form_label(form.priority, 'Priority', {'label_attr': {'class': 'modern-form-label'}}) }}
+                            {{ form_widget(form.priority, {'attr': {'class': 'modern-form-control'}}) }}
+                            {{ form_errors(form.priority) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.assignedTo, 'Assigned to', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    {{ form_widget(form.assignedTo, {'attr': {'class': 'modern-form-control'}}) }}
+                    {{ form_errors(form.assignedTo) }}
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    {{ form_label(form.sprint, 'Sprint', {'label_attr': {'class': 'modern-form-label'}}) }}
+                    {{ form_widget(form.sprint, {'attr': {'class': 'modern-form-control'}}) }}
+                    {{ form_errors(form.sprint) }}
+                    <small class="form-help-text">
+                        Leave empty to add to Product Backlog. Only PLANNED sprints are available.
+                    </small>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="main-button-red" style="flex: 1;">
+                        ✓ Create Task
+                    </button>
+                    <a href="{{ path('supervisor_task_list', {projectId: project.id}) }}" class="main-button-yellow" style="flex: 1; text-align: center;">
+                        Cancel
+                    </a>
+                </div>
+
+                {{ form_end(form) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter functionality
+    const fields = document.querySelectorAll('[data-max-length]');
+    
+    fields.forEach(field => {
+        const maxLength = parseInt(field.getAttribute('data-max-length'));
+        const fieldName = field.name.split('[').pop().replace(']', '');
+        const counter = document.querySelector(`[data-counter-for="${fieldName}"]`);
+        
+        if (counter) {
+            // Update counter on input
+            field.addEventListener('input', function() {
+                const currentLength = this.value.length;
+                counter.textContent = `${currentLength} / ${maxLength} characters`;
+                
+                // Change color based on usage
+                counter.classList.remove('warning', 'danger');
+                if (currentLength > maxLength * 0.9) {
+                    counter.classList.add('danger');
+                } else if (currentLength > maxLength * 0.7) {
+                    counter.classList.add('warning');
+                }
+            });
+            
+            // Initialize counter
+            field.dispatchEvent(new Event('input'));
+        }
+    });
+
+    // Story points input control (0-5)
+    const storyPointsInput = document.querySelector('input[name*="storyPoints"]');
+    if (storyPointsInput) {
+        storyPointsInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            
+            // Remove non-numeric characters
+            this.value = this.value.replace(/[^0-9]/g, '');
+            
+            // Enforce min/max
+            if (this.value !== '') {
+                value = parseInt(this.value);
+                if (value < 0) {
+                    this.value = '0';
+                } else if (value > 5) {
+                    this.value = '5';
+                }
+            }
+        });
+        
+        // Prevent typing more than 1 digit
+        storyPointsInput.addEventListener('keypress', function(e) {
+            const value = this.value + e.key;
+            if (value.length > 1 || isNaN(e.key)) {
+                if (e.key !== 'Backspace' && e.key !== 'Delete' && e.key !== 'Tab' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+                    e.preventDefault();
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,812 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard - Smart-PFE
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="admin-header">
+            <div class="admin-title-section">
+                <h1>System Overview</h1>
+                <p class="admin-subtitle">Monitor and manage the entire Smart-PFE platform</p>
+            </div>
+            <div class="admin-actions">
+                <a href="{{ path('admin_export_report') }}" class="btn btn-secondary">
+                    📥 Export Report
+                </a>
+                <a href="{{ path('admin_user_create') }}" class="btn btn-primary">
+                    ➕ Add User
+                </a>
+            </div>
+        </div>
+
+        <!-- System Alerts -->
+        {% if systemAlerts|length > 0 %}
+        <div class="panel" style="margin-bottom: 3rem; border-left: 5px solid var(--accent-danger);">
+            <div class="panel-header">
+                <h3 class="panel-title">🚨 System Alerts</h3>
+                <a href="{{ path('admin_alerts') }}" class="panel-action">View All →</a>
+            </div>
+            <ul class="alert-list">
+                {% for alert in systemAlerts|slice(0, 3) %}
+                <li class="alert-item {{ alert.severity|lower }}">
+                    <div class="alert-content">
+                        <div class="alert-title">{{ alert.title }}</div>
+                        <div class="alert-desc">{{ alert.description }}</div>
+                    </div>
+                    <a href="{{ path('admin_alert_resolve', {id: alert.id}) }}" class="btn btn-secondary btn-sm">
+                        Resolve
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card sky">
+                <div class="stat-top">
+                    <div>
+                        <div class="stat-value">{{ totalUsers }}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-icon sky">👥</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend up">↑ {{ newUsersThisMonth }}</span>
+                    <span style="color: var(--text-muted);">new this month</span>
+                </div>
+            </div>
+
+            <div class="stat-card purple">
+                <div class="stat-top">
+                    <div>
+                        <div class="stat-value">{{ activeProjects }}</div>
+                        <div class="stat-label">Active Projects</div>
+                    </div>
+                    <div class="stat-icon purple">📁</div>
+                </div>
+                <div class="stat-footer">
+                    <span style="color: var(--text-muted);">{{ totalProjects }} total projects</span>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-top">
+                    <div>
+                        <div class="stat-value">{{ establishments|length }}</div>
+                        <div class="stat-label">Establishments</div>
+                    </div>
+                    <div class="stat-icon green">🏢</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend up">↑ {{ pendingEstablishments }}</span>
+                    <span style="color: var(--text-muted);">pending approval</span>
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-top">
+                    <div>
+                        <div class="stat-value">{{ platformHealth }}%</div>
+                        <div class="stat-label">System Health</div>
+                    </div>
+                    <div class="stat-icon orange">⚡</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend {{ platformHealth >= 95 ? 'up' : 'down' }}">
+                        {{ platformHealth >= 95 ? '↑' : '↓' }} All systems operational
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-grid">
+            <a href="{{ path('admin_user_create') }}" class="quick-action-card">
+                <div class="quick-action-icon">👤</div>
+                <div class="quick-action-title">Add User</div>
+            </a>
+            <a href="{{ path('admin_establishment_create') }}" class="quick-action-card">
+                <div class="quick-action-icon">🏢</div>
+                <div class="quick-action-title">Add Establishment</div>
+            </a>
+            <a href="{{ path('admin_backup') }}" class="quick-action-card">
+                <div class="quick-action-icon">💾</div>
+                <div class="quick-action-title">Backup System</div>
+            </a>
+            <a href="{{ path('admin_reports') }}" class="quick-action-card">
+                <div class="quick-action-icon">📊</div>
+                <div class="quick-action-title">Generate Report</div>
+            </a>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Projects Analytics -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Projects Over Time</h3>
+                        <a href="{{ path('admin_analytics') }}" class="panel-action">Full Analytics →</a>
+                    </div>
+                    <div class="chart-container">
+                        📊 Chart: Projects created per month (Requires Chart.js)
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center;">
+                        <div>
+                            <div style="font-size: 1.75rem; font-weight: 800; color: var(--accent-primary);">{{ projectsThisMonth }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">This Month</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.75rem; font-weight: 800; color: var(--accent-success);">{{ completedProjects }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Completed</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.75rem; font-weight: 800; color: var(--accent-warning);">{{ inProgressProjects }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">In Progress</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-muted);">{{ waitingProjects }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Waiting</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Users -->
+                <div class="panel" style="margin-top: 2rem;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Recent Users</h3>
+                        <a href="{{ path('admin_users') }}" class="panel-action">View All →</a>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recentUsers|slice(0, 5) %}
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar">{{ user.name|slice(0, 1)|upper }}</div>
+                                        <div class="user-info">
+                                            <div class="user-name">{{ user.name }}</div>
+                                            <div class="user-email">{{ user.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge {{ user.role.value|lower }}">{{ user.role.value|title }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge {{ user.isActive ? 'active' : 'inactive' }}">
+                                        {{ user.isActive ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td style="color: var(--text-muted);">{{ user.createdAt|date('M d, Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Recent Activity -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Recent Activity</h3>
+                        <a href="{{ path('admin_audit_logs') }}" class="panel-action">View Logs →</a>
+                    </div>
+                    <ul class="activity-list">
+                        {% for activity in recentActivities|slice(0, 8) %}
+                        <li class="activity-item">
+                            <div class="activity-icon {{ activity.type == 'user' ? 'blue' : (activity.type == 'project' ? 'green' : (activity.type == 'system' ? 'orange' : 'purple')) }}">
+                                {{ activity.icon }}
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-text">
+                                    <strong>{{ activity.user }}</strong> {{ activity.action }}
+                                </div>
+                                <div class="activity-time">{{ activity.timestamp|date('M d, H:i') }}</div>
+                            </div>
+                        </li>
+                        {% else %}
+                        <li style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No recent activity
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- System Status -->
+                <div class="panel" style="margin-top: 2rem;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">System Status</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600;">Database</span>
+                            <span class="badge active">✓ Connected</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600;">Email Service</span>
+                            <span class="badge active">✓ Operational</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600;">Storage</span>
+                            <span class="badge active">{{ storageUsed }}% Used</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600;">Last Backup</span>
+                            <span style="color: var(--text-muted); font-size: 0.875rem;">{{ lastBackup|date('M d, H:i') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+{% block stylesheets %}
+	<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+	<style>:root
+	{
+		--bg-primary: #f8fafc;
+		--bg-secondary: #ffffff;
+		--bg-tertiary: #f1f5f9;
+		--text-primary: #0f172a;
+		--text-secondary: #475569;
+		--text-muted: #94a3b8;
+		--accent-primary: #0ea5e9;
+		--accent-secondary: #8b5cf6;
+		--accent-success: #22c55e;
+		--accent-warning: #eab308;
+		--accent-danger: #ef4444;
+		--accent-info: #06b6d4;
+		--border-color: #e2e8f0;
+		--shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+		--shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+	}
+
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: 'Outfit', sans-serif;
+		background: var(--bg-primary);
+		color: var(--text-primary);
+		line-height: 1.6;
+	}
+
+	.admin-layout {
+		display: grid;
+		grid-template-columns: 280px 1fr;
+		min-height: 100vh;
+	}
+
+	/* Main Content */
+	.admin-main {
+		padding: 2.5rem 3rem;
+	}
+
+	.admin-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 3rem;
+	}
+
+	.admin-title-section h1 {
+		font-size: 2.75rem;
+		font-weight: 900;
+		margin-bottom: 0.5rem;
+		letter-spacing: -1px;
+	}
+
+	.admin-subtitle {
+		color: var(--text-secondary);
+		font-size: 1.125rem;
+	}
+
+	.admin-actions {
+		display: flex;
+		gap: 1rem;
+	}
+
+	/* Stats Grid */
+	.stats-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 1.5rem;
+		margin-bottom: 3rem;
+	}
+
+	.stat-card {
+		background: var(--bg-secondary);
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		padding: 2rem;
+		position: relative;
+		overflow: hidden;
+		transition: all 0.3s;
+	}
+
+	.stat-card::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 5px;
+	}
+
+	.stat-card.sky::before {
+		background: linear-gradient(90deg, #0ea5e9, #06b6d4);
+	}
+	.stat-card.purple::before {
+		background: linear-gradient(90deg, #8b5cf6, #a855f7);
+	}
+	.stat-card.green::before {
+		background: linear-gradient(90deg, #22c55e, #10b981);
+	}
+	.stat-card.orange::before {
+		background: linear-gradient(90deg, #f59e0b, #eab308);
+	}
+
+	.stat-card:hover {
+		box-shadow: var(--shadow-lg);
+		transform: translateY(-4px);
+		border-color: var(--accent-primary);
+	}
+
+	.stat-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 1.5rem;
+	}
+
+	.stat-icon {
+		width: 56px;
+		height: 56px;
+		border-radius: 14px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.75rem;
+	}
+
+	.stat-icon.sky {
+		background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(6, 182, 212, 0.15));
+	}
+	.stat-icon.purple {
+		background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.15));
+	}
+	.stat-icon.green {
+		background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.15));
+	}
+	.stat-icon.orange {
+		background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(234, 179, 8, 0.15));
+	}
+
+	.stat-value {
+		font-size: 3rem;
+		font-weight: 900;
+		font-family: 'JetBrains Mono', monospace;
+		line-height: 1;
+		margin-bottom: 0.5rem;
+	}
+
+	.stat-label {
+		color: var(--text-secondary);
+		font-weight: 600;
+		font-size: 0.95rem;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.stat-footer {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border-color);
+		font-size: 0.875rem;
+	}
+
+	.stat-trend {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-weight: 700;
+	}
+
+	.stat-trend.up {
+		color: var(--accent-success);
+	}
+	.stat-trend.down {
+		color: var(--accent-danger);
+	}
+
+	/* Dashboard Grid */
+	.dashboard-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		gap: 2rem;
+		margin-bottom: 3rem;
+	}
+
+	.panel {
+		background: var(--bg-secondary);
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		padding: 2rem;
+	}
+
+	.panel-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1.5rem;
+		padding-bottom: 1rem;
+		border-bottom: 2px solid var(--border-color);
+	}
+
+	.panel-title {
+		font-size: 1.5rem;
+		font-weight: 800;
+	}
+
+	.panel-action {
+		color: var(--accent-primary);
+		text-decoration: none;
+		font-weight: 700;
+		font-size: 0.875rem;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.panel-action:hover {
+		color: var(--accent-secondary);
+	}
+
+	/* Chart Placeholder */
+	.chart-container {
+		height: 300px;
+		background: var(--bg-tertiary);
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--text-muted);
+		font-weight: 600;
+		margin-bottom: 1rem;
+	}
+
+	/* Activity Feed */
+	.activity-list {
+		list-style: none;
+	}
+
+	.activity-item {
+		display: flex;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.activity-item:last-child {
+		border-bottom: none;
+	}
+
+	.activity-icon {
+		width: 40px;
+		height: 40px;
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.125rem;
+		flex-shrink: 0;
+	}
+
+	.activity-icon.blue {
+		background: rgba(14, 165, 233, 0.15);
+	}
+	.activity-icon.green {
+		background: rgba(34, 197, 94, 0.15);
+	}
+	.activity-icon.purple {
+		background: rgba(139, 92, 246, 0.15);
+	}
+	.activity-icon.orange {
+		background: rgba(245, 158, 11, 0.15);
+	}
+
+	.activity-content {
+		flex: 1;
+	}
+
+	.activity-text {
+		font-size: 0.9rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.activity-text strong {
+		font-weight: 700;
+		color: var(--text-primary);
+	}
+
+	.activity-time {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	/* Tables */
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	.data-table th {
+		text-align: left;
+		padding: 1rem;
+		background: var(--bg-tertiary);
+		font-weight: 700;
+		font-size: 0.875rem;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		color: var(--text-secondary);
+	}
+
+	.data-table td {
+		padding: 1rem;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.data-table tr:hover {
+		background: var(--bg-tertiary);
+	}
+
+	.user-cell {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.user-avatar {
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 800;
+		color: white;
+	}
+
+	.user-info {
+		flex: 1;
+	}
+
+	.user-name {
+		font-weight: 700;
+		font-size: 0.9rem;
+	}
+
+	.user-email {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.badge {
+		display: inline-block;
+		padding: 0.375rem 0.875rem;
+		border-radius: 20px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.badge.active {
+		background: rgba(34, 197, 94, 0.15);
+		color: var(--accent-success);
+	}
+
+	.badge.pending {
+		background: rgba(234, 179, 8, 0.15);
+		color: var(--accent-warning);
+	}
+
+	.badge.inactive {
+		background: rgba(148, 163, 184, 0.15);
+		color: var(--text-muted);
+	}
+
+	.role-badge {
+		padding: 0.25rem 0.625rem;
+		border-radius: 6px;
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.role-badge.admin {
+		background: rgba(239, 68, 68, 0.15);
+		color: var(--accent-danger);
+	}
+
+	.role-badge.supervisor {
+		background: rgba(139, 92, 246, 0.15);
+		color: var(--accent-secondary);
+	}
+
+	.role-badge.student {
+		background: rgba(14, 165, 233, 0.15);
+		color: var(--accent-primary);
+	}
+
+	.role-badge.establishment {
+		background: rgba(34, 197, 94, 0.15);
+		color: var(--accent-success);
+	}
+
+	/* Buttons */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.875rem 1.75rem;
+		border-radius: 10px;
+		border: none;
+		font-weight: 700;
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition: all 0.2s;
+		text-decoration: none;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+		color: white;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.btn-secondary {
+		background: var(--bg-tertiary);
+		color: var(--text-primary);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-secondary:hover {
+		background: var(--bg-secondary);
+		border-color: var(--accent-primary);
+	}
+
+	.btn-sm {
+		padding: 0.5rem 1rem;
+		font-size: 0.8rem;
+	}
+
+	/* Quick Actions */
+	.quick-actions-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 1rem;
+		margin-bottom: 3rem;
+	}
+
+	.quick-action-card {
+		background: var(--bg-secondary);
+		border: 2px dashed var(--border-color);
+		border-radius: 12px;
+		padding: 1.5rem;
+		text-align: center;
+		cursor: pointer;
+		transition: all 0.2s;
+		text-decoration: none;
+		color: var(--text-primary);
+	}
+
+	.quick-action-card:hover {
+		border-color: var(--accent-primary);
+		background: var(--bg-tertiary);
+	}
+
+	.quick-action-icon {
+		font-size: 2rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.quick-action-title {
+		font-weight: 700;
+		font-size: 0.9rem;
+	}
+
+	/* Alerts */
+	.alert-list {
+		list-style: none;
+	}
+
+	.alert-item {
+		display: flex;
+		gap: 1rem;
+		padding: 1rem;
+		background: var(--bg-tertiary);
+		border-radius: 10px;
+		margin-bottom: 0.75rem;
+		border-left: 4px solid var(--accent-warning);
+	}
+
+	.alert-item.critical {
+		border-left-color: var(--accent-danger);
+		background: rgba(239, 68, 68, 0.05);
+	}
+
+	.alert-content {
+		flex: 1;
+	}
+
+	.alert-title {
+		font-weight: 700;
+		margin-bottom: 0.25rem;
+	}
+
+	.alert-desc {
+		font-size: 0.875rem;
+		color: var(--text-secondary);
+	}
+
+	/* Responsive */
+	@media(max-width: 1400px) {
+		.dashboard-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media(max-width: 768px) {
+		.admin-layout {
+			grid-template-columns: 1fr;
+		}
+
+		.admin-sidebar {
+			display: none;
+		}
+
+		.admin-main {
+			padding: 1.5rem;
+		}
+
+		.stats-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.quick-actions-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+{% endblock %}

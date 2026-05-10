@@ -1,0 +1,31 @@
+{% use "form_div_layout.html.twig" %}
+
+{# Remove HTML5 validation attributes #}
+{% block form_widget_simple -%}
+    {%- set attr = attr|merge({
+        'required': null,
+        'pattern': null,
+        'min': null,
+        'max': null,
+        'minlength': null,
+        'maxlength': null,
+        'step': null
+    }) -%}
+    {{- parent() -}}
+{%- endblock form_widget_simple %}
+
+{% block textarea_widget -%}
+    {%- set attr = attr|merge({
+        'required': null,
+        'minlength': null,
+        'maxlength': null
+    }) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget %}
+
+{% block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({
+        'required': null
+    }) -%}
+    {{- parent() -}}
+{%- endblock choice_widget_collapsed %}

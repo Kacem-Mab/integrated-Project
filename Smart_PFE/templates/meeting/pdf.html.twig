@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Meeting - {{ meeting.project.title }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: white;
+            color: #2c3e50;
+        }
+        
+        /* En-tête minimaliste */
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 50px 60px 30px;
+        }
+        
+        .header .logo {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            font-weight: 300;
+            margin: 0 0 10px 0;
+            line-height: 1.2;
+        }
+        
+        .header .meta {
+            font-size: 14px;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+        
+        /* Bande de couleur */
+        .color-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12);
+        }
+        
+        /* Contenu */
+        .content {
+            padding: 50px 60px;
+        }
+        
+        /* Tableau d'informations */
+        .info-table {
+            width: 100%;
+            margin-bottom: 40px;
+            border-collapse: collapse;
+        }
+        
+        .info-table tr {
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .info-table td {
+            padding: 18px 0;
+            font-size: 15px;
+        }
+        
+        .info-table td:first-child {
+            color: #7f8c8d;
+            width: 180px;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .info-table td:last-child {
+            color: #2c3e50;
+            font-weight: 400;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 45px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+        }
+        
+        .section-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #34495e;
+            padding: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+        }
+        
+        /* Badge de statut */
+        .status {
+            display: inline-block;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 3px;
+        }
+        
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.confirmed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Liste des rapports */
+        .report-item {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-left: 3px solid #95a5a6;
+            font-size: 14px;
+        }
+        
+        .report-item strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        /* Pied de page */
+        .footer {
+            margin-top: 60px;
+            padding: 30px 60px;
+            background: #ecf0f1;
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .footer .date {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .footer .company {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">SMART-PFE</div>
+        <h1>{{ meeting.project.title }}</h1>
+        <div class="meta">{{ meeting.meetingType.value|title|replace({'_': ' '}) }} • {{ meeting.scheduledDate|date('F d, Y') }}</div>
+    </div>
+    
+    <div class="color-bar"></div>
+    
+    <div class="content">
+        <table class="info-table">
+            <tr>
+                <td>Date</td>
+                <td>{{ meeting.scheduledDate|date('l, F d, Y') }}</td>
+            </tr>
+            <tr>
+                <td>Time</td>
+                <td>{{ meeting.scheduledDate|date('H:i') }}</td>
+            </tr>
+            <tr>
+                <td>Duration</td>
+                <td>{{ meeting.duration }} minutes</td>
+            </tr>
+            <tr>
+                <td>Location</td>
+                <td>{{ meeting.location }}</td>
+            </tr>
+            <tr>
+                <td>Status</td>
+                <td><span class="status {{ meeting.status.value|lower }}">{{ meeting.status.value|title }}</span></td>
+            </tr>
+        </table>
+        
+        {% if meeting.agenda %}
+        <div class="section">
+            <div class="section-title">Agenda</div>
+            <div class="section-content">{{ meeting.agenda|nl2br }}</div>
+        </div>
+        {% endif %}
+        
+        <div class="section">
+            <div class="section-title">Reports ({{ meeting.reports|length }})</div>
+            {% if meeting.reports|length > 0 %}
+                {% for report in meeting.reports %}
+                <div class="report-item">
+                    <strong>{{ report.createdBy.name }}</strong> • {{ report.createdAt|date('M d, Y H:i') }} • {{ report.status.value|title }}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="section-content">No reports available for this meeting.</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="footer">
+        <div class="date">Generated on {{ "now"|date('F d, Y \\a\\t H:i') }}</div>
+        <div class="company">Smart-PFE Platform</div>
+    </div>
+</body>
+</html>

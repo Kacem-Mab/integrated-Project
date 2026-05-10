@@ -1,0 +1,29 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block title %}Sprint Closed - {{ sprint.name }}{% endblock %}
+
+{% block content %}
+    <h2 style="color: #6c757d; margin-bottom: 20px;">🏁 Sprint Closed</h2>
+    
+    <p>Hello <strong>{{ student.name }}</strong>,</p>
+    
+    <p>Your supervisor <strong>{{ supervisor.name }}</strong> has closed the sprint:</p>
+    
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #6c757d;">
+        <h3 style="margin-top: 0; color: #6c757d;">{{ sprint.name }}</h3>
+        <p style="margin: 10px 0;"><strong>Project:</strong> {{ project.title }}</p>
+        <p style="margin: 10px 0;"><strong>Sprint Period:</strong> {{ sprint.startDate|date('M d, Y') }} - {{ sprint.endDate|date('M d, Y') }}</p>
+        {% if sprint.goal %}
+            <p style="margin: 10px 0;"><strong>Goal:</strong> {{ sprint.goal }}</p>
+        {% endif %}
+        <p style="margin: 10px 0;"><strong>Status:</strong> <span style="color: #6c757d; font-weight: bold;">CLOSED</span></p>
+    </div>
+    
+    <div style="background-color: #e2e3e5; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #6c757d;">
+        <p style="margin: 0;"><strong>📊 Next Steps:</strong> Review the sprint retrospective and prepare for the next sprint!</p>
+    </div>
+    
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+        <a href="{{ url('student_sprint_show', {id: sprint.id}) }}" style="display: inline-block; padding: 12px 30px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">View Sprint</a>
+    </div>
+{% endblock %}

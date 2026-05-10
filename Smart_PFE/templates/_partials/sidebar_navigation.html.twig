@@ -1,0 +1,90 @@
+{# Sidebar Navigation - Adapts to user role #}
+<aside class="sidebar">
+    <div class="logo">
+        <h1>Smart-PFE</h1>
+    </div>
+
+    <nav>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ path(is_granted('ROLE_ADMIN') ? 'admin_dashboard' : (is_granted('ROLE_SUPERVISOR') ? 'supervisor_dashboard' : 'student_dashboard')) }}" class="nav-link {{ activeRoute == 'dashboard' ? 'active' : '' }}">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            
+            {% if is_granted('ROLE_SUPERVISOR') %}
+                {# Supervisor Navigation #}
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_projects') }}" class="nav-link {{ activeRoute == 'projects' ? 'active' : '' }}">
+                        <span class="nav-icon">📁</span>
+                        <span>My Projects</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_requests') }}" class="nav-link {{ activeRoute == 'requests' ? 'active' : '' }}">
+                        <span class="nav-icon">📨</span>
+                        <span>Requests</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('meeting_index') }}" class="nav-link {{ activeRoute == 'meetings' ? 'active' : '' }}">
+                        <span class="nav-icon">📅</span>
+                        <span>Meetings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('supervisor_profile') }}" class="nav-link {{ activeRoute == 'profile' ? 'active' : '' }}">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            {% else %}
+                {# Student Navigation #}
+                <li class="nav-item">
+                    <a href="{{ path('student_project') }}" class="nav-link {{ activeRoute == 'project' ? 'active' : '' }}">
+                        <span class="nav-icon">📁</span>
+                        <span>My Project</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_sprints') }}" class="nav-link {{ activeRoute == 'sprints' ? 'active' : '' }}">
+                        <span class="nav-icon">🎯</span>
+                        <span>Sprints & Tasks</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('meeting_index') }}" class="nav-link {{ activeRoute == 'meetings' ? 'active' : '' }}">
+                        <span class="nav-icon">📅</span>
+                        <span>Meetings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_documents') }}" class="nav-link {{ activeRoute == 'documents' ? 'active' : '' }}">
+                        <span class="nav-icon">📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_offers') }}" class="nav-link {{ activeRoute == 'offers' ? 'active' : '' }}">
+                        <span class="nav-icon">💼</span>
+                        <span>Project Offers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ path('student_profile') }}" class="nav-link {{ activeRoute == 'profile' ? 'active' : '' }}">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            {% endif %}
+            
+            <li class="nav-item">
+                <a href="{{ path('app_logout') }}" class="nav-link">
+                    <span class="nav-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

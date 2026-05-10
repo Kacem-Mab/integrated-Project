@@ -1,0 +1,185 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Sprint Statistics - Smart PFE{% endblock %}
+
+{% block extra_styles %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body %}
+
+  <!-- Header Section -->
+  <section class="heading-page header-text" id="top" style="background-image: url('{{ asset('edu-meeting-assets/images/meetings-page-bg.jpg') }}');">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Analyze Your Data</h6>
+          <h2>Sprint Statistics</h2>
+          <p>View detailed statistics of your sprints, analyze trends and optimize your agile workflow.</p>
+          <div class="main-button-red" style="margin-top: 30px;">
+              <a href="{{ path('student_sprints') }}">← Back to Sprints</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts Section -->
+  <section class="meetings-page" id="charts">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6" style="margin-bottom: 40px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px; text-align: center;">📊 Sprints by Status</h3>
+            <div style="position: relative; height: 300px;">
+              <canvas id="sprintStatusChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6" style="margin-bottom: 40px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="font-size: 22px; font-weight: 700; color: #1f272b; margin-bottom: 30px; text-align: center;">📈 Tasks per Sprint</h3>
+            <div style="position: relative; height: 300px;">
+              <canvas id="tasksPerSprintChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Additional Stats Cards -->
+      <div class="row" style="margin-top: 20px;">
+        <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-top: 4px solid #a12c2f;">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">📋</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #1f272b; margin-bottom: 10px;">{{ stats.totalSprints }}</div>
+            <div style="color: #999; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Total Sprints</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-top: 4px solid #06D6A0;">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">🚀</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #1f272b; margin-bottom: 10px;">{{ stats.activeSprints }}</div>
+            <div style="color: #999; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Active</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-top: 4px solid #667eea;">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">📅</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #1f272b; margin-bottom: 10px;">{{ stats.plannedSprints }}</div>
+            <div style="color: #999; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Planned</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" style="margin-bottom: 30px;">
+          <div class="item" style="background: white; border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-top: 4px solid #f5a425;">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">✅</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #1f272b; margin-bottom: 10px;">{{ stats.closedSprints }}</div>
+            <div style="color: #999; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Sprint Status Chart
+const sprintStatusCtx = document.getElementById('sprintStatusChart').getContext('2d');
+new Chart(sprintStatusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Planned', 'Active', 'Completed'],
+        datasets: [{
+            data: [
+                {{ stats.plannedSprints }},
+                {{ stats.activeSprints }},
+                {{ stats.closedSprints }}
+            ],
+            backgroundColor: [
+                '#667eea',
+                '#06D6A0',
+                '#f5a425'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: '#1f272b',
+                    padding: 20,
+                    font: {
+                        size: 13,
+                        weight: '600',
+                        family: 'Poppins'
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Tasks per Sprint Chart
+const tasksPerSprintCtx = document.getElementById('tasksPerSprintChart').getContext('2d');
+new Chart(tasksPerSprintCtx, {
+    type: 'bar',
+    data: {
+        labels: [{% for sprint in sprints %}'{{ sprint.name|slice(0, 15) }}{% if sprint.name|length > 15 %}...{% endif %}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Tasks',
+            data: [{% for sprint in sprints %}{{ sprint.tasks|length }}{% if not loop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: '#a12c2f',
+            borderRadius: 10
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: '#666',
+                    stepSize: 1,
+                    font: {
+                        family: 'Poppins'
+                    }
+                },
+                grid: {
+                    color: '#eee'
+                }
+            },
+            x: {
+                ticks: {
+                    color: '#666',
+                    font: {
+                        family: 'Poppins'
+                    }
+                },
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

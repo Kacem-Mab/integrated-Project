@@ -1,0 +1,109 @@
+{% extends 'layouts/edu_meeting_supervisor.html.twig' %}
+
+{% block title %}Dashboard Encadrant - Smart PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+          <div class="col-lg-12">
+            <div class="caption">
+          <h6>Hello Supervisor</h6>
+          <h2>Bienvenue {{ currentUser.name }}</h2>
+          <p>Bienvenue sur votre tableau de bord d'encadrement Smart PFE. Supervisez vos projets, gérez les sprints et tâches, et suivez la progression de vos étudiants.</p>
+          <div class="main-button-red">
+              <div class="scroll-to-section"><a href="#projects">Voir mes projets</a></div>
+          </div>
+      </div>
+          </div>
+        </div>
+      </div>
+  </div>
+```
+
+  </section>
+
+  <!-- Pending Requests Section -->
+
+{% if pendingRequests|length > 0 %}
+
+  <section class="upcoming-meetings" id="requests">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Demandes de Supervision en Attente</h2>
+          </div>
+        </div>
+
+```
+    {% for request in pendingRequests|slice(0, 3) %}
+    <div class="col-lg-12">
+      <div class="meeting-item">
+        <div class="down-content">
+          <a href="{{ path('supervisor_request_view', {id: request.id}) }}"><h4>{{ request.project.title }}</h4></a>
+          <p>
+            <strong>Étudiant:</strong> {{ request.project.owner ? request.project.owner.name : 'N/A' }}<br>
+            <strong>Date de demande:</strong> {{ request.createdAt|date('d/m/Y') }}
+          </p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+```
+
+  </section>
+  {% endif %}
+
+  <!-- Supervised Projects Section -->
+
+  <section class="upcoming-meetings" id="projects">
+    <div class="container">
+      <div class="row">
+
+```
+    {% for project in supervisedProjects|slice(0, 3) %}
+    <div class="col-lg-12">
+      <div class="meeting-item">
+        <div class="down-content">
+          <a href="{{ path('supervisor_project_detail', {id: project.id}) }}"><h4>{{ project.title }}</h4></a>
+
+          <p>
+            <strong>Étudiant(s):</strong> {{ project.owner ? project.owner.name : 'N/A' }}
+            {% if project.members|length > 0 %}
+              {% for member in project.members %}
+                {% if member.status.value == 'approved' and member.user %}, {{ member.user.name }}{% endif %}
+              {% endfor %}
+            {% endif %}
+            <br>
+            <strong>Type:</strong> {{ project.projectType ? project.projectType.value : 'N/A' }}
+          </p>
+
+          <p>{{ project.description|slice(0, 120) }}...</p>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-lg-12">
+      <h4>Aucun projet supervisé</h4>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+```
+
+  </section>
+
+{% endblock %}

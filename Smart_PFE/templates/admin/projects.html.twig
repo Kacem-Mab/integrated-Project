@@ -1,0 +1,490 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage Projects - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+        line-height: 1.6;
+    }
+
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+    .breadcrumb a {
+        color: #3b82f6;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .stat-card.primary { border-left: 4px solid #3b82f6; }
+    .stat-card.success { border-left: 4px solid #10b981; }
+    .stat-card.warning { border-left: 4px solid #f59e0b; }
+    .stat-card.info { border-left: 4px solid #8b5cf6; }
+
+    .content-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .btn {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #f8fafc;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    td {
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .project-title {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+
+    .project-meta {
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge.created {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .badge.active,
+    .badge.in-progress {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge.completed,
+    .badge.finished {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge.archived {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge.on-hold,
+    .badge.waiting-validation,
+    .badge.suspended {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge.waiting-supervisor,
+    .badge.supervised {
+        background: #fce7f3;
+        color: #9f1239;
+    }
+
+    .badge.team {
+        background: #ede9fe;
+        color: #6b21a8;
+    }
+
+    .badge.individual {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-text {
+        color: #64748b;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .admin-container {
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        table {
+            font-size: 0.875rem;
+        }
+
+        th, td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+{% if ajax is defined and ajax %}
+    {# Only render the table content for AJAX requests #}
+    {% include 'admin/projects/_list.html.twig' %}
+{% else %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+<div class="admin-container">
+    <div class="page-header">
+        <h1>📁 Manage Projects</h1>
+        <div class="breadcrumb">
+            <a href="{{ path('admin_dashboard') }}">Dashboard</a>
+            <span>/</span>
+            <span>Projects</span>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-label">Total Projects</div>
+            <div class="stat-value">{{ stats.total }}</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-label">Active Projects</div>
+            <div class="stat-value">{{ stats.active }}</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value">{{ stats.completed }}</div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-label">Team Projects</div>
+            <div class="stat-value">{{ stats.team }}</div>
+        </div>
+    </div>
+
+    <!-- NEW: Statistics Charts (Migrated from Front) -->
+    <div class="content-card" style="margin-bottom: 2rem; padding: 1.5rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem; text-align: center;">📊 Project Distribution Visualizations</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; height: 350px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+            <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; height: 350px;">
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="content-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h2 class="card-title">🔍 Search & Filter</h2>
+        </div>
+        <div style="padding: 1.5rem;">
+            <form method="get" action="{{ path('admin_projects') }}" id="search-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+                <!-- Search -->
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Search</label>
+                    <input type="text" name="search" value="{{ app.request.query.get('search', '') }}" placeholder="Search by title or description..." class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                </div>
+                
+                <!-- Status Filter -->
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Status</label>
+                    <select name="status" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                        <option value="">All Status</option>
+                        <option value="created" {{ app.request.query.get('status') == 'created' ? 'selected' : '' }}>Created</option>
+                        <option value="waiting_supervisor" {{ app.request.query.get('status') == 'waiting_supervisor' ? 'selected' : '' }}>Waiting Supervisor</option>
+                        <option value="supervised" {{ app.request.query.get('status') == 'supervised' ? 'selected' : '' }}>Supervised</option>
+                        <option value="waiting_validation" {{ app.request.query.get('status') == 'waiting_validation' ? 'selected' : '' }}>Waiting Validation</option>
+                        <option value="in_progress" {{ app.request.query.get('status') == 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                        <option value="suspended" {{ app.request.query.get('status') == 'suspended' ? 'selected' : '' }}>Suspended</option>
+                        <option value="finished" {{ app.request.query.get('status') == 'finished' ? 'selected' : '' }}>Finished</option>
+                        <option value="archived" {{ app.request.query.get('status') == 'archived' ? 'selected' : '' }}>Archived</option>
+                    </select>
+                </div>
+                
+                <!-- Type Filter -->
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Type</label>
+                    <select name="type" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                        <option value="">All Types</option>
+                        <option value="individual" {{ app.request.query.get('type') == 'individual' ? 'selected' : '' }}>Individual</option>
+                        <option value="team" {{ app.request.query.get('type') == 'team' ? 'selected' : '' }}>Team</option>
+                    </select>
+                </div>
+                
+                <!-- Sort By -->
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Sort By</label>
+                    <select name="sort" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                        <option value="createdAt" {{ app.request.query.get('sort', 'createdAt') == 'createdAt' ? 'selected' : '' }}>Date</option>
+                        <option value="title" {{ app.request.query.get('sort') == 'title' ? 'selected' : '' }}>Title</option>
+                        <option value="status" {{ app.request.query.get('sort') == 'status' ? 'selected' : '' }}>Status</option>
+                        <option value="projectType" {{ app.request.query.get('sort') == 'projectType' ? 'selected' : '' }}>Type</option>
+                    </select>
+                </div>
+                
+                <!-- Order -->
+                <div>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Order</label>
+                    <select name="order" class="dynamic-search" style="width: 100%; padding: 0.625rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem;">
+                        <option value="DESC" {{ app.request.query.get('order', 'DESC') == 'DESC' ? 'selected' : '' }}>Descending</option>
+                        <option value="ASC" {{ app.request.query.get('order') == 'ASC' ? 'selected' : '' }}>Ascending</option>
+                    </select>
+                </div>
+                
+                <!-- Buttons -->
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Apply</button>
+                    <a href="{{ path('admin_projects') }}" class="btn btn-secondary" style="flex: 1; text-align: center;">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Projects Table Container -->
+    <div id="results-listing">
+        {% include 'admin/projects/_list.html.twig' %}
+    </div>
+</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('js/dynamic_search.js') }}"></script>
+<script>
+window.initializeCharts = function() {
+    const statusCounts = {{ stats.statusCounts|json_encode|raw }};
+    const typeCounts = {{ stats.typeCounts|json_encode|raw }};
+    
+    // Destroy existing charts if they exist (important for dynamic updates if we re-run this)
+    if (window.myStatusChart) window.myStatusChart.destroy();
+    if (window.myTypeChart) window.myTypeChart.destroy();
+
+    // Graphique des statuts
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    window.myStatusChart = new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(statusCounts).map(s => s.replace(/_/g, ' ').toUpperCase()),
+            datasets: [{
+                data: Object.values(statusCounts),
+                backgroundColor: [
+                    '#64748b', '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                title: { display: true, text: 'Distribution by Status', font: { size: 16, weight: 'bold' } }
+            }
+        }
+    });
+
+    // Graphique des types
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    window.myTypeChart = new Chart(typeCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(typeCounts).map(t => t.toUpperCase()),
+            datasets: [{
+                label: 'Project Count',
+                data: Object.values(typeCounts),
+                backgroundColor: '#3b82f6',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Projects by Type', font: { size: 16, weight: 'bold' } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+};
+
+document.addEventListener('DOMContentLoaded', window.initializeCharts);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,433 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Student Dashboard - Smart PFE{% endblock %}
+
+{% block body %}
+
+  <!-- ***** Main Banner Area Start ***** -->
+  <section class="section main-banner" id="top" data-section="section1">
+      <video autoplay muted loop id="bg-video">
+          <source src="{{ asset('edu-meeting-assets/images/course-video.mp4') }}" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay header-text">
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="caption">
+              <h6>Hello Students</h6>
+              <h2>Welcome {{ student.name }}</h2>
+              <p>Welcome to your Smart PFE dashboard. Manage your projects, tasks, sprints and meetings with ease. Track your progress and collaborate with your supervisor.</p>
+              <div class="main-button-red">
+                  <div class="scroll-to-section"><a href="#meetings">View my projects</a></div>
+              </div>
+          </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </section>
+  <!-- ***** Main Banner Area End ***** -->
+
+  <section class="services">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="owl-service-item owl-carousel">
+          
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-01.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ stats.totalTasks }}</h4>
+                <p>Tâches en cours</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ stats.completedTasks }}</h4>
+                <p>Tâches terminées</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ stats.upcomingMeetings }}</h4>
+                <p>Réunions à venir</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-02.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ totalProjects }}</h4>
+                <p>Projets actifs</p>
+              </div>
+            </div>
+            
+            <div class="item">
+              <div class="icon">
+                <img src="{{ asset('edu-meeting-assets/images/service-icon-03.png') }}" alt="">
+              </div>
+              <div class="down-content">
+                <h4>{{ stats.daysRemaining }}</h4>
+                <p>Jours restants</p>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="upcoming-meetings" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Mon Projet Actuel</h2>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="categories">
+            <h4>Navigation Rapide</h4>
+            <ul>
+              <li><a href="{{ path('student_tasks') }}">Mes Tâches</a></li>
+              <li><a href="{{ path('student_sprints') }}">Mes Sprints</a></li>
+              <li><a href="{{ path('meeting_index') }}">Mes Réunions</a></li>
+              <li><a href="{{ path('document_index') }}">Mes Documents</a></li>
+              <li><a href="{{ path('student_offers') }}">Internship Offers</a></li>
+            </ul>
+            <div class="main-button-red">
+              <a href="{{ path('project_index') }}">Tous mes projets</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="row">
+            {% if project %}
+            <div class="col-lg-12">
+              <div class="meeting-item">
+                <div class="thumb">
+                  <div class="price">
+                    <span>{{ project.status ? project.status.value : 'ACTIF' }}</span>
+                  </div>
+                  <a href="{{ path('project_show', {id: project.id}) }}">
+                    <img src="{{ asset('edu-meeting-assets/images/meeting-01.jpg') }}" alt="{{ project.title }}">
+                  </a>
+                </div>
+                <div class="down-content">
+                  <a href="{{ path('project_show', {id: project.id}) }}"><h4>{{ project.title }}</h4></a>
+                  <p><strong>Encadrant:</strong> {{ project.supervisor ? project.supervisor.name : 'Non assigné' }}<br>
+                  <strong>Type:</strong> {{ project.projectType ? project.projectType.value : 'N/A' }}</p>
+                  <p>{{ project.description|slice(0, 150) }}...</p>
+                  
+                  <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                      <span style="font-weight: 600;">Progression</span>
+                      <span style="font-weight: 700; color: #a12c2f;">{{ project.completionPercentage }}%</span>
+                    </div>
+                    <div style="height: 8px; background: rgba(161, 44, 47, 0.2); border-radius: 10px; overflow: hidden;">
+                      <div style="height: 100%; background: linear-gradient(90deg, #a12c2f, #f5a425); border-radius: 10px; width: {{ project.completionPercentage }}%;"></div>
+                    </div>
+                  </div>
+                  
+                  <div class="main-button-red" style="margin-top: 20px;">
+                    <a href="{{ path('project_show', {id: project.id}) }}">Voir les détails</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="col-lg-12">
+              <div class="categories" style="text-align: center; padding: 60px 40px;">
+                <h4>Aucun projet actif</h4>
+                <p style="color: #999; margin-bottom: 30px;">Vous n'avez pas encore de projet assigné. Parcourez les offres disponibles pour commencer.</p>
+                <div class="main-button-red">
+                  <a href="{{ path('student_offers') }}">Browse offers</a>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply-now" id="apply">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="item">
+                <h3>MES TÂCHES EN COURS</h3>
+                <p>Consultez et gérez toutes vos tâches assignées. Suivez votre progression et respectez les délais.</p>
+                <div class="main-button-red">
+                  <a href="{{ path('student_tasks') }}">Voir mes tâches</a>
+              </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="item">
+                <h3>MES DOCUMENTS</h3>
+                <p>Accédez à tous vos documents de projet, rapports et livrables en un seul endroit.</p>
+                <div class="main-button-yellow">
+                  <a href="{{ path('document_index') }}">Gérer mes documents</a>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="accordions is-first-expanded">
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Mes Tâches Récentes</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        {% if myTasks|length > 0 %}
+                          <ul style="list-style: none; padding: 0;">
+                            {% for task in myTasks|slice(0, 5) %}
+                            <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                              <strong>{{ task.title }}</strong><br>
+                              <small>📅 {{ task.deadline ? task.deadline|date('d/m/Y') : 'Pas de date limite' }}</small>
+                            </li>
+                            {% endfor %}
+                          </ul>
+                        {% else %}
+                          <p>Aucune tâche pour le moment.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Réunions à venir</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        {% if upcomingMeetings|length > 0 %}
+                          <ul style="list-style: none; padding: 0;">
+                            {% for meeting in upcomingMeetings|slice(0, 3) %}
+                            <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                              <strong>{{ meeting.meetingType ? meeting.meetingType.value|upper|replace({'_': ' '}) : 'Réunion' }} - {{ meeting.project.title }}</strong><br>
+                              <small>📅 {{ meeting.scheduledDate|date('d/m/Y H:i') }} - {{ meeting.location }}</small>
+                            </li>
+                            {% endfor %}
+                          </ul>
+                        {% else %}
+                          <p>Aucune réunion prévue.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            <article class="accordion">
+                <div class="accordion-head">
+                    <span>Sprint Actif</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        {% if activeSprint %}
+                          <p><strong>{{ activeSprint.name }}</strong></p>
+                          <p>Du {{ activeSprint.startDate|date('d/m/Y') }} au {{ activeSprint.endDate|date('d/m/Y') }}</p>
+                          <p>{{ activeSprint.description }}</p>
+                        {% else %}
+                          <p>Aucun sprint actif pour le moment.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            <article class="accordion last-accordion">
+                <div class="accordion-head">
+                    <span>Activités Récentes</span>
+                    <span class="icon">
+                        <i class="icon fa fa-chevron-right"></i>
+                    </span>
+                </div>
+                <div class="accordion-body">
+                    <div class="content">
+                        {% if recentActivities|length > 0 %}
+                          <ul style="list-style: none; padding: 0;">
+                            {% for activity in recentActivities|slice(0, 5) %}
+                            <li style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                              <small>{{ activity.description }} - {{ activity.createdAt|date('d/m H:i') }}</small>
+                            </li>
+                            {% endfor %}
+                          </ul>
+                        {% else %}
+                          <p>Aucune activité récente.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="our-courses" id="courses">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="section-heading">
+            <h2>Réunions à venir</h2>
+          </div>
+        </div>
+        <div class="col-lg-12">
+          <div class="owl-courses-item owl-carousel">
+            {% for meeting in upcomingMeetings %}
+            <div class="item">
+              <img src="{{ asset('edu-meeting-assets/images/course-0' ~ (loop.index % 4 + 1) ~ '.jpg') }}" alt="Réunion">
+              <div class="down-content">
+                <h4>{{ meeting.meetingType ? meeting.meetingType.value|upper|replace({'_': ' '}) : 'Réunion' }}</h4>
+                <div class="info">
+                  <div class="row">
+                    <div class="col-8">
+                      <p style="font-size: 14px; margin: 0;">📅 {{ meeting.scheduledDate|date('d/m/Y H:i') }}</p>
+                      <p style="font-size: 14px; margin: 0;">📍 {{ meeting.location }}</p>
+                    </div>
+                    <div class="col-4">
+                       <span>{{ meeting.duration }} min</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="item">
+              <div class="down-content" style="text-align: center; padding: 40px;">
+                <p>Aucune réunion prévue</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="our-facts">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="row">
+            <div class="col-lg-12">
+              <h2>Mes Statistiques</h2>
+            </div>
+            <div class="col-lg-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="count-area-content percentage">
+                    <div class="count-digit">{{ project ? project.completionPercentage : 0 }}</div>
+                    <div class="count-title">Progression Projet</div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="count-area-content">
+                    <div class="count-digit">{{ stats.completedTasks }}</div>
+                    <div class="count-title">Tâches Terminées</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="count-area-content new-students">
+                    <div class="count-digit">{{ stats.totalTasks }}</div>
+                    <div class="count-title">Tâches Totales</div>
+                  </div>
+                </div> 
+                <div class="col-12">
+                  <div class="count-area-content">
+                    <div class="count-digit">{{ stats.upcomingMeetings }}</div>
+                    <div class="count-title">Réunions Prévues</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> 
+        <div class="col-lg-6 align-self-center">
+          <div class="video">
+            <a href="{{ path('project_index') }}"><img src="{{ asset('edu-meeting-assets/images/play-icon.png') }}" alt=""></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="row">
+                <div class="col-lg-12">
+                  <h2>Besoin d'aide ?</h2>
+                  <p style="color: #fff; margin-bottom: 30px;">Contactez votre encadrant ou l'administration pour toute question concernant votre projet.</p>
+                </div>
+                <div class="col-lg-6">
+                  <div class="main-button-red">
+                    <a href="{{ path('meeting_index') }}">Demander une réunion</a>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="main-button-yellow">
+                    <a href="{{ path('student_profile') }}">Mon Profil</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>Email</h6>
+                <span>{{ student.email }}</span>
+              </li>
+              <li>
+                <h6>Établissement</h6>
+                <span>{{ student.establishment ? student.establishment.name : 'N/A' }}</span>
+              </li>
+              <li>
+                <h6>Projets</h6>
+                <span>{{ totalProjects }} projet(s)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+{% endblock %}

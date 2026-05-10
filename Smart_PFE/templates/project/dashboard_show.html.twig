@@ -1,0 +1,938 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}{{ project.title }} - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="meeting-single-item">
+                <div class="thumb">
+                  <div class="price">
+                    <span class="status-{{ project.status.value|lower|replace({'_': '-'}) }}">{{ project.status.value|replace({'_': ' '})|title }}</span>
+                  </div>
+                  <div class="date">
+                    <h6>{{ project.createdAt|date("M") }} <span>{{ project.createdAt|date("d") }}</span></h6>
+                  </div>
+                  <img src="{{ asset('edu-meeting-assets/images/meeting-0' ~ (project.id % 4 + 1) ~ '.jpg') }}" alt="{{ project.title }}">
+                </div>
+                <div class="down-content">
+                  <h4>{{ project.title }}</h4>
+                  {% if project.description %}
+                    <p class="project-description">{{ project.description }}</p>
+                  {% else %}
+                    <p class="project-description" style="color: #999; font-style: italic;">No description available</p>
+                  {% endif %}
+                  
+                  <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                      <div class="hours">
+                        <h5>Type</h5>
+                        <p>{{ project.projectType ? project.projectType.value : 'Not specified' }}</p>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="location">
+                        <h5>Status</h5>
+                        <p>{{ project.status.value|replace({'_': ' '})|title }}</p>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="location">
+                        <h5>Supervisor</h5>
+                        <p>{{ project.supervisor ? project.supervisor.name : 'Not assigned' }}</p>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="location">
+                        <h5>Owner</h5>
+                        <p>{{ project.owner ? project.owner.name : 'Unknown' }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {% if project.establishment %}
+                  <div class="row" style="margin-top: 20px;">
+                    <div class="col-lg-12">
+                      <div class="info-box">
+                        <i class="fa fa-university"></i>
+                        <div class="info-content">
+                          <h5>Institution</h5>
+                          <p>{{ project.establishment.name }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endif %}
+                  
+                  {% if project.joinCode %}
+                  <div class="row" style="margin-top: 15px;">
+                    <div class="col-lg-12">
+                      <div class="info-box join-code-box">
+                        <i class="fa fa-key"></i>
+                        <div class="info-content">
+                          <h5>Join Code</h5>
+                          <p class="join-code">{{ project.joinCode }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endif %}
+                  
+                  <div class="row" style="margin-top: 40px;">
+                    <div class="col-lg-12">
+                      <h5 style="margin-bottom: 20px; font-size: 20px; color: #1e1e1e;">Actions</h5>
+                    </div>
+                  </div>
+                  
+                  <div class="row action-buttons">
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="{{ path('project_index') }}">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #6c757d, #5a6268);">
+                            <i class="fa fa-arrow-left"></i>
+                          </div>
+                          <h6>Back to Projects</h6>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="{{ path('comment_by_element', {'type': 'project', 'id': project.id}) }}">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #17a2b8, #138496);">
+                            <i class="fa fa-comments"></i>
+                          </div>
+                          <h6>View Comments</h6>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="{{ path('comment_new_for_element', {'type': 'project', 'id': project.id}) }}">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #17a2b8, #138496);">
+                            <i class="fa fa-plus"></i>
+                          </div>
+                          <h6>Add Comment</h6>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="row action-buttons" style="margin-top: 20px;">
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="javascript:void(0)" onclick="showTimeline({{ project.id }})">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <i class="fa fa-history"></i>
+                          </div>
+                          <h6>View Timeline</h6>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="{{ path('project_export_pdf', {'id': project.id}) }}" target="_blank">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+                            <i class="fa fa-file-pdf-o"></i>
+                          </div>
+                          <h6>Export PDF</h6>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 col-sm-6">
+                      <div class="action-card">
+                        <a href="{{ path('project_edit', {'id': project.id}) }}">
+                          <div class="action-icon" style="background: linear-gradient(135deg, #f5a425, #e09416);">
+                            <i class="fa fa-edit"></i>
+                          </div>
+                          <h6>Edit Project</h6>
+                        </a>
+                      </div>
+                    </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="row action-buttons" style="margin-top: 20px;">
+                    <div class="col-lg-12">
+                      <div class="action-card delete-card">
+                        <form method="post" action="{{ path('project_delete', {'id': project.id}) }}" onsubmit="return confirm('⚠️ Are you sure you want to delete this project?\n\nThis will permanently delete:\n- The project and all its data\n- All associated comments\n- All documents\n- All tasks and sprints\n- All meetings\n\nThis action CANNOT be undone!');">
+                          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+                          <button type="submit" class="delete-button">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #dc3545, #bd2130);">
+                              <i class="fa fa-trash"></i>
+                            </div>
+                            <h6>Delete Project</h6>
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+
+                  {# ========== AI SUGGESTIONS SECTION ========== #}
+                  <div class="row" style="margin-top: 30px;">
+                    <div class="col-lg-12">
+                      <div class="ai-suggestion-container">
+                        <button onclick="loadAiSuggestions({{ project.id }}, true)" class="ai-button" id="ai-btn">
+                          <span class="ai-icon">🤖</span> Refresh AI Suggestions
+                        </button>
+                        <div id="ai-result" {% if project.aiSuggestions %}style="display: block; margin-top: 20px;"{% else %}style="display: none; margin-top: 20px;"{% endif %} class="ai-result-box">
+                          <h5><i class="fa fa-lightbulb-o"></i> AI Suggestions</h5>
+                          <div id="ai-content" class="ai-content">
+                            {% if project.aiSuggestions %}
+                              {{ project.aiSuggestions|nl2br }}
+                            {% endif %}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {# Comments Section #}
+                  {% if comments is defined and comments is not empty %}
+                  <div class="row" style="margin-top: 50px;">
+                    <div class="col-lg-12">
+                      <div class="section-heading">
+                        <h2>💬 Project Comments</h2>
+                        <p style="margin-top: 10px; color: #666;">{{ comments|length }} comment{{ comments|length > 1 ? 's' : '' }} on this project</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="row comments-section">
+                    {% for comment in comments|slice(0, 5) %}
+                    <div class="col-lg-12">
+                      <div class="comment-item">
+                        <div class="comment-header">
+                          <div class="author-info">
+                            <div class="author-avatar">
+                              {{ comment.author ? comment.author.name|slice(0, 1)|upper : 'U' }}
+                            </div>
+                            <div class="author-details">
+                              <h5>{{ comment.author ? comment.author.name : 'Unknown' }}
+                                {# Sentiment Badge #}
+                                {% if comment.sentiment %}
+                                <span class="sentiment-badge sentiment-{{ comment.sentiment }}" title="Sentiment: {{ comment.sentiment|title }}">
+                                  {% if comment.sentiment == 'positive' %}😊{% elseif comment.sentiment == 'negative' %}😠{% else %}😐{% endif %}
+                                  {{ comment.sentiment|title }}
+                                </span>
+                                {% endif %}
+                              </h5>
+                              <span class="comment-date">
+                                <i class="fa fa-calendar"></i> {{ comment.createdAt|date('M d, Y \\a\\t H:i') }}
+                              </span>
+                            </div>
+                          </div>
+                          <div class="comment-badges-inline">
+                            {% if comment.commentType %}
+                            <span class="badge badge-type-{{ comment.commentType }}">
+                              {% if comment.commentType == 'correction' %}🔧
+                              {% elseif comment.commentType == 'suggestion' %}💡
+                              {% elseif comment.commentType == 'validation' %}✅
+                              {% else %}❓{% endif %}
+                              {{ comment.commentType|title }}
+                            </span>
+                            {% endif %}
+                            {% if comment.target %}
+                            <span class="badge badge-target">
+                              {% if comment.target == 'code' %}💻
+                              {% elseif comment.target == 'design' %}🎨
+                              {% elseif comment.target == 'database' %}🗄️
+                              {% else %}📝{% endif %}
+                              {{ comment.target|title }}
+                            </span>
+                            {% endif %}
+                            {% if comment.importance %}
+                            <span class="badge badge-importance-{{ comment.importance }}">
+                              {% if comment.importance == 'urgent' %}🔴
+                              {% elseif comment.importance == 'medium' %}🟡
+                              {% else %}🟢{% endif %}
+                              {{ comment.importance|title }}
+                            </span>
+                            {% endif %}
+                          </div>
+                          {% if app.user and (comment.author == app.user or is_granted('ROLE_ADMIN')) %}
+                          <div class="comment-actions-inline">
+                            <a href="{{ path('comment_edit', {'id': comment.id}) }}" class="btn-action edit">
+                              <i class="fa fa-edit"></i>
+                            </a>
+                            <form method="post" action="{{ path('comment_delete', {'id': comment.id}) }}" style="display: inline;" onsubmit="return confirm('Delete this comment?');">
+                              <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
+                              <button type="submit" class="btn-action delete">
+                                <i class="fa fa-trash"></i>
+                              </button>
+                            </form>
+                          </div>
+                          {% endif %}
+                        </div>
+                        {% if comment.subject %}
+                        <div class="comment-subject">
+                          <h4>{{ comment.subject }}</h4>
+                        </div>
+                        {% endif %}
+                        <div class="comment-content">
+                          {{ comment.content|nl2br }}
+                        </div>
+                        {% if comment.urlVerification %}
+                          <div class="url-verification" style="margin-top: 5px; font-size: 11px; padding: 4px 8px; border-radius: 5px; background: #fff8e1; color: #856404; display: inline-block;">
+                            {{ comment.urlVerification }}
+                          </div>
+                        {% endif %}
+                        {% if comment.reference %}
+                        <div class="comment-reference">
+                          <i class="fa fa-link"></i> <a href="{{ comment.reference }}" target="_blank">{{ comment.reference }}</a>
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% if comments|length > 5 %}
+                    <div class="col-lg-12" style="text-align: center; margin-top: 20px;">
+                      <a href="{{ path('comment_by_element', {'type': 'project', 'id': project.id}) }}" class="main-button-red">
+                        View All {{ comments|length }} Comments
+                      </a>
+                    </div>
+                    {% endif %}
+                  </div>
+                  {% else %}
+                  <div class="row" style="margin-top: 50px;">
+                    <div class="col-lg-12">
+                      <div class="no-comments">
+                        <i class="fa fa-comments-o"></i>
+                        <h4>No comments yet</h4>
+                        <p>Be the first to comment on this project!</p>
+                        <a href="{{ path('comment_new_for_element', {'type': 'project', 'id': project.id}) }}" class="main-button-red">
+                          Add First Comment
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+/* Status badges */
+.status-created {
+    background: #6c757d !important;
+}
+
+.status-in-progress, .status-supervised {
+    background: #28a745 !important;
+}
+
+.status-finished {
+    background: #007bff !important;
+}
+
+.status-waiting-supervisor, .status-waiting-validation {
+    background: #ffc107 !important;
+    color: #000 !important;
+}
+
+/* Content styling */
+.meeting-single-item .down-content h4 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #1e1e1e;
+}
+
+.project-description {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+    color: #666;
+}
+
+.meeting-single-item .hours,
+.meeting-single-item .location {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #e0e0e0;
+}
+
+.meeting-single-item .hours h5,
+.meeting-single-item .location h5 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.meeting-single-item .hours p,
+.meeting-single-item .location p {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+/* Info boxes */
+.info-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    border-left: 4px solid #f5a425;
+}
+
+.info-box i {
+    font-size: 32px;
+    color: #f5a425;
+}
+
+.info-content h5 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-content p {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+.join-code-box {
+    border-left-color: #17a2b8;
+}
+
+.join-code-box i {
+    color: #17a2b8;
+}
+
+.join-code {
+    font-family: 'Courier New', monospace;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    color: #17a2b8 !important;
+    letter-spacing: 2px;
+}
+
+/* Action buttons */
+.action-buttons {
+    margin-top: 20px;
+}
+
+.action-card {
+    margin-bottom: 20px;
+}
+
+.action-card a {
+    display: block;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.action-card a:hover {
+    transform: translateY(-5px);
+}
+
+.action-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    transition: all 0.3s;
+}
+
+.action-card a:hover .action-icon {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    transform: scale(1.05);
+}
+
+.action-icon i {
+    font-size: 32px;
+    color: white;
+}
+
+.action-card h6 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+/* Delete card styling */
+.delete-card {
+    text-align: center;
+}
+
+.delete-card form {
+    width: 100%;
+}
+
+.delete-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    padding: 0;
+    transition: all 0.3s;
+}
+
+.delete-button:hover {
+    transform: translateY(-5px);
+}
+
+.delete-button .action-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+    transition: all 0.3s;
+}
+
+.delete-button:hover .action-icon {
+    box-shadow: 0 10px 30px rgba(220, 53, 69, 0.5);
+    transform: scale(1.05);
+}
+
+.delete-button h6 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #dc3545;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .meeting-single-item .down-content h4 {
+        font-size: 28px;
+    }
+    
+    .col-lg-3, .col-md-6 {
+        margin-bottom: 15px;
+    }
+    
+    .action-icon {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .action-icon i {
+        font-size: 28px;
+    }
+}
+
+/* Comments Section */
+.section-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-heading h2 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin-bottom: 0;
+}
+
+.comments-section {
+    margin-top: 30px;
+}
+
+.comment-item {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border-left: 4px solid #f5a425;
+}
+
+.comment-item:hover {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transform: translateY(-3px);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f8f9fa;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5a425, #e09416);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.author-details h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin-bottom: 5px;
+}
+
+.comment-date {
+    font-size: 13px;
+    color: #999;
+}
+
+.comment-date i {
+    margin-right: 5px;
+}
+
+.comment-badges-inline {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.badge {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.badge-type-correction {
+    background: #dc3545;
+    color: white;
+}
+
+.badge-type-suggestion {
+    background: #ffc107;
+    color: #000;
+}
+
+.badge-type-validation {
+    background: #28a745;
+    color: white;
+}
+
+.badge-type-question {
+    background: #17a2b8;
+    color: white;
+}
+
+.badge-target {
+    background: rgba(245, 164, 37, 0.2);
+    color: #f5a425;
+}
+
+.badge-importance-urgent {
+    background: #dc3545;
+    color: white;
+}
+
+.badge-importance-medium {
+    background: #ffc107;
+    color: #000;
+}
+
+.badge-importance-low {
+    background: #28a745;
+    color: white;
+}
+
+.comment-subject {
+    margin-bottom: 15px;
+}
+
+.comment-subject h4 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin: 0;
+}
+
+.comment-content {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.comment-reference {
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-left: 3px solid #f5a425;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.comment-reference a {
+    color: #f5a425;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.comment-reference a:hover {
+    text-decoration: underline;
+}
+
+.comment-actions-inline {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.btn-action.edit {
+    background: #ffc107;
+    color: white;
+}
+
+.btn-action.edit:hover {
+    background: #e0a800;
+    transform: scale(1.1);
+}
+
+.btn-action.delete {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-action.delete:hover {
+    background: #c82333;
+    transform: scale(1.1);
+}
+
+.comment-content {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #666;
+}
+
+.no-comments {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 60px 30px;
+    text-align: center;
+}
+
+.no-comments i {
+    font-size: 80px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.no-comments h4 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1e1e1e;
+    margin-bottom: 10px;
+}
+
+.no-comments p {
+    font-size: 16px;
+    color: #999;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 768px) {
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .section-heading h2 {
+        font-size: 28px;
+    }
+}
+
+.commit-author { color: #999; font-size: 12px; }
+
+/* ========== AI SUGGESTIONS ========== */
+.ai-suggestion-container { text-align: center; }
+.ai-button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white; border: none; padding: 15px 35px; border-radius: 25px;
+    font-weight: 600; font-size: 16px; cursor: pointer;
+    transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px;
+}
+.ai-button:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+.ai-button:disabled { opacity: 0.7; cursor: wait; }
+.ai-icon { font-size: 22px; }
+.ai-result-box {
+    background: white; border-radius: 15px; padding: 25px; text-align: left;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08); border-left: 4px solid #667eea;
+}
+.ai-result-box h5 { font-size: 18px; font-weight: 700; color: #667eea; margin-bottom: 15px; }
+.ai-content { font-size: 14px; line-height: 1.8; color: #555; white-space: pre-wrap; }
+
+/* ========== SENTIMENT BADGES ========== */
+.sentiment-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+    margin-left: 8px; vertical-align: middle;
+}
+.sentiment-positive { background: #d4edda; color: #28a745; border: 1px solid #28a745; }
+.sentiment-negative { background: #f8d7da; color: #dc3545; border: 1px solid #dc3545; }
+.sentiment-neutral { background: #e9ecef; color: #6c757d; border: 1px solid #6c757d; }
+</style>
+
+<script>
+// ========== AI SUGGESTIONS ==========
+function loadAiSuggestions(projectId, force = false) {
+    const btn = document.getElementById('ai-btn');
+    const resultDiv = document.getElementById('ai-result');
+    const contentDiv = document.getElementById('ai-content');
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Loading AI suggestions...';
+
+    // Add timestamp to avoid browser caching the 429 error, plus force parameter for server cache
+    fetch('/projects/' + projectId + '/ai-suggestions?force=' + force + '&t=' + new Date().getTime())
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = '<span class="ai-icon">🤖</span> Refresh AI Suggestions';
+            
+            if (data.success) {
+                resultDiv.style.display = 'block';
+                contentDiv.textContent = data.suggestions;
+            } else {
+                resultDiv.style.display = 'block';
+                contentDiv.innerHTML = '<em style="color: #dc3545;">Error: ' + (data.error || 'Unknown error') + '</em>';
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<span class="ai-icon">🤖</span> Get AI Suggestions';
+            alert('Error loading AI suggestions');
+        });
+}
+
+// Timeline Modal
+function showTimeline(projectId) {
+    document.getElementById('timeline-modal').style.display = 'block';
+    document.getElementById('timeline-content').innerHTML = '<div style="text-align:center; padding:40px; color:#999;"><i class="fa fa-spinner fa-spin" style="font-size:40px;"></i><p style="margin-top:15px;">Loading timeline...</p></div>';
+    
+    fetch('/projects/' + projectId + '/timeline')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.timeline) {
+                let html = '<div style="position:absolute; left:25px; top:0; bottom:0; width:3px; background:linear-gradient(180deg, #667eea, #764ba2);"></div>';
+                
+                data.timeline.forEach((item, index) => {
+                    const date = new Date(item.date.date || item.date);
+                    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    
+                    html += `
+                        <div style="position:relative; margin-bottom:30px; animation: fadeInUp 0.5s ease-out ${index * 0.1}s backwards;">
+                            <div style="position:absolute; left:-37px; width:50px; height:50px; border-radius:50%; background:${item.color}; display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                                ${item.icon}
+                            </div>
+                            <div style="background:#f8f9fa; padding:20px 25px; border-radius:15px; border-left:4px solid ${item.color}; margin-left:30px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                    <h4 style="font-size:16px; font-weight:700; color:#1e1e1e; margin:0;">${item.title}</h4>
+                                    <span style="font-size:12px; color:#999;">${dateStr}</span>
+                                </div>
+                                <p style="font-size:14px; color:#666; margin:5px 0;">${item.description}</p>
+                                <p style="font-size:12px; color:#999; margin-top:8px;"><i class="fa fa-user"></i> ${item.user}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('timeline-content').innerHTML = html;
+            } else {
+                document.getElementById('timeline-content').innerHTML = '<div style="text-align:center; padding:40px; color:#999;"><p>No timeline data available</p></div>';
+            }
+        })
+        .catch(err => {
+            document.getElementById('timeline-content').innerHTML = '<div style="text-align:center; padding:40px; color:#dc3545;"><p>Error loading timeline</p></div>';
+        });
+}
+</script>
+
+<!-- Timeline Modal -->
+<div id="timeline-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; padding:50px; overflow-y:auto;">
+    <div style="max-width:900px; margin:auto; background:white; border-radius:20px; padding:40px; position:relative;">
+        <button onclick="document.getElementById('timeline-modal').style.display='none'" style="position:absolute; top:20px; right:25px; background:none; border:none; font-size:30px; cursor:pointer; color:#999;">&times;</button>
+        <h2 style="font-size:28px; font-weight:800; color:#667eea; margin-bottom:30px;">
+            <span style="font-size:32px;">📅</span> Project Timeline
+        </h2>
+        <div id="timeline-content" style="position:relative; padding-left:50px;">
+            <div style="text-align:center; padding:40px; color:#999;">
+                <i class="fa fa-spinner fa-spin" style="font-size:40px;"></i>
+                <p style="margin-top:15px;">Loading timeline...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes fadeInUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+</style>
+
+{% endblock %}

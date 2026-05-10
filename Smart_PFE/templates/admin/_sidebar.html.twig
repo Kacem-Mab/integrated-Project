@@ -1,0 +1,226 @@
+<aside class="admin-sidebar">
+    <div class="admin-brand">
+        <h1>Smart-PFE</h1>
+        <div class="admin-brand-tag">Admin Panel</div>
+    </div>
+
+    <nav>
+        <ul class="admin-nav">
+            <li class="admin-nav-section">
+                <div class="admin-nav-title">Main</div>
+                <ul class="admin-nav">
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_dashboard') }}" class="admin-nav-link {{ app.request.get('_route') == 'admin_dashboard' ? 'active' : '' }}">
+                            📊 Dashboard
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_analytics') }}" class="admin-nav-link {{ 'admin_analytics' in app.request.get('_route') ? 'active' : '' }}">
+                            📈 Analytics
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="admin-nav-section">
+                <div class="admin-nav-title">Management</div>
+                <ul class="admin-nav">
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_users') }}" class="admin-nav-link {{ 'admin_user' in app.request.get('_route') ? 'active' : '' }}">
+                            👥 Users
+                            {% if (pendingUsers is defined and pendingUsers > 0) %}
+                                <span class="admin-badge">{{ pendingUsers }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_establishments') }}" class="admin-nav-link {{ 'admin_establishment' in app.request.get('_route') ? 'active' : '' }}">
+                            🏢 Establishments
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_projects') }}" class="admin-nav-link {{ 'admin_project' in app.request.get('_route') ? 'active' : '' }}">
+                            📁 Projects
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_offers') }}" class="admin-nav-link {{ 'admin_offer' in app.request.get('_route') ? 'active' : '' }}">
+                            💼 Offers
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_candidatures') }}" class="admin-nav-link {{ 'admin_candidature' in app.request.get('_route') ? 'active' : '' }}">
+                            📝 Applications
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_comments') }}" class="admin-nav-link {{ 'admin_comment' in app.request.get('_route') ? 'active' : '' }}">
+                            💬 Comments
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_documents') }}" class="admin-nav-link {{ 'admin_document' in app.request.get('_route') ? 'active' : '' }}">
+                            📄 Documents
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_reclamations') }}" class="admin-nav-link {{ 'admin_reclamation' in app.request.get('_route') ? 'active' : '' }}">
+                            ⚠️ Reclamations
+                            {% if (escalatedReclamations is defined and escalatedReclamations > 0) %}
+                                <span class="admin-badge">{{ escalatedReclamations }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="admin-nav-section">
+                <div class="admin-nav-title">System</div>
+                <ul class="admin-nav">
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_audit_logs') }}" class="admin-nav-link {{ 'admin_audit' in app.request.get('_route') ? 'active' : '' }}">
+                            📜 Audit Logs
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('admin_settings') }}" class="admin-nav-link {{ 'admin_settings' in app.request.get('_route') ? 'active' : '' }}">
+                            ⚙️ Settings
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a href="{{ path('app_logout') }}" class="admin-nav-link">
+                            🚪 Logout
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+</aside>
+
+<style>
+.admin-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.admin-sidebar {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color: white;
+    padding: 2rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-brand {
+    padding: 0 2rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 2rem;
+}
+
+.admin-brand h1 {
+    font-size: 1.75rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-brand-tag {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-nav {
+    list-style: none;
+    padding: 0 1rem;
+}
+
+.admin-nav-section {
+    margin-bottom: 2rem;
+}
+
+.admin-nav-title {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-nav-item {
+    margin-bottom: 0.25rem;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-weight: 600;
+    font-size: 0.9rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.admin-nav-link.active {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+}
+
+.admin-badge {
+    margin-left: auto;
+    background: var(--accent-danger);
+    padding: 0.125rem 0.625rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Main Content */
+.admin-main {
+    padding: 2.5rem 3rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-content {
+    padding: 2rem 3rem;
+    background: #f8fafc;
+    min-height: 100vh;
+    font-family: 'Outfit', sans-serif;
+}
+
+@media (max-width: 768px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-sidebar {
+        display: none;
+    }
+}
+</style>

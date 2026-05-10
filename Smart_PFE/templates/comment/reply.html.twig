@@ -1,0 +1,469 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Reply to Comment - Smart PFE{% endblock %}
+
+{% block body %}
+
+<section class="contact-us" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-9 align-self-center">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="section-heading">
+                <h2>💬 Reply to Comment</h2>
+                <p>Respond to the comment below</p>
+              </div>
+            </div>
+            
+            {# Display parent comment #}
+            <div class="col-lg-12">
+              <div class="parent-comment-box">
+                <h5><i class="fa fa-quote-left"></i> Original Comment:</h5>
+                <div class="parent-comment">
+                  <div class="comment-meta">
+                    <div class="author-info">
+                      <div class="author-avatar-small">
+                        {{ parentComment.author ? parentComment.author.name|slice(0, 1)|upper : 'U' }}
+                      </div>
+                      <div>
+                        <strong>{{ parentComment.author ? parentComment.author.name : 'Unknown User' }}</strong>
+                        <span class="date">{{ parentComment.createdAt|date('M d, Y \\a\\t H:i') }}</span>
+                      </div>
+                    </div>
+                    <div class="badges">
+                      {% if parentComment.commentType %}
+                      <span class="badge badge-type-{{ parentComment.commentType }}">
+                        {% if parentComment.commentType == 'correction' %}🔧
+                        {% elseif parentComment.commentType == 'suggestion' %}💡
+                        {% elseif parentComment.commentType == 'validation' %}✅
+                        {% else %}❓{% endif %}
+                        {{ parentComment.commentType|title }}
+                      </span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  {% if parentComment.subject %}
+                  <h6 class="comment-subject-text">{{ parentComment.subject }}</h6>
+                  {% endif %}
+                  <p class="comment-content-text">{{ parentComment.content|markdown_to_html|raw }}</p>
+                </div>
+              </div>
+            </div>
+            
+            {# Reply form #}
+            <div class="col-lg-12">
+              {{ form_start(form, {'attr': {'id': 'contact', 'novalidate': 'novalidate'}}) }}
+                <div style="display: none;">
+                  {{ form_row(form.commentableTypeValue) }}
+                  {{ form_row(form.commentableId) }}
+                </div>
+                <div class="row">
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.subject, 'Subject *') }}
+                      {{ form_widget(form.subject, {'attr': {'class': 'form-control', 'placeholder': 'Re: ' ~ (parentComment.subject ?: 'Reply')}}) }}
+                      {% if form.subject.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.subject.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      {{ form_label(form.content, 'Your Reply *') }}
+                      <div style="position:relative;">
+                        {{ form_widget(form.content, {'attr': {'class': 'form-control', 'rows': 6, 'placeholder': 'Write your reply...', 'id': 'comment-content'}}) }}
+                        <div style="position:absolute; top:10px; right:10px; display:flex; gap:10px;">
+                          <button type="button" id="voice-btn" onclick="toggleVoiceRecording()" style="background:#667eea; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; transition:all 0.3s;">
+                            <i class="fa fa-microphone"></i> Voice
+                          </button>
+                          <select id="voice-lang" onchange="changeVoiceLanguage(this.value)" style="padding:8px; border-radius:8px; border:2px solid #667eea; font-size:12px; cursor:pointer;">
+                            <option value="en-US">🇺🇸 English</option>
+                            <option value="fr-FR">🇫🇷 Français</option>
+                            <option value="ar-SA">🇸🇦 العربية</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="voice-status" style="display:none; margin-top:10px; padding:10px; background:#f0f8ff; border-left:4px solid #667eea; border-radius:5px; font-size:13px;">
+                        <i class="fa fa-microphone"></i> <span id="voice-status-text">Ready to record...</span>
+                      </div>
+                      {% if form.content.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.content.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.commentType, 'Comment Type *') }}
+                      {{ form_widget(form.commentType, {'attr': {'class': 'form-control'}}) }}
+                      {% if form.commentType.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.commentType.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.target, 'Target *') }}
+                      {{ form_widget(form.target, {'attr': {'class': 'form-control'}}) }}
+                      {% if form.target.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.target.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.importance, 'Importance') }}
+                      {{ form_widget(form.importance, {'attr': {'class': 'form-control'}}) }}
+                      {% if form.importance.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.importance.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-6">
+                    <fieldset>
+                      {{ form_label(form.reference, 'Reference (URL)') }}
+                      {{ form_widget(form.reference, {'attr': {'class': 'form-control', 'placeholder': 'https://example.com'}}) }}
+                      {% if form.reference.vars.errors|length > 0 %}
+                        <div class="error-message">
+                          {% for error in form.reference.vars.errors %}
+                            <i class="fa fa-exclamation-circle"></i> {{ error.message }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </fieldset>
+                  </div>
+                  
+                  <div class="col-lg-12">
+                    <fieldset>
+                      <button type="submit" class="button">
+                        <i class="fa fa-reply"></i> Post Reply
+                      </button>
+                      <a href="{{ path('comment_by_element', {'type': parentComment.commentableTypeValue, 'id': parentComment.commentableId}) }}" class="button" style="background-color: #6c757d; margin-left: 10px;">
+                        <i class="fa fa-times"></i> Cancel
+                      </a>
+                    </fieldset>
+                  </div>
+                </div>
+              {{ form_end(form) }}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="right-info">
+            <ul>
+              <li>
+                <h6>Replying To</h6>
+                <span>{{ parentComment.author ? parentComment.author.name : 'Unknown' }}</span>
+              </li>
+              <li>
+                <h6>Original Date</h6>
+                <span>{{ parentComment.createdAt|date('M d, Y') }}</span>
+              </li>
+              <li>
+                <h6>Element</h6>
+                <span>{{ parentComment.commentableTypeValue|upper }} #{{ parentComment.commentableId }}</span>
+              </li>
+              <li>
+                <h6>Reply Guidelines</h6>
+                <span>Be respectful and constructive</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. Tous droits réservés.</p>
+    </div>
+  </section>
+
+<style>
+/* Parent comment box */
+.parent-comment-box {
+    background: linear-gradient(135deg, rgba(245, 164, 37, 0.1), rgba(224, 148, 22, 0.05));
+    border-left: 4px solid #f5a425;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 35px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.parent-comment-box h5 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.parent-comment-box h5 i {
+    color: #f5a425;
+    margin-right: 8px;
+}
+
+.parent-comment {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.comment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f8f9fa;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.author-avatar-small {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5a425, #e09416);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.author-info strong {
+    display: block;
+    font-size: 15px;
+    color: #1e1e1e;
+}
+
+.author-info .date {
+    display: block;
+    font-size: 12px;
+    color: #999;
+}
+
+.badges {
+    display: flex;
+    gap: 8px;
+}
+
+.badge {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-type-correction {
+    background: #dc3545;
+    color: white;
+}
+
+.badge-type-suggestion {
+    background: #ffc107;
+    color: #000;
+}
+
+.badge-type-validation {
+    background: #28a745;
+    color: white;
+}
+
+.badge-type-question {
+    background: #17a2b8;
+    color: white;
+}
+
+.comment-subject-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e1e1e;
+    margin-bottom: 12px;
+}
+
+.comment-content-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #666;
+    margin: 0;
+}
+
+/* Form styles */
+.contact-us fieldset {
+    margin-bottom: 20px;
+}
+
+.contact-us fieldset label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #1e1e1e;
+}
+
+.contact-us fieldset .form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.contact-us fieldset .form-control:focus {
+    border-color: #f5a425;
+    outline: none;
+    box-shadow: 0 0 10px rgba(245, 164, 37, 0.2);
+}
+
+.contact-us fieldset textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.contact-us .button {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: #f5a425;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.contact-us .button:hover {
+    background-color: #e09416;
+    transform: translateY(-2px);
+}
+
+.contact-us .button i {
+    margin-right: 8px;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 8px;
+    padding: 10px 15px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.error-message i {
+    font-size: 16px;
+}
+</style>
+
+<script src="{{ asset('js/voice-recorder.js') }}"></script>
+<script>
+let isRecording = false;
+let finalTranscript = '';
+
+function toggleVoiceRecording() {
+    const btn = document.getElementById('voice-btn');
+    const status = document.getElementById('voice-status');
+    const statusText = document.getElementById('voice-status-text');
+    // Find the textarea - Try multiple selectors
+    const contentField = document.getElementById('comment_content') || 
+                        document.querySelector('textarea[name="comment[content]"]') ||
+                        document.querySelector('textarea[id*="content"]') ||
+                        document.querySelector('textarea');
+    
+    if (!contentField) {
+        alert('Error: Could not find comment field. Please check the page.');
+        console.error('Available textareas:', document.querySelectorAll('textarea'));
+        return;
+    }
+    
+    console.log('Found textarea:', contentField.id || contentField.name);
+    
+    if (!isRecording) {
+        // Start recording
+        const started = window.voiceRecorder.startTranscription(
+            (final, interim) => {
+                finalTranscript = final;
+                contentField.value = final + interim;
+                statusText.textContent = 'Listening... (speak now)';
+            },
+            (final) => {
+                contentField.value = final;
+                statusText.textContent = 'Recording stopped';
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 2000);
+            }
+        );
+        
+        if (started) {
+            isRecording = true;
+            btn.style.background = '#dc3545';
+            btn.innerHTML = '<i class="fa fa-stop"></i> Stop';
+            status.style.display = 'block';
+            statusText.textContent = 'Listening... (speak now)';
+        }
+    } else {
+        // Stop recording
+        window.voiceRecorder.stopTranscription();
+        isRecording = false;
+        btn.style.background = '#667eea';
+        btn.innerHTML = '<i class="fa fa-microphone"></i> Voice';
+        statusText.textContent = 'Recording stopped';
+    }
+}
+
+function changeVoiceLanguage(lang) {
+    window.voiceRecorder.setLanguage(lang);
+    if (isRecording) {
+        // Restart with new language
+        window.voiceRecorder.stopTranscription();
+        setTimeout(() => {
+            toggleVoiceRecording();
+        }, 500);
+    }
+}
+</script>
+
+{% endblock %}

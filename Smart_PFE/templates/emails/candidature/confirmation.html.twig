@@ -1,0 +1,32 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block content %}
+    <h2>✅ Application Submitted Successfully!</h2>
+    
+    <p>Dear {{ student.name }},</p>
+    
+    <p>Your application has been successfully submitted. We have received your application for the following project offer:</p>
+    
+    <div class="info-box">
+        <strong>📋 Offer Title:</strong> {{ offer.title }}<br>
+        <strong>🏢 Institution:</strong> {{ establishment.name }}<br>
+        <strong>📅 Applied on:</strong> {{ candidature.createdAt|date('d/m/Y H:i') }}<br>
+        <strong>📊 Status:</strong> <span class="status-badge status-pending">Pending Review</span>
+    </div>
+    
+    <p>Your application is now being reviewed by {{ establishment.name }}. You will receive a notification once a decision has been made.</p>
+    
+    <p><strong>What happens next?</strong></p>
+    <ul>
+        <li>The establishment will review your application</li>
+        <li>You'll receive an email notification when your status changes</li>
+        <li>You can track your application status in your dashboard</li>
+    </ul>
+    
+    <a href="{{ url('student_candidatures') }}" class="button">View My Applications</a>
+    
+    <p>Good luck with your application!</p>
+    
+    <p>Best regards,<br>
+    <strong>Smart PFE Team</strong></p>
+{% endblock %}

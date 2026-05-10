@@ -1,0 +1,122 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Edit Comment #{{ comment.id }} - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .page-title h1 { font-size: 2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; }
+    .breadcrumb { display: flex; gap: 0.5rem; font-size: 0.875rem; color: #64748b; }
+    .breadcrumb a { color: #3b82f6; text-decoration: none; }
+    .btn { padding: 0.625rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary { background: #f1f5f9; color: #475569; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); margin-bottom: 2rem; }
+    .card-header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .card-title { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+    .info-item { display: flex; flex-direction: column; gap: 0.25rem; }
+    .info-label { font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; }
+    .info-value { font-size: 0.875rem; font-weight: 600; color: #0f172a; }
+    .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .badge-project { background: #dbeafe; color: #1e40af; }
+    .badge-task { background: #fef3c7; color: #92400e; }
+    .badge-meeting { background: #e0e7ff; color: #3730a3; }
+    .badge-document { background: #d1fae5; color: #065f46; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #475569; font-size: 0.9rem; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; background: white; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; font-size: 0.95rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .form-control:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+    textarea.form-control { min-height: 200px; resize: vertical; }
+    .form-text { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: #64748b; }
+    .form-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e2e8f0; }
+    .alert { padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    
+    <div class="admin-content">
+<div class="container">
+    <div class="page-header">
+        <div class="page-title">
+            <h1> Edit Comment #{{ comment.id }}</h1>
+            <div class="breadcrumb">
+                <a href="{{ path('admin_dashboard') }}">Dashboard</a>
+                <span>/</span>
+                <a href="{{ path('admin_comments') }}">Comments</a>
+                <span>/</span>
+                <span>Edit</span>
+            </div>
+        </div>
+        <a href="{{ path('admin_comments') }}" class="btn btn-secondary"> Back to List</a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success"> {{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger"> {{ message }}</div>
+    {% endfor %}
+
+    {{ form_start(form) }}
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"> Comment Information</h3>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Author</span>
+                <span class="info-value">{{ comment.author.name }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ comment.author.email }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Type</span>
+                <span class="info-value">
+                    <span class="badge badge-{{ comment.commentableType.value }}">{{ comment.commentableType.value|title }}</span>
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Element ID</span>
+                <span class="info-value">#{{ comment.commentableId }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Created At</span>
+                <span class="info-value">{{ comment.createdAt|date('M d, Y H:i') }}</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.content, 'Comment Content', {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.content, {'attr': {'class': 'form-control', 'rows': 10}}) }}
+            {{ form_errors(form.content) }}
+            <small class="form-text"> Edit the comment content carefully</small>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ path('admin_comment_show', {'id': comment.id}) }}" class="btn btn-secondary"> Cancel</a>
+        <button type="submit" class="btn btn-primary"> Save Changes</button>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+    </div>
+</div>
+{% endblock %}

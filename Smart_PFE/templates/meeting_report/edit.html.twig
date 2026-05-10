@@ -1,0 +1,112 @@
+{% extends 'layouts/edu_meeting_base.html.twig' %}
+
+{% block title %}Edit Report - Smart PFE{% endblock %}
+
+{% block body %}
+<section class="heading-page header-text" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <h6>Modification</h6>
+          <h2>Edit Report</h2>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="meetings-page" id="meetings">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          
+          <div style="margin-bottom: 30px;">
+            <div class="main-button-yellow">
+                <a href="{{ path('meeting_report_show', {id: report.id}) }}">← Back to Report</a>
+            </div>
+          </div>
+          
+          <!-- Meeting Info -->
+          <div style="background: linear-gradient(135deg, rgba(245, 164, 37, 0.1), rgba(255, 230, 109, 0.1)); border-radius: 20px; padding: 30px; margin-bottom: 40px; border-left: 4px solid #f5a425;">
+            <div style="font-weight: 700; color: #f5a425; font-size: 20px; margin-bottom: 8px;">
+              {{ report.meeting.meetingType.value|title|replace({'_': ' '}) }} - {{ report.meeting.project.title }}
+            </div>
+            <div style="color: #999; font-size: 15px;">📅 {{ report.meeting.scheduledDate|date('d F Y at H:i') }} • 📍 {{ report.meeting.location }}</div>
+          </div>
+          
+          {% if errors is defined and errors|length > 0 %}
+            <div class="alert alert-danger" style="background: linear-gradient(135deg, #a12c2f, #FF6B6B); color: white; padding: 20px; border-radius: 20px; margin-bottom: 30px; border: none;">
+                <strong style="font-size: 18px;">⚠️ Please correct the following errors:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    {% for field, error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+          {% endif %}
+          
+          <div class="apply-form" style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <form method="post" action="{{ path('meeting_report_edit', {id: report.id}) }}">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">💬 Discussion Points *</label>
+                            <textarea name="discussion_points" class="form-control" rows="6" required>{{ report.discussionPoints }}</textarea>
+                            <small style="color: #999; display: block; margin-top: 5px;">Minimum 10 characters, maximum 5000 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">✅ Decisions Made *</label>
+                            <textarea name="decisions" class="form-control" rows="6" required>{{ report.decisions }}</textarea>
+                            <small style="color: #999; display: block; margin-top: 5px;">Minimum 10 characters, maximum 5000 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">📋 Action Items *</label>
+                            <textarea name="action_items" class="form-control" rows="6" required>{{ report.actionItems }}</textarea>
+                            <small style="color: #999; display: block; margin-top: 5px;">Minimum 10 characters, maximum 5000 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12">
+                        <fieldset>
+                            <label style="font-weight: 600; color: #1f272b; margin-bottom: 10px; display: block; font-size: 14px;">🚀 Next Steps</label>
+                            <textarea name="next_steps" class="form-control" rows="5">{{ report.nextSteps }}</textarea>
+                            <small style="color: #999; display: block; margin-top: 5px;">Maximum 5000 characters</small>
+                        </fieldset>
+                    </div>
+                    
+                    <div class="col-lg-12" style="margin-top: 30px; display: flex; gap: 15px; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 15px;">
+                            <div class="main-button-red">
+                                <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                    ✓ Update
+                                </button>
+                            </div>
+                            <div class="main-button-yellow">
+                                <a href="{{ path('meeting_report_show', {id: report.id}) }}">← Cancel</a>
+                            </div>
+                        </div>
+                        <form method="post" action="{{ path('meeting_report_delete', {id: report.id}) }}" style="display: inline;" 
+                              onsubmit="return confirm('Are you sure you want to delete this report?');">
+                            <div class="main-button-red">
+                                <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Copyright © 2025 Smart PFE. All rights reserved.</p>
+    </div>
+</section>
+{% endblock %}

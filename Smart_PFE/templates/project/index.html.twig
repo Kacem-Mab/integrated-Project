@@ -1,0 +1,642 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Projets - Smart PFE{% endblock %}
+
+{% block body %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            --success: #06D6A0;
+            --warning: #F77F00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 2rem 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            font-family: 'Space Mono', monospace;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--gradient-start);
+            border: 2px solid var(--gradient-start);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gradient-start);
+            color: white;
+        }
+
+        /* Filters */
+        .filters-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .filters-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--gradient-start);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .results-info {
+            margin-top: 1rem;
+            font-family: 'Space Mono', monospace;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Statistics Card */
+        .stats-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stats-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 16px;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-created { background: linear-gradient(135deg, #999, #ccc); color: white; }
+        .status-in_progress { background: linear-gradient(135deg, #4ECDC4, #06D6A0); color: white; }
+        .status-finished { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .status-waiting_supervisor { background: linear-gradient(135deg, #F77F00, #FF6B6B); color: white; }
+
+        .project-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .project-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            padding: 0.75rem;
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--gradient-start);
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--gradient-start);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: white;
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+        }
+
+        .empty-text {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .filters-form {
+                grid-template-columns: 1fr;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>📁 Mes Projets</h1>
+                <p>Gérez et suivez tous vos projets académiques</p>
+            </div>
+            <div class="header-actions">
+                <a href="{{ path('project_list_export_pdf', app.request.query.all) }}" class="btn btn-secondary">
+                    📄 Export PDF
+                </a>
+                <a href="{{ path('project_new') }}" class="btn btn-primary">
+                    ➕ Nouveau Projet
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        {% if projects|length > 0 %}
+        <div class="stats-card">
+            <h2 class="stats-title">📊 Statistiques des Projets</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="typeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="filters-card">
+            <form method="get" action="{{ path('project_index') }}" class="filters-form">
+                <input type="text" 
+                       name="search" 
+                       value="{{ currentSearch|default('') }}" 
+                       placeholder="🔍 Rechercher un projet..."
+                       class="form-control">
+                
+                <select name="status" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="created" {{ currentStatus|default('') == 'created' ? 'selected' : '' }}>Créé</option>
+                    <option value="waiting_supervisor" {{ currentStatus|default('') == 'waiting_supervisor' ? 'selected' : '' }}>En attente</option>
+                    <option value="supervised" {{ currentStatus|default('') == 'supervised' ? 'selected' : '' }}>Supervisé</option>
+                    <option value="in_progress" {{ currentStatus|default('') == 'in_progress' ? 'selected' : '' }}>En cours</option>
+                    <option value="finished" {{ currentStatus|default('') == 'finished' ? 'selected' : '' }}>Terminé</option>
+                </select>
+                
+                <select name="sort" class="form-select">
+                    <option value="createdAt" {{ currentSort|default('createdAt') == 'createdAt' ? 'selected' : '' }}>Date</option>
+                    <option value="title" {{ currentSort|default('') == 'title' ? 'selected' : '' }}>Titre</option>
+                    <option value="status" {{ currentSort|default('') == 'status' ? 'selected' : '' }}>Statut</option>
+                </select>
+                
+                <select name="order" class="form-select">
+                    <option value="DESC" {{ currentOrder|default('DESC') == 'DESC' ? 'selected' : '' }}>↓</option>
+                    <option value="ASC" {{ currentOrder|default('') == 'ASC' ? 'selected' : '' }}>↑</option>
+                </select>
+                
+                <button type="submit" class="btn btn-primary">Filtrer</button>
+                <a href="{{ path('project_index') }}" class="btn btn-secondary">Réinitialiser</a>
+            </form>
+            <div class="results-info">
+                {{ projects|length }} projet{{ projects|length > 1 ? 's' : '' }} trouvé{{ projects|length > 1 ? 's' : '' }}
+            </div>
+        </div>
+
+        {% if projects is empty %}
+            <div class="empty-state">
+                <div class="empty-icon">📂</div>
+                <div class="empty-title">Aucun projet trouvé</div>
+                <div class="empty-text">Commencez par créer votre premier projet</div>
+                <a href="{{ path('project_new') }}" class="btn btn-primary">
+                    🚀 Créer mon premier projet
+                </a>
+            </div>
+        {% else %}
+            <div class="projects-grid">
+                {% for project in projects %}
+                    <div class="project-card">
+                        <div class="project-header">
+                            <div style="flex: 1;">
+                                <h3 class="project-title">{{ project.title }}</h3>
+                            </div>
+                            <span class="status-badge status-{{ project.status.value|lower }}">
+                                {{ project.status.value|replace({'_': ' '})|title }}
+                            </span>
+                        </div>
+
+                        {% if project.description %}
+                            <p class="project-description">{{ project.description }}</p>
+                        {% endif %}
+
+                        <div class="project-meta">
+                            {% if project.projectType %}
+                                <div class="meta-item">
+                                    <span>🏷️</span>
+                                    <span><strong>Type:</strong> {{ project.projectType.value }}</span>
+                                </div>
+                            {% endif %}
+                            
+                            {% if project.supervisor %}
+                                <div class="meta-item">
+                                    <span>👨‍🏫</span>
+                                    <span><strong>Encadrant:</strong> {{ project.supervisor.name }}</span>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="meta-item">
+                                <span>📅</span>
+                                <span>Créé le {{ project.createdAt|date('d/m/Y') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="project-actions">
+                            <a href="{{ path('project_show', {'id': project.id}) }}" class="action-btn primary">
+                                👁️ Voir
+                            </a>
+                            <a href="{{ path('project_edit', {'id': project.id}) }}" class="action-btn">
+                                ✏️ Éditer
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% if projects|length > 0 %}
+    <script>
+        // Préparer les données pour les graphiques
+        const projects = {{ projects|json_encode|raw }};
+        
+        // Compter les projets par statut
+        const statusCounts = {};
+        const typeCounts = {};
+        
+        projects.forEach(project => {
+            // Statut
+            const status = project.status.value;
+            statusCounts[status] = (statusCounts[status] || 0) + 1;
+            
+            // Type
+            if (project.projectType) {
+                const type = project.projectType.value;
+                typeCounts[type] = (typeCounts[type] || 0) + 1;
+            }
+        });
+        
+        // Graphique des statuts
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(statusCounts).map(s => s.replace(/_/g, ' ').toUpperCase()),
+                datasets: [{
+                    label: 'Projets par Statut',
+                    data: Object.values(statusCounts),
+                    backgroundColor: [
+                        'rgba(153, 153, 153, 0.8)',
+                        'rgba(78, 205, 196, 0.8)',
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(247, 127, 0, 0.8)',
+                        'rgba(6, 214, 160, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(153, 153, 153, 1)',
+                        'rgba(78, 205, 196, 1)',
+                        'rgba(102, 126, 234, 1)',
+                        'rgba(247, 127, 0, 1)',
+                        'rgba(6, 214, 160, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12,
+                                family: "'Outfit', sans-serif"
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Répartition par Statut',
+                        font: {
+                            size: 16,
+                            weight: 'bold',
+                            family: "'Outfit', sans-serif"
+                        },
+                        padding: 20
+                    }
+                }
+            }
+        });
+        
+        // Graphique des types
+        if (Object.keys(typeCounts).length > 0) {
+            const typeCtx = document.getElementById('typeChart').getContext('2d');
+            new Chart(typeCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(typeCounts),
+                    datasets: [{
+                        label: 'Nombre de Projets',
+                        data: Object.values(typeCounts),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Projets par Type',
+                            font: {
+                                size: 16,
+                                weight: 'bold',
+                                family: "'Outfit', sans-serif"
+                            },
+                            padding: 20
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    family: "'Outfit', sans-serif"
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: "'Outfit', sans-serif"
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    {% endif %}
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Application - {{ candidature.offer.title }} - Admin{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .admin-container { max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+    .page-title { font-size: 1.5rem; font-weight: 800; }
+    .card { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card h3 { font-size: 1rem; color: #475569; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-badge { display: inline-flex; padding: 0.25rem 0.625rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .status-pending { background: #fef3c7; color: #d97706; }
+    .status-accepted { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #dc2626; }
+    .action-btn { padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-right: 0.5rem; }
+    .action-view { background: #e0f2fe; color: #0284c7; }
+    .action-edit { background: #fef3c7; color: #d97706; }
+    .feedback-box { padding: 1rem; background: #f8fafc; border-radius: 8px; white-space: pre-wrap; font-size: 0.95rem; color: #475569; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+    {% include 'admin/_sidebar.html.twig' %}
+    <div class="admin-content">
+<div class="admin-container" style="max-width: 100%; margin: 0;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Application · {{ candidature.offer.title }}</h1>
+            <p style="color: #64748b;">Student: <strong>{{ candidature.student.name }}</strong> ({{ candidature.student.email }}) · Establishment: {{ candidature.offer.establishment.name }} · Status: <span class="status-badge status-{{ candidature.status.value }}">{{ candidature.status.value == 'pending' ? 'Pending' : (candidature.status.value == 'accepted' ? 'Accepted' : 'Rejected') }}</span></p>
+        </div>
+        <div>
+            <a href="{{ path('admin_candidature_status', { id: candidature.id }) }}" class="action-btn action-edit">Force status</a>
+            <a href="{{ path('admin_candidatures') }}" class="action-btn action-view">← List</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Cover Letter</h3>
+        <div class="feedback-box">{{ candidature.motivationLetter|default('—')|nl2br }}</div>
+    </div>
+
+    <div class="card">
+        <h3>CV</h3>
+        {% if candidature.cvPath %}
+        <a href="{{ asset(candidature.cvPath) }}" target="_blank" rel="noopener" class="action-btn action-view">Download CV</a>
+        {% else %}
+        <p style="color: #64748b;">No CV.</p>
+        {% endif %}
+    </div>
+
+    {% if candidature.feedback %}
+    <div class="card">
+        <h3>Feedback / Result</h3>
+        <div class="feedback-box">{{ candidature.feedback|nl2br }}</div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Info</h3>
+        <p>Application date: {{ candidature.createdAt|date('d/m/Y H:i') }} · Last update: {{ candidature.updatedAt|date('d/m/Y H:i') }}</p>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <a href="{{ path('admin_candidatures') }}" style="color: #64748b; text-decoration: none; font-weight: 600;">&larr; Back to applications</a>
+    </div>
+</div>
+    </div>
+</div>
+{% endblock %}

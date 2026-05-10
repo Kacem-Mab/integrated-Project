@@ -1,0 +1,303 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign Up - Smart-PFE{% endblock %}
+
+{% block stylesheets %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #1f272b 0%, #2a2a2a 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        color: white;
+    }
+
+    .signup-container {
+        max-width: 1200px;
+        width: 100%;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .logo {
+        font-size: 3rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #a12c2f, #a12c2f);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        color: white;
+    }
+
+    .header p {
+        font-size: 1.125rem;
+        color: #cbd5e1;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .role-card {
+        background: white;
+        border-radius: 23px;
+        padding: 3rem 2rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .role-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #a12c2f, #a12c2f);
+        opacity: 0;
+        transition: opacity 0.4s;
+        z-index: 0;
+    }
+
+    .role-card:hover::before {
+        opacity: 0.05;
+    }
+
+    .role-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(245, 164, 37, 0.3);
+    }
+
+    .role-card > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .role-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 2rem;
+        background: linear-gradient(135deg, #a12c2f, #a12c2f);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        transition: transform 0.4s;
+    }
+
+    .role-card:hover .role-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .role-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        color: #1f272b;
+    }
+
+    .role-description {
+        font-size: 1rem;
+        color: #7a7a7a;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .role-features {
+        list-style: none;
+        text-align: left;
+        margin-bottom: 2rem;
+    }
+
+    .role-features li {
+        padding: 0.5rem 0;
+        color: #7a7a7a;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .role-features li::before {
+        content: '✓';
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        background: rgba(161, 44, 47, 0.15);
+        color: #a12c2f;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .role-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1rem 2.5rem;
+        background: linear-gradient(135deg, #a12c2f, #a12c2f);
+        color: white;
+        border: none;
+        border-radius: 23px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+
+    .role-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(161, 44, 47, 0.4);
+        background: linear-gradient(135deg, #a12c2f, #8a2529);
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 3rem;
+        color: #cbd5e1;
+    }
+
+    .footer a {
+        color: #a12c2f;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .footer a:hover {
+        color: #8a2529;
+    }
+
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        .role-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .role-card {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="signup-container">
+    <div class="header">
+        <div class="logo">Smart-PFE</div>
+        <h1>Choose Your Role</h1>
+        <p>Select the option that best describes you to get started</p>
+    </div>
+
+    <div class="role-grid">
+        <!-- Student -->
+        <a href="{{ path('register_student') }}" class="role-card">
+            <div class="role-icon">🎓</div>
+            <h2 class="role-title">Student</h2>
+            <p class="role-description">
+                Join as a student to manage your end-of-studies project
+            </p>
+            <ul class="role-features">
+                <li>Create and manage your project</li>
+                <li>Collaborate with team members</li>
+                <li>Request supervision</li>
+                <li>Apply for project offers</li>
+                <li>Track progress with Scrum</li>
+            </ul>
+            <div class="role-button">
+                Continue as Student →
+            </div>
+        </a>
+
+        <!-- Supervisor -->
+        <a href="{{ path('register_supervisor') }}" class="role-card">
+            <div class="role-icon">👨‍🏫</div>
+            <h2 class="role-title">Supervisor</h2>
+            <p class="role-description">
+                Guide and mentor students through their projects
+            </p>
+            <ul class="role-features">
+                <li>Supervise multiple projects</li>
+                <li>Review student progress</li>
+                <li>Schedule meetings</li>
+                <li>Provide feedback and comments</li>
+                <li>Approve deliverables</li>
+            </ul>
+            <div class="role-button">
+                Continue as Supervisor →
+            </div>
+        </a>
+
+        <!-- Establishment -->
+        <a href="{{ path('register_establishment') }}" class="role-card">
+            <div class="role-icon">🏢</div>
+            <h2 class="role-title">Establishment</h2>
+            <p class="role-description">
+                Manage your institution's projects and users
+            </p>
+            <ul class="role-features">
+                <li>Validate project submissions</li>
+                <li>Create project offers</li>
+                <li>Manage students & supervisors</li>
+                <li>Handle reclamations</li>
+                <li>Generate institutional reports</li>
+            </ul>
+            <div class="role-button">
+                Continue as Establishment →
+            </div>
+        </a>
+    </div>
+
+    <div class="footer">
+        Already have an account? <a href="{{ path('app_login') }}">Sign in here</a>
+    </div>
+</div>
+{% endblock %}

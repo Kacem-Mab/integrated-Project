@@ -1,0 +1,40 @@
+<aside class="sidebar">
+    <div class="logo-section">
+        <h1>Smart-PFE</h1>
+        <p class="logo-subtitle">Establishment Portal</p>
+    </div>
+    <div class="establishment-info">
+        <div class="establishment-badge">{{ app.user.name }}</div>
+    </div>
+    <nav>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ path('establishment_dashboard') }}" class="nav-link">📊 Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_projects') }}" class="nav-link">📁 Projects</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_offers') }}" class="nav-link {{ (active_route|default('')) == 'establishment_offers' ? 'active' : '' }}">💼 Project Offers</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_users') }}" class="nav-link">👥 Users Management</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_validations') }}" class="nav-link">✓ Validations</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_reclamations') }}" class="nav-link">⚠️ Reclamations</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_statistics') }}" class="nav-link">📈 Statistics</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('establishment_profile') }}" class="nav-link">⚙️ Settings</a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('app_logout') }}" class="nav-link">🚪 Logout</a>
+            </li>
+        </ul>
+    </nav>
+</aside>
