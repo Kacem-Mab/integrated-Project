@@ -45,6 +45,20 @@ public class OfferDAO {
         return list;
     }
 
+    // Student sees only open offers from their own establishment
+    public List<Offer> findOpenByEstablishment(int establishmentId) throws SQLException {
+        List<Offer> list = new ArrayList<>();
+        String sql = SELECT_BASE +
+            "WHERE o.establishment_id = ? AND (o.status = 'open' OR o.status IS NULL) " +
+            "ORDER BY o.created_at DESC";
+        try (PreparedStatement ps = DatabaseConfig.getConnection().prepareStatement(sql)) {
+            ps.setInt(1, establishmentId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) list.add(mapRow(rs));
+        }
+        return list;
+    }
+
     public boolean existsByTitle(String title, int excludeId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM project_offers WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) AND id != ?";
         try (PreparedStatement ps = DatabaseConfig.getConnection().prepareStatement(sql)) {

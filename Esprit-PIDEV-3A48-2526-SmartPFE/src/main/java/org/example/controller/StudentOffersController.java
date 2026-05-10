@@ -59,11 +59,42 @@ public class StudentOffersController implements Initializable {
 
     private void loadOffers() {
         try {
-            allOffers = offerDAO.findAllOpen();
+            User user = SessionManager.getCurrentUser();
+            Integer estId = user.getEstablishmentId();
+            
+            if (estId == null || estId == 0) {
+                // Fallback: try to resolve establishment from database
+                estId = resolveEstablishmentId(user.getId());
+            }
+            
+            if (estId != null && estId > 0) {
+                // Load only offers from student's establishment
+                allOffers = offerDAO.findOpenByEstablishment(estId);
+            } else {
+                // No establishment linked - show empty
+                allOffers = new ArrayList<>();
+            }
             applyFilter();
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+    
+    private int resolveEstablishmentId(int userId) {
+        try {
+            java.sql.Connection conn = org.example.config.DatabaseConfig.getConnection();
+            java.sql.PreparedStatement ps = conn.prepareStatement(
+                "SELECT establishment_id FROM users WHERE id = ?");
+            ps.setInt(1, userId);
+            java.sql.ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                int id = rs.getInt(1);
+                if (!rs.wasNull() && id > 0) return id;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 
     private void applyFilter() {
